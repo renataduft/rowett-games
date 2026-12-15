@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Higher or Lower food game</title>
+<meta name="description" content="A bright online card game about food and nutrition for children, families and classrooms. Players see a row of four food cards and guess whether the next food has more or fewer calories, or more or less sugar, than the one before, with sugar shown as sugar cubes. Includes talking points and a grown-ups' answer sheet. Similar to a higher-or-lower card game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a classroom card game, cheerful and clear
+   IDEA a real deck of food cards dealt in a row on a green kitchen-table cloth
+   PICTURE the dealt row of four illustrated cards, flipping to reveal calories or sugar cubes
+   COLOUR leaf green cloth, white cards with deep-blue backs, tomato accent, sunny yellow for sugar
+   TYPE Fredoka display + Nunito text
+   LAYOUT title and mode switch over the full-width table; four cards in a row, 2x2 on phones; guess bar under */
+:root{color-scheme:light dark;--bg:light-dark(#fff8e7,#14201c);--ink:light-dark(#1d2b26,#eef4ef);--cloth:light-dark(#2f8f5b,#1d5a3b);--cloth2:light-dark(#278250,#184e33);--card:#fff;--cink:#1d2b26;--back:#1f4fa8;--back2:#2c63c9;--tom:#ff5a36;--sun:#ffc531;--muted:light-dark(#5b6b64,#a9bab2);--panel:light-dark(#ffffff,#1c2b26);--line:light-dark(#eadfc4,#2b3d36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fred{font-family:Fredoka,Nunito,sans-serif;letter-spacing:-.01em}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.table{background:radial-gradient(circle at 30% 20%,var(--cloth),var(--cloth2));color:#fff;position:relative}
+.table::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 9px);pointer-events:none}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;position:relative}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0}
+.sub{margin:6px 0 0;font-size:17px;max-width:46ch;color:#e5f5ec}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.seg{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px}
+.seg button{border:0;background:transparent;color:#fff;font:700 16px Nunito,sans-serif;padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:#fff;color:#1d2b26}
+.score{display:flex;gap:8px}
+.chip{background:rgba(0,0,0,.22);border-radius:14px;padding:6px 14px;text-align:center;min-width:76px}
+.chip b{display:block;font:600 24px/1.1 Fredoka,sans-serif}
+.chip span{font-size:13px;color:#d6efe1}
+.row{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,22px);margin-top:26px;perspective:1200px}
+.slot{position:relative}
+.arrow{position:absolute;right:calc(-1 * clamp(10px,2vw,22px));top:46%;width:clamp(10px,2vw,22px);text-align:center;font:700 22px Fredoka;color:#bfe8d0}
+.card{position:relative;aspect-ratio:5/7;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.card.up{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;padding:10px 10px 12px;text-align:center;overflow:hidden}
+.front{background:var(--back);color:#fff;border:4px solid #fff;justify-content:center}
+.front::after{content:"?";position:absolute;right:10px;top:4px;font:700 26px Fredoka;color:var(--sun)}
+.front.cur{outline:4px solid var(--sun);outline-offset:3px}
+.pic{width:72%;flex:1 1 auto;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,var(--back2) 0 60%,transparent 61%);border-radius:50%;aspect-ratio:1;max-height:56%}
+.pic svg{width:86%;height:86%}
+.nm{font:600 clamp(15px,1.8vw,20px)/1.15 Fredoka,sans-serif;margin-top:8px}
+.pt{font-size:13px;opacity:.9;line-height:1.3;margin-top:2px}
+.back{background:var(--card);color:var(--cink);transform:rotateY(180deg);border:4px solid #fff;justify-content:space-between}
+.back .pic{background:radial-gradient(circle,#fff1c9 0 60%,transparent 61%);max-height:40%;width:56%}
+.big{font:700 clamp(28px,3.6vw,44px)/1 Fredoka,sans-serif;white-space:nowrap}
+.big small{font-size:.42em;font-weight:600;margin-left:2px}
+.oth{font-size:13px;color:#5b6b64;white-space:nowrap}
+.cubes{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:14px;max-width:96%}
+.cube{width:11px;height:11px;border-radius:2px;background:#fff;border:1.5px solid #d9a800;box-shadow:inset -2px -2px 0 #ffe9a3}
+.cube.h{width:6px}
+.back.ok{border-color:#7be0a5}.back.no{border-color:var(--tom)}
+.guess{position:relative;margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center;background:rgba(0,0,0,.2);border-radius:18px;padding:14px 18px}
+.q{font:600 clamp(18px,2.2vw,24px)/1.25 Fredoka,sans-serif;margin:0}
+.q em{font-style:normal;color:var(--sun)}
+.fb{margin:4px 0 0;color:#e5f5ec;min-height:1.5em}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.b{border:0;border-radius:14px;font:700 18px Fredoka,sans-serif;padding:12px 22px;min-height:52px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .1s}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.b:focus-visible,.seg button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hi{background:var(--tom);color:#fff}.lo{background:#fff;color:#1f4fa8}.nx{background:var(--sun);color:#1d2b26}
+.fact{position:relative;margin-top:14px;background:#fff;color:var(--cink);border-radius:16px;padding:14px 18px;display:none;gap:14px;align-items:center;grid-template-columns:56px minmax(0,1fr)}
+.fact.on{display:grid}
+.fact svg{width:56px;height:56px}
+.fact p{margin:0}
+.fact b{font-family:Fredoka,sans-serif;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 36px;max-width:1240px;margin:0 auto}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 10px}
+h3{font-size:20px;margin:18px 0 6px}
+.talk{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.talk li{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px 12px 52px;position:relative}
+.talk li::before{content:"?";position:absolute;left:14px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--tom);color:#fff;font:700 17px/26px Fredoka;text-align:center}
+.key{display:flex;align-items:center;gap:10px;margin:8px 0}
+.lim{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:center;margin-top:8px}
+.lim span:nth-child(odd){white-space:nowrap;font-weight:700}
+details{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:12px 18px;margin-top:22px}
+summary{cursor:pointer;font:600 18px Fredoka,sans-serif;min-height:32px}
+.bars{display:grid;gap:6px;margin-top:12px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:16px;border-radius:8px;background:var(--tom)}
+.bar.s i{background:var(--sun)}
+.bar b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:14px}
+footer{border-top:1.5px solid var(--line)}
+@media(max-width:700px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.arrow{display:none}.guess{grid-template-columns:minmax(0,1fr)}.top{align-items:start}}
+@media(max-width:420px){.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.8em;font-size:14px}.seg button{padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.b{transition:none}}
+</style>
+</head>
+<body>
+<section class="band table">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Higher or Lower?</h1>
+    <p class="sub">Guess whether the next food has more or less than the one before. Some answers are surprising!</p>
+   </div>
+   <div class="ctrl">
+    <div class="seg" role="group" aria-label="What are we comparing?">
+     <button id="m-kcal" aria-pressed="true">Calories</button>
+     <button id="m-sugar" aria-pressed="false">Sugar</button>
+    </div>
+    <div class="score">
+     <div class="chip"><b id="sc">0/0</b><span>Score</span></div>
+     <div class="chip"><b id="st">0</b><span>Streak</span></div>
+    </div>
+   </div>
+  </div>
+  <div class="row" id="row" aria-live="polite"></div>
+  <div class="guess">
+   <div><p class="q" id="q"></p><p class="fb" id="fb"></p></div>
+   <div class="btns" id="btns"></div>
+  </div>
+  <div class="fact" id="fact"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="cols">
+  <div>
+   <h2>Talk about it</h2>
+   <ul class="talk">
+    <li>Which answer surprised you most? Why did you think it would be the other way?</li>
+    <li>Crisps have almost no sugar, but are they a healthy snack? What else is in them?</li>
+    <li>Orange juice and cola both have free sugar. What makes juice a better choice, and why only one glass a day?</li>
+    <li>The portions are different sizes. Would the game change if every food was 100g?</li>
+    <li>Pick a snack you like. What could you swap it for to have less sugar?</li>
+   </ul>
+  </div>
+  <div>
+   <h2>For grown-ups</h2>
+   <div class="key"><span class="cube"></span><span>One sugar cube is about 4g of sugar. Half cubes are rounded.</span></div>
+   <p><b>Not all sugar is the same.</b> Sugar inside whole fruit, vegetables and milk is fine for most people. <b>Free sugars</b> are the ones added to food and drinks, plus the sugar in juice, honey and syrups. These are the ones to cut down on.</p>
+   <h3>Most free sugar per day (NHS guidance)</h3>
+   <div class="lim">
+    <span>Age 4 to 6</span><span>19g, about 5 cubes</span>
+    <span>Age 7 to 10</span><span>24g, about 6 cubes</span>
+    <span>Age 11 and over</span><span>30g, about 7 cubes</span>
+   </div>
+   <p class="muted">Calories (kcal) measure the energy in food. Everyone needs energy, and how much depends on age and how active you are.</p>
+  </div>
+ </div>
+ <div class="wrap">
+  <details id="ans">
+   <summary>Answer sheet: all 12 foods compared</summary>
+   <div class="bars" id="bars"></div>
+   <p class="muted">Values are per portion shown on each card and are approximate.</p>
+  </details>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap muted">Based on the Higher or Lower Calorie Game from the Rowett Institute, University of Aberdeen. Works for ages 5 to 11 (CfE First and Second level). <a href="Higher_or_Lower_printable_pack.pdf" download>Download the printable card set (PDF)</a>.</div>
+</footer>
+
+<script>
+/* Shared food data for the online game and the printable pack.
+   Values from the Rowett Higher or Lower Calorie Game cards, except orange juice (corrected). */
+var FOODS=[
+{id:"banana",name:"Banana",portion:"1 medium, peeled (100g)",kcal:95,sugar:21,fact:"One banana is one of your 5 A Day. Bananas give you potassium, which helps keep your heart working well.",
+svg:'<ellipse cx="50" cy="86" rx="30" ry="5" fill="#000" opacity=".12"/><path d="M18 30c4 30 26 48 56 44 6-1 9 3 6 6-34 12-66-8-70-46z" fill="#f2c200"/><path d="M18 30c8 26 30 40 58 42-30 8-54-12-58-42z" fill="#ffe14d"/><path d="M14 26l6 6 4-3-6-7z" fill="#6b4a1e"/><path d="M80 78l5 1-1 4-5-2z" fill="#6b4a1e"/>'},
+{id:"juice",name:"Orange juice",portion:"1 small glass (150ml)",kcal:54,sugar:13,fact:"Juice counts as one of your 5 A Day, but only once a day. Squeezing fruit frees the sugar from its cells, so it counts as free sugar, like the sugar in sweets.",
+svg:'<ellipse cx="50" cy="90" rx="24" ry="4" fill="#000" opacity=".12"/><path d="M28 18h44l-6 70H34z" fill="#e9f4f7" stroke="#9cc3cc" stroke-width="2"/><path d="M31 36h38l-4 50H35z" fill="#ff9a1f"/><path d="M31 36h38l-1 8H32z" fill="#ffc04d"/><circle cx="70" cy="22" r="11" fill="#ff8a00"/><circle cx="70" cy="22" r="7" fill="#ffc04d"/><path d="M70 15v14M63 22h14M65 17l10 10M75 17l-10 10" stroke="#ff8a00" stroke-width="1.2"/>'},
+{id:"raisins",name:"Raisins",portion:"1 small box (45g)",kcal:123,sugar:32,fact:"Raisins have fibre and iron, but drying fruit packs the sugar close together. They are best eaten with a meal to help protect teeth.",
+svg:'<ellipse cx="50" cy="86" rx="30" ry="5" fill="#000" opacity=".12"/><path d="M26 30h48v54H26z" fill="#d9332b"/><path d="M26 30h48v10H26z" fill="#b2241e"/><circle cx="50" cy="58" r="13" fill="#ffd84a"/>'+[[38,24],[48,20],[58,25],[44,28],[54,30],[64,28],[34,28]].map(function(p){return '<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="6" ry="4.5" fill="#5a2c4a"/><path d="M'+(p[0]-3)+' '+(p[1]-1)+'q3 2 6 0" stroke="#7c4466" fill="none"/>'}).join('')},
+{id:"crisps",name:"Ready salted crisps",portion:"1 bag (25g)",kcal:133,sugar:0.2,fact:"Crisps have almost no sugar, but they are high in fat and salt. Baked crisps have less fat, so check the label.",
+svg:'<ellipse cx="50" cy="90" rx="28" ry="4" fill="#000" opacity=".12"/><path d="M24 14l52 0-4 10 4 54-4 10H28l-4-10 4-54z" fill="#2a7de1"/><path d="M28 24h44v6H28zM28 72h44v6H28z" fill="#1c5fb0"/><ellipse cx="50" cy="50" rx="15" ry="12" fill="#ffd66b"/><path d="M38 48q12-8 24 2M40 55q10-5 20 0" stroke="#e0a92b" stroke-width="2" fill="none"/>'},
+{id:"milk",name:"Semi-skimmed milk",portion:"1 glass (200ml)",kcal:92,sugar:9,fact:"The sugar in milk is natural milk sugar, called lactose. Semi-skimmed milk has the same calcium for bones and teeth as whole milk.",
+svg:'<ellipse cx="50" cy="90" rx="22" ry="4" fill="#000" opacity=".12"/><path d="M30 16h40l-5 72H35z" fill="#e9f4f7" stroke="#9cc3cc" stroke-width="2"/><path d="M32 30h36l-4 56H36z" fill="#fff"/><path d="M32 30h36" stroke="#d5e6ea" stroke-width="3"/><path d="M60 34l3 48" stroke="#eef6f8" stroke-width="3"/>'},
+{id:"yoghurt",name:"Fruit yoghurt",portion:"1 large pot (200g)",kcal:218,sugar:33,fact:"Yoghurt gives you calcium and protein. Plain yoghurt with chopped fruit usually has much less added sugar than flavoured yoghurt.",
+svg:'<ellipse cx="50" cy="88" rx="26" ry="4" fill="#000" opacity=".12"/><path d="M24 30h52l-7 56H31z" fill="#fff" stroke="#d8c9d6" stroke-width="2"/><path d="M27 48h46l-2 16H29z" fill="#e6417a"/><ellipse cx="50" cy="30" rx="27" ry="6" fill="#ff8fb4"/><ellipse cx="50" cy="29" rx="20" ry="3.5" fill="#ffc2d6"/><circle cx="42" cy="56" r="3" fill="#fff"/><circle cx="58" cy="56" r="3" fill="#fff"/>'},
+{id:"digestives",name:"Digestive biscuits",portion:"3 to 4 biscuits (50g)",kcal:247,sugar:7,fact:"Biscuits are made with flour, fat and sugar, so a few of them add up to a lot of energy even when the sugar is not that high.",
+svg:'<ellipse cx="50" cy="88" rx="30" ry="5" fill="#000" opacity=".12"/>'+[70,58,46].map(function(y){return '<ellipse cx="50" cy="'+(y+6)+'" rx="30" ry="9" fill="#a8682a"/><ellipse cx="50" cy="'+y+'" rx="30" ry="9" fill="#d9974a"/>'}).join('')+[[38,44],[50,42],[62,45],[44,49],[57,49]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.6" fill="#a8682a"/>'}).join('')},
+{id:"peanuts",name:"Peanuts",portion:"1 small handful (30g)",kcal:169,sugar:2,fact:"Nuts are high in energy but give you fibre, protein, iron and zinc. Unsalted ones are the best choice.",
+svg:'<ellipse cx="50" cy="86" rx="30" ry="5" fill="#000" opacity=".12"/>'+[[34,60,-20],[62,52,25],[48,74,0]].map(function(p){return '<g transform="translate('+p[0]+' '+p[1]+') rotate('+p[2]+')"><ellipse cx="-7" cy="0" rx="9" ry="8" fill="#e2b46e"/><ellipse cx="7" cy="0" rx="9" ry="8" fill="#e2b46e"/><ellipse cx="0" cy="0" rx="5" ry="6" fill="#e2b46e"/><path d="M-12-2q4 3 8 0M4-2q4 3 8 0" stroke="#b98741" fill="none"/></g>'}).join('')},
+{id:"cola",name:"Cola",portion:"1 can (330ml)",kcal:135,sugar:38,fact:"A can of cola has about nine sugar cubes of free sugar. Water, milk or a sugar-free drink are easy swaps.",
+svg:'<ellipse cx="50" cy="90" rx="20" ry="4" fill="#000" opacity=".12"/><rect x="32" y="16" width="36" height="72" rx="6" fill="#5b3a8c"/><rect x="34" y="14" width="32" height="6" rx="3" fill="#c7cdd1"/><rect x="34" y="84" width="32" height="6" rx="3" fill="#c7cdd1"/><rect x="32" y="40" width="36" height="22" fill="#3a2218"/><circle cx="44" cy="50" r="3" fill="#fff" opacity=".7"/><circle cx="54" cy="46" r="2" fill="#fff" opacity=".7"/><circle cx="56" cy="56" r="2.5" fill="#fff" opacity=".7"/><rect x="58" y="22" width="4" height="58" rx="2" fill="#fff" opacity=".25"/>'},
+{id:"carrots",name:"Carrot sticks",portion:"1 handful (80g)",kcal:28,sugar:3,fact:"Carrot sticks count as one of your 5 A Day. They are crunchy, full of fibre and very low in calories.",
+svg:'<ellipse cx="50" cy="88" rx="30" ry="5" fill="#000" opacity=".12"/>'+[[30,-14],[44,-4],[58,6],[70,16]].map(function(p){return '<g transform="rotate('+p[1]+' '+p[0]+' 60)"><rect x="'+(p[0]-5)+'" y="28" width="10" height="56" rx="4" fill="#ff7a1a"/><rect x="'+(p[0]-5)+'" y="28" width="4" height="56" rx="2" fill="#ffa25e"/></g>'}).join('')},
+{id:"apple",name:"Apple",portion:"1 small apple (100g)",kcal:47,sugar:11,fact:"An apple is one of your 5 A Day. Eat the skin too, because that is where a lot of the fibre is.",
+svg:'<ellipse cx="50" cy="88" rx="26" ry="5" fill="#000" opacity=".12"/><path d="M50 30c-14-8-34 0-32 24 2 22 18 36 32 30 14 6 30-8 32-30 2-24-18-32-32-24z" fill="#e2332b"/><path d="M30 44c-4 8-2 18 4 26" stroke="#ff7a6e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 32q0-12 6-18" stroke="#6b4a1e" stroke-width="3" fill="none"/><path d="M56 20q14-8 20 4-12 6-20-4z" fill="#3f9b3a"/>'},
+{id:"chocolate",name:"Milk chocolate",portion:"1 bar (50g)",kcal:260,sugar:28,fact:"Chocolate is high in sugar and fat, so it is a treat rather than an everyday snack. Sharing a bar halves it.",
+svg:'<ellipse cx="50" cy="88" rx="30" ry="5" fill="#000" opacity=".12"/><rect x="22" y="22" width="56" height="62" rx="3" fill="#6b3a1f"/>'+[0,1,2].map(function(r){return [0,1].map(function(c){return '<rect x="'+(26+c*26)+'" y="'+(26+r*14)+'" width="22" height="11" rx="2" fill="#8a4d2a"/>'}).join('')}).join('')+'<path d="M22 64h56v20H22z" fill="#7a2fb0"/><path d="M22 64h56v4H22z" fill="#9c55d0"/>'}
+];
+if(typeof module!=="undefined")module.exports=FOODS;
+
+</script>
+<script>
+{
+const F={};FOODS.forEach(f=>F[f.id]=f);
+const $=id=>document.getElementById(id);
+let S;
+const fresh=(mode)=>({mode:mode||"kcal",row:deal(),pos:0,res:[],right:0,total:0,streak:0,best:0});
+function deal(){const a=FOODS.map(f=>f.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,4)}
+const val=(f,m)=>m==="kcal"?f.kcal:f.sugar;
+const unit=m=>m==="kcal"?"kcal":"g sugar";
+const fmt=(f,m)=>m==="kcal"?f.kcal+'<small>kcal</small>':f.sugar+'<small>g sugar</small>';
+function cubes(g){const n=Math.round(g/2)/2;let h="";for(let i=0;i<Math.floor(n);i++)h+='<span class="cube"></span>';if(n%1)h+='<span class="cube h"></span>';return h||'<span class="oth">less than half a cube</span>'}
+function svg(f){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+f.svg+'</svg>'}
+function render(){
+ const m=S.mode;
+ $("m-kcal").setAttribute("aria-pressed",m==="kcal");$("m-sugar").setAttribute("aria-pressed",m==="sugar");
+ $("sc").textContent=S.right+"/"+S.total;$("st").textContent=S.streak;
+ $("row").innerHTML=S.row.map((id,i)=>{const f=F[id],up=i<=S.pos,r=S.res[i];
+  return '<div class="slot">'+(i<3?'<div class="arrow" aria-hidden="true">›</div>':'')+'<div class="card'+(up?' up':'')+'" aria-label="'+f.name+(up?', '+val(f,m)+' '+unit(m):', hidden')+'">'
+  +'<div class="face front'+(i===S.pos+1?' cur':'')+'"><div class="pic">'+svg(f)+'</div><div class="nm">'+f.name+'</div><div class="pt">'+f.portion+'</div></div>'
+  +'<div class="face back'+(r===true?' ok':r===false?' no':'')+'"><div class="pic">'+svg(f)+'</div><div class="nm">'+f.name+'</div><div class="big">'+fmt(f,m)+'</div>'
+  +(m==="sugar"?'<div class="cubes">'+cubes(f.sugar)+'</div><div class="oth">'+f.kcal+' kcal</div>':'<div class="oth">'+f.sugar+'g sugar</div><div class="cubes">'+cubes(f.sugar)+'</div>')+'</div></div></div>'}).join('');
+ const done=S.pos>=3,a=F[S.row[S.pos]],b=F[S.row[S.pos+1]];
+ if(done){const n=S.res.filter(x=>x===true).length;
+  $("q").innerHTML='Round over! You got <em>'+n+' out of 3</em>.';
+  $("btns").innerHTML='<button class="b nx" id="again">Deal new cards</button>';
+ }else{
+  $("q").innerHTML=m==="kcal"?'Does <em>'+b.name.toLowerCase()+'</em> have more or fewer calories than '+a.name.toLowerCase()+'?':'Does <em>'+b.name.toLowerCase()+'</em> have more or less sugar than '+a.name.toLowerCase()+'?';
+  $("btns").innerHTML='<button class="b hi" data-g="hi">▲ Higher</button><button class="b lo" data-g="lo">▼ Lower</button>';
+ }
+ drawBars();
+}
+function guess(g){
+ if(S.pos>=3)return;const m=S.mode,a=F[S.row[S.pos]],b=F[S.row[S.pos+1]],va=val(a,m),vb=val(b,m);
+ const ok=va===vb||(g==="hi"?vb>va:vb<va);
+ S.pos++;S.res[S.pos]=ok;S.total++;if(ok){S.right++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;
+ const word=vb>va?"more":vb<va?(m==="kcal"?"fewer":"less"):"the same";
+ $("fb").textContent=(ok?"Yes! ":"Not this time. ")+b.name+" has "+vb+" "+unit(m)+", "+word+" than "+a.name.toLowerCase()+" ("+va+").";
+ const fa=$("fact");fa.innerHTML=svg(b)+'<p><b>'+b.name+':</b> '+b.fact+'</p>';fa.classList.add("on");
+ render();
+}
+function drawBars(){const m=S.mode,mx=Math.max(...FOODS.map(f=>val(f,m)));
+ $("bars").innerHTML=[...FOODS].sort((x,y)=>val(y,m)-val(x,m)).map(f=>'<div class="bar'+(m==="sugar"?' s':'')+'"><span>'+f.name+'</span><i style="width:'+Math.max(1,val(f,m)/mx*100)+'%"></i><b>'+val(f,m)+' '+(m==="kcal"?"kcal":"g")+'</b></div>').join('')}
+function setMode(m){if(m===S.mode)return;S=fresh(m);$("fb").textContent="";$("fact").classList.remove("on");render()}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.g)guess(t.dataset.g);
+ else if(t.id==="again"){const k={right:S.right,total:S.total,streak:S.streak,best:S.best};S=Object.assign(fresh(S.mode),k);$("fb").textContent="";$("fact").classList.remove("on");render()}
+ else if(t.id==="m-kcal")setMode("kcal");else if(t.id==="m-sugar")setMode("sugar");});
+document.addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="h")guess("hi");else if(e.key==="ArrowDown"||e.key==="l")guess("lo")});
+function start(d){S=(d&&d.row&&d.row.length===4&&d.row.every(id=>F[id]))?d:fresh();$("fb").textContent="";render()}
+start({});
+}
+</script>
+</body>
+</html>
