@@ -153,3 +153,7 @@ button.ref-row:hover{background:#f3faf8}
 .stars{font-size:2.6rem;color:var(--gold);text-shadow:0 2px 0 #7a5a00}
 @media (max-width:600px){body{font-size:18px}.home-side h1{font-size:2.4rem}.case-h{font-size:1.6rem}.bead{width:26px;height:26px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lab-result{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));animation:pop .5s}
+.clue-b.static{position:static;transform:none;backface-visibility:visible;-webkit-backface-visibility:visible;padding:1rem}
+.clue-b.static img{width:110px;height:110px}
+.clue-b.static p{font-size:1.2rem}

@@ -34,21 +34,31 @@ function beep(ok){
   } catch(e){}
 }
 
-/* ---------- read aloud: device voices only, female British English preferred. Short phrases only. ---------- */
+/* ---------- read aloud: the most natural female British English voice the browser offers. Short phrases only. ---------- */
 var voice = {on: true, v: null, ok: false};
-var FEMALE = /\b(female|woman|serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|allison|ava|susan|zoe|hazel|libby|maisie|sonia|mia|zira|catherine|amy|emma)\b/i;
+var FEMALE = /\b(female|woman|sonia|libby|maisie|hazel|serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|allison|ava|susan|zoe|mia|zira|catherine|amy|emma|ada|bella|abbi|hollie|olivia)\b/i;
+var MALE = /\b(male|man|daniel|george|ryan|thomas|arthur|oliver|alfie|elliot|ethan|noah|guy|david|mark|james|fred|rishi)\b/i;
+var NATURAL = /(natural|neural|enhanced|premium|siri|online|wavenet|studio)/i;
+function score(v){
+  var n = v.name + " " + (v.voiceURI || ""), s = 0;
+  if (/^en[-_]GB/i.test(v.lang)) s += 40; else if (/^en/i.test(v.lang)) s += 10; else return -1;
+  if (FEMALE.test(n) || /x-gb[acg]|x-sfg|x-tpc|x-iol|google uk english female/i.test(n)) s += 30;
+  if (MALE.test(n) && !/female/i.test(n)) s -= 40;
+  if (NATURAL.test(n)) s += 25;            // e.g. "Microsoft Sonia Online (Natural)", Apple "Enhanced"/"Premium" voices
+  if (/google/i.test(n)) s += 15;          // Chrome's Google voices sound smoother than the old system voices
+  if (/compact|espeak/i.test(n)) s -= 20;  // robotic low-quality voices
+  return s;
+}
 function pickVoice(){
   if (!window.speechSynthesis) return;
-  var vs = speechSynthesis.getVoices().filter(function(v){ return v.localService; });
-  var gb = vs.filter(function(v){ return /^en[-_]GB/i.test(v.lang); });
-  var en = vs.filter(function(v){ return /^en/i.test(v.lang); });
-  function female(list){ return list.filter(function(v){ return FEMALE.test(v.name) || /x-gb[acg]|x-sfg|x-tpc|x-iol/i.test(v.name + " " + v.voiceURI); }); }
-  voice.v = female(gb)[0] || female(en)[0] || gb[0] || en[0] || null; voice.ok = !!voice.v;
+  var best = null, bs = -1;
+  speechSynthesis.getVoices().forEach(function(v){ var s = score(v); if (s > bs){ bs = s; best = v; } });
+  voice.v = best; voice.ok = !!best;
   $("bVoice").hidden = !voice.ok;
 }
 function say(text){
   if (!voice.on || !voice.ok || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.voice = voice.v; u.lang = voice.v.lang; u.rate = .95; u.pitch = 1.1; speechSynthesis.speak(u); } catch(e){}
+  try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.voice = voice.v; u.lang = voice.v.lang; u.rate = 0.92; u.pitch = 1; speechSynthesis.speak(u); } catch(e){}
 }
 if (window.speechSynthesis){ pickVoice(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", pickVoice); }
 
@@ -165,8 +175,10 @@ function renderIntro(){
   $("goClues").onclick = renderClues;
 }
 
+function boardClues(){ return C().clues.filter(function(k){ return k.type !== "lab"; }); }
+function labClue(){ return C().clues.filter(function(k){ return k.type === "lab"; })[0]; }
 function renderClues(){
-  var c = C();
+  var c = {clues: boardClues()};
   body('<div class="bubble-row"><img class="mini-cow" src="assets/detective.jpg" alt=""><div class="bubble">Tap each clue card to turn it over.</div></div>' +
     '<div class="clues">' + c.clues.map(function(k, i){
       return '<button class="clue' + (state.opened[i] ? " open" : "") + '" data-i="' + i + '" aria-label="' + esc(k.title) + ' clue"><div class="clue-in">' +
@@ -192,9 +204,18 @@ function renderLabRun(){
   body('<div class="lab-run"><h2>🧪 Running the mass spectrometer…</h2><div class="spectrum" aria-hidden="true">' + bars + '</div>' +
     '<p>Chopping proteins into peptides, then weighing each piece…</p></div>');
   say("Running the mass spectrometer");
-  setTimeout(renderPeptide, 2200);
+  setTimeout(renderLabResults, 2200);
 }
 
+function renderLabResults(){
+  var k = labClue(), c = C();
+  if (!k){ renderPeptide(); return; }
+  body('<div class="lab-result"><div class="clue-b static"><img src="assets/clue_lab.jpg" alt=""><span class="ct">Lab results</span><p>' + esc(k.text) + '</p></div>' +
+    '<div class="clue-b static"><img src="assets/clue_peptides.jpg" alt=""><span class="ct">Peptide sequencing</span><p>The machine found ' + c.peptides.length + ' peptide fingerprint' + (c.peptides.length > 1 ? "s" : "") + '. Which animals do they come from?</p></div></div>' +
+    '<div class="row-btns"><button class="big-btn" id="goPep">🔬 Match the peptides</button></div>');
+  say("Lab results. " + k.text);
+  $("goPep").onclick = renderPeptide;
+}
 function renderPeptide(){
   var c = C(), pep = c.peptides[state.pepIx], L3 = state.level >= 3;
   state.pepMiss = false;
