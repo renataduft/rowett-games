@@ -77,13 +77,46 @@ var WHY = [
   {icon:"🔬", title:"How do scientists know?", text:"Scientists measure the air people breathe out while they do activities. The oxygen used tells them how much energy the body is using."}
 ];
 
+/* Talk guide: each question has an animation, ideas a grown-up can bring in, and a follow-up question. */
+var TALK_TIPS = [
+  "Keep it positive and curious. There are no wrong answers.",
+  "Talk about energy, strength and fun, not about weight or body shape.",
+  "Avoid calling foods good or bad, and avoid saying we have to burn off or earn food.",
+  "Every body is different. The numbers in the game are averages for an adult."
+];
 var TALK = [
-  "Which activity surprised you the most? Why?",
-  "Why do you think our bodies use energy even when we are asleep?",
-  "Food gives us energy for lots of things, not just exercise. What else does our body use energy for?",
-  "Moving is good for more than using energy. What other good things does being active do for you?",
-  "A child uses less energy than an adult doing the same activity. Why might that be?",
-  "Which active things do you enjoy most? How could you do more of them this week?"
+  {q:"Which activity surprised you the most? Why?", anim:"dishes", met:2,
+   ideas:["Many people think jobs like washing up or hoovering use lots of energy. They only use a little more than sitting still.",
+          "Some people are surprised that sleeping uses energy at all.",
+          "Compare your guesses with the real answers. Were you too high or too low?"],
+   more:"Which activity would you put at the top of the energy ladder?"},
+  {q:"Why do our bodies use energy even when we are asleep?", anim:"sleep", met:1,
+   ideas:["Your heart keeps pumping and your lungs keep breathing.",
+          "Your brain stays busy, sorting out what you learned that day.",
+          "Your body keeps itself warm, at about 37 °C, and repairs and grows its cells.",
+          "Scientists call this resting energy. It is most of the energy we use each day, about two thirds."],
+   more:"Put a hand on your chest. Can you feel your heart working right now?"},
+  {q:"What else does our body use energy for, apart from exercise?", anim:"cook", met:2,
+   ideas:["Growing taller and stronger. Children need lots of energy to grow!",
+          "Thinking and learning, keeping warm, digesting food, healing cuts and fighting germs.",
+          "Food gives us more than energy too: protein, vitamins, minerals and fibre help our bodies work."],
+   more:"Can you name a food that helps us grow, and one that gives us fibre?"},
+  {q:"Moving is good for more than using energy. What other good things does it do?", anim:"football", met:7,
+   ideas:["It makes your heart, lungs, muscles and bones stronger.",
+          "It helps you sleep better, concentrate in class and feel happier.",
+          "It improves balance and coordination.",
+          "Playing games and sports with others helps you make friends and work as a team."],
+   more:"How do you feel after playing outside?"},
+  {q:"A child uses less energy than an adult doing the same activity. Why?", anim:"skip", met:11,
+   ideas:["A smaller body has less weight to move, so it needs less energy to move it.",
+          "But children also need energy to grow, so they still need plenty of food every day.",
+          "Everyone is different. Age, size and how hard you work all change the numbers."],
+   more:"Would a big dog or a small dog use more energy on a walk? Why?"},
+  {q:"Which active things do you enjoy most? How could you do more of them?", anim:"dance", met:5,
+   ideas:["Make a class or family list of favourite ways to move: dancing, scooting, swimming, playing tag, gardening.",
+          "UK experts say children should be active for at least 60 minutes a day on average. Short bursts all add up!",
+          "Easy ideas: walk or scoot to school, dance to a song, play outside at break, help in the garden."],
+   more:"Choose one active thing to try this week and tell someone about it."}
 ];
 
 /* Foods: kcal per portion. Original 12 match the Rowett Higher or Lower game (digestive = 1 biscuit, 15g). Satsuma, egg, toast, pizza, ice cream and doughnut are typical UK label values, rounded. */
@@ -107,4 +140,4 @@ var FOODS = [
   {"id":"icecream","one":"scoop of ice cream","many":"scoops of ice cream","name":"Vanilla ice cream","portion":"1 scoop (60g)","kcal":110,"svg":"<ellipse cx=\"50\" cy=\"90\" rx=\"14\" ry=\"3\" fill=\"#000\" opacity=\".12\"/><path d=\"M36 46l14 42 14-42z\" fill=\"#e0a458\"/><path d=\"M40 52l18 14M44 64l10 6M60 52l-16 18\" stroke=\"#b97a35\" stroke-width=\"1.5\"/><circle cx=\"50\" cy=\"38\" r=\"17\" fill=\"#fff4d6\"/><circle cx=\"44\" cy=\"32\" r=\"4\" fill=\"#fff\"/>"},
   {"id":"doughnut","one":"jam doughnut","many":"jam doughnuts","name":"Jam doughnut","portion":"1 doughnut (75g)","kcal":250,"svg":"<ellipse cx=\"50\" cy=\"86\" rx=\"30\" ry=\"5\" fill=\"#000\" opacity=\".12\"/><ellipse cx=\"50\" cy=\"58\" rx=\"30\" ry=\"24\" fill=\"#d9974a\"/><ellipse cx=\"50\" cy=\"52\" rx=\"26\" ry=\"16\" fill=\"#e8b36a\"/><path d=\"M76 56q4 8-6 12\" stroke=\"#c2185b\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"40\" cy=\"48\" r=\"1.5\" fill=\"#fff\"/><circle cx=\"54\" cy=\"44\" r=\"1.5\" fill=\"#fff\"/><circle cx=\"60\" cy=\"54\" r=\"1.5\" fill=\"#fff\"/><circle cx=\"46\" cy=\"58\" r=\"1.5\" fill=\"#fff\"/><circle cx=\"34\" cy=\"54\" r=\"1.5\" fill=\"#fff\"/>"}
 ];
-if (typeof module!=="undefined") module.exports={REF_KG:REF_KG,LEVELS:LEVELS,ACTIVITIES:ACTIVITIES,FOODS:FOODS,WHY:WHY,TALK:TALK};
+if (typeof module!=="undefined") module.exports={REF_KG:REF_KG,LEVELS:LEVELS,ACTIVITIES:ACTIVITIES,FOODS:FOODS,WHY:WHY,TALK:TALK,TALK_TIPS:TALK_TIPS};

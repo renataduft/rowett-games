@@ -45,6 +45,7 @@ th{background:#e3edf9}
 .line{border-bottom:1pt solid #333;width:120mm;margin:12mm auto 2mm;height:1mm}
 ul{margin:1mm 0 2mm;padding-left:6mm}
 li{margin:1mm 0}
+.tq{display:flex;gap:3mm;align-items:flex-start;margin:1.5mm 0;font-size:9.5pt;line-height:1.3;break-inside:avoid}.tq ul{margin:.5mm 0}.tq li{margin:.3mm 0}.tqa svg{width:26mm;height:21mm;display:block}
 .tight td,.tight th{padding:.8mm 1.6mm}
 </style>
 </head>
@@ -80,7 +81,7 @@ h += '<section class="page"><h2>Teacher and parent guide</h2>' +
   '<li>Show an activity card. Everyone writes a guess on the guess sheet (page 6): how many kcal does an adult use in 1 hour?</li>' +
   '<li>Reveal the answer. Who was closest?</li>' +
   '<li>Hold up the matching food card. How many of this food give the same energy? Children can stack counters or draw the food.</li>' +
-  '<li>Finish by putting all the activity cards in order from least to most energy, then check with the energy ladder (page 7).</li></ol>' +
+  '<li>Finish by putting all the activity cards in order from least to most energy, then check with the energy ladder (page 7). Use the talk guide (page 9) to discuss what you found.</li></ol>' +
   '<h3>Playing online</h3><p>The tablet game has three levels: At home, Out and about, and Sport and games. Each activity has a guess, a food match, a "flip it" fact and a bonus benefit. A read-aloud button reads the questions in a British English voice on devices that have one.</p>' +
   '<div class="box"><b>A note on language</b><br>Please avoid phrases such as "burning off" a treat or "earning" food. Some children worry about their bodies and food. Talk about energy balance, about how amazing it is that our bodies run all day, and about the fun and health benefits of being active. The numbers are for an adult; children use less energy because their bodies are smaller, but they also need energy to grow.</div>' +
   '</section>';
@@ -113,7 +114,10 @@ h += '<section class="page"><h2>Answers: the energy ladder</h2><p class="muted">
 
 /* 6. why it matters + talk */
 h += '<section class="page"><h2>Why does it matter?</h2>' + WHY.map(function(w){ return '<div class="box"><b style="font-size:13pt">' + w.icon + ' ' + esc(w.title) + '</b><br>' + esc(w.text) + '</div>'; }).join("") +
-  '<h3>💬 Talk about it</h3><ul>' + TALK.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join("") + '</ul></section>';
+  '</section>';
+h += '<section class="page"><h2>💬 Talk guide</h2><p>Use these questions after playing. Ask the question first and let children share their ideas, then bring in the points below.</p>' +
+  '<div class="box key"><b>Tips for grown-ups</b><ul style="margin:1mm 0 0">' + TALK_TIPS.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join("") + '</ul></div>' +
+  TALK.map(function(t, n){ return '<div class="tq"><div class="tqa">' + ANIM(t.anim, t.met) + '</div><div><b style="font-size:12pt;color:#17325c">' + (n + 1) + '. ' + esc(t.q) + '</b><ul>' + t.ideas.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><i>Ask next: ' + esc(t.more) + '</i></div></div>'; }).join("") + '</section>';
 
 /* 7. sources */
 h += '<section class="page"><h2>How we worked out the numbers</h2>' +

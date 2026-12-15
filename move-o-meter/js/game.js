@@ -199,10 +199,39 @@ function endLevel(){
     var k = kcalOf(a);
     return '<div class="rung"><span class="r-pic">' + ANIM(a.id, a.met) + '</span><span>' + esc(a.name) + '</span><div class="r-bar" style="width:' + Math.max(4, k / mx * 100) + '%"></div><span class="r-k">' + k + ' kcal</span></div>';
   }).join("");
-  $("endTalk").innerHTML = TALK.map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("");
   $("eNext").hidden = game.level >= LEVELS.length;
   say(stars === 3 ? "Energy expert!" : "Level complete!");
 }
+
+/* ---------- talk guide ---------- */
+var talk = {i: -1, from: "sHome"};
+function openTalk(from){ talk.i = -1; talk.from = from; talk.title = $("topTitle").textContent; drawTalk(); show("sTalk", "Talk guide"); }
+function drawTalk(){
+  var i = talk.i, p = "";
+  for (var k = -1; k < TALK.length; k++) p += '<span class="' + (k < i ? "done" : k === i ? "now" : "") + '"></span>';
+  $("tProg").innerHTML = p;
+  if (i < 0){
+    $("talkCard").innerHTML = '<div class="t-intro"><div class="t-big">💬</div><h2>Talk about it</h2>' +
+      '<p>Use these questions after playing, with a class, a club or at home. Ask the question first and let children share their ideas. Then tap <b>Show ideas</b> for points you can bring in.</p>' +
+      '<h3>Tips for grown-ups</h3><ul class="tips">' + TALK_TIPS.map(function(t, n){ return '<li style="animation-delay:' + (n * .15) + 's">' + esc(t) + '</li>'; }).join("") + '</ul></div>';
+  } else {
+    var t = TALK[i];
+    $("talkCard").innerHTML = '<div class="t-q"><div class="t-anim">' + ANIM(t.anim, t.met) + '</div>' +
+      '<div class="t-side"><div class="t-num">Question ' + (i + 1) + ' of ' + TALK.length + '</div><h2>' + esc(t.q) + '</h2>' +
+      '<p class="t-hint">🗣️ Ask the group first. Give everyone time to think and share.</p>' +
+      '<button class="big-btn" id="tShow">💡 Show ideas</button>' +
+      '<div class="t-ideas" id="tIdeas" hidden><ul>' + t.ideas.map(function(x, n){ return '<li style="animation-delay:' + (n * .35) + 's">' + esc(x) + '</li>'; }).join("") + '</ul>' +
+      '<div class="t-more" style="animation-delay:' + (t.ideas.length * .35) + 's"><b>Ask next:</b> ' + esc(t.more) + '</div></div></div></div>';
+    $("tShow").onclick = function(){ this.hidden = true; $("tIdeas").hidden = false; beep(true); };
+    say(t.q);
+  }
+  $("tPrev").textContent = i < 0 ? "◀ Back" : "◀ Previous";
+  $("tNext").textContent = i < 0 ? "Start ▶" : i + 1 < TALK.length ? "Next question ▶" : "Finish ✔";
+}
+$("tPrev").onclick = function(){ if (talk.i < 0) show(talk.from, talk.title); else { talk.i--; drawTalk(); window.scrollTo(0, 0); } };
+$("tNext").onclick = function(){ if (talk.i + 1 >= TALK.length) show(talk.from, talk.title); else { talk.i++; drawTalk(); window.scrollTo(0, 0); } };
+$("bTalk").onclick = function(){ openTalk("sHome"); };
+$("eTalk").onclick = function(){ openTalk("sEnd"); };
 
 /* ---------- buttons ---------- */
 $("bHome").onclick = function(){ show("sHome"); };

@@ -137,3 +137,27 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
   .rung{grid-template-columns:2.8rem 7rem 1fr 3.8rem;font-size:.9rem}
   .food-row .fi,.food-row .fi svg{width:56px;height:56px}
 }
+
+/* talk guide */
+.talk-btn{margin-top:1rem;background:#ffd8e6;color:#7a1340;box-shadow:0 5px 0 #f0a8c2}
+.talk-card{background:var(--cream);border-radius:26px;padding:1.4rem;max-width:900px;margin:0 auto;box-shadow:0 8px 0 var(--cream-d)}
+.t-intro{text-align:center}
+.t-intro .t-big{font-size:4rem;animation:bob 1.6s ease-in-out infinite;display:inline-block}
+.t-intro h2,.t-side h2{color:var(--navy);margin:.2rem 0 .6rem;font-size:1.9rem;line-height:1.2}
+.t-intro h3{color:var(--navy);margin:1rem 0 .4rem}
+.tips{text-align:left;max-width:620px;margin:0 auto;padding:0;list-style:none}
+.tips li,.t-ideas li,.t-more{opacity:0;animation:slidein .5s forwards}
+.tips li{background:#fff;border-radius:14px;padding:.6rem 1rem;margin:.5rem 0}
+.tips li:before{content:"✔ ";color:var(--ok);font-weight:700}
+@keyframes slidein{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+.t-q{display:flex;gap:1.4rem;align-items:flex-start;flex-wrap:wrap}
+.t-anim{flex:0 0 280px;max-width:100%}
+.t-anim svg{width:100%;height:auto;display:block}
+.t-side{flex:1 1 320px}
+.t-num{font-weight:700;color:var(--sky)}
+.t-hint{background:#fff;border-radius:14px;padding:.6rem 1rem;margin:0 0 1rem}
+.t-ideas ul{padding:0;margin:0;list-style:none}
+.t-ideas li{background:#dff3e6;border-radius:14px;padding:.6rem 1rem .6rem 2.6rem;margin:.5rem 0;position:relative}
+.t-ideas li:before{content:"💡";position:absolute;left:.8rem}
+.t-more{background:#fff2c9;border-radius:14px;padding:.6rem 1rem;margin-top:.6rem}
+@media (prefers-reduced-motion:reduce){.tips li,.t-ideas li,.t-more{animation:none;opacity:1}}
