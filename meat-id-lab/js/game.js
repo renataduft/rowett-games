@@ -331,11 +331,11 @@ var COMIC_ALT = ["Meat ID Lab poster: become a meat detective, follow the clues,
   "I'm Sherlocow Omics, a detective of meat mysteries! Today, we're cracking a meat fraud case! Is this really beef... or is something sneaky hiding?",
   "Sometimes labels lie. That's food fraud, when you get the wrong meat without knowing. Old tests used DNA. But cooked meat scrambles DNA like overcooked spaghetti!",
   "Time for my secret weapon: mass spectrometry! Proteins are tougher than DNA. Even cooked, they leave tiny clues called peptides! LC-MS means Liquid Chromatography Mass Spectrometry.",
+  "How does an LC-MS work? Separate, ionize. LC-MS separates, weighs and identifies compounds. It's like a magical race of molecules!",
   "First, we chop proteins into small pieces, imagine turning a huge loaf of bread into tiny croutons! The mass spectrometer weighs each piece and gives it a secret barcode!",
   "I match the barcodes to my MEATiCode, a secret directory that knows every meat's true identity. These peptides are like fingerprints, tiny marks that reveal exactly which animal they came from.",
   "Gotcha! This beef burger is a fraud, pig and chicken fingerprints all over the scene! Case closed, another fraudster unmasked by the power of LC-MS proteomics!",
   "Proteins don't lie! Not even under pressure, or heat! Trust your food, trust the science! Proteomics plus mass spectrometry, no more meaty mysteries! Follow the peptides, find the truth.",
-  "How does an LC-MS work? Separate, ionize. LC-MS separates, weighs and identifies compounds. It's like a magical race of molecules!",
   "Fun facts: Mass spectrometry can weigh things a million times smaller than a grain of salt! Proteins are like LEGO blocks, tiny, strong, and full of secret codes! Cooked, mixed, MEATiCode always finds the fraud. LC-MS proteomics: solving every meaty mystery."];
 function comicShow(){ $("comicImg").src = "assets/comic" + comicPage + ".jpg"; $("comicImg").alt = COMIC_ALT[comicPage - 1]; $("comicNum").textContent = comicPage + " / " + COMIC_PAGES;
   $("cPrev").disabled = comicPage === 1; $("cNext").disabled = comicPage === COMIC_PAGES; }
@@ -343,7 +343,7 @@ function comicShow(){ $("comicImg").src = "assets/comic" + comicPage + ".jpg"; $
 /* ---------- wiring ---------- */
 $("bPlay").onclick = function(){ renderLevels(); show("sLevels", "Choose your level"); say("Choose your level"); };
 $("cPlay").onclick = $("bPlay").onclick;
-$("bComic").onclick = function(){ comicPage = 1; comicShow(); show("sComic", "The story of Sherlocow Omics"); };
+$("bComic").onclick = function(){ comicPage = 1; comicShow(); show("sComic", "The Great Meat Mystery"); };
 $("cPrev").onclick = function(){ if (comicPage > 1){ comicPage--; comicShow(); } };
 $("cNext").onclick = function(){ if (comicPage < COMIC_PAGES){ comicPage++; comicShow(); } };
 $("bHome").onclick = function(){ closeRef(); if (window.speechSynthesis) speechSynthesis.cancel(); show("sHome"); };
