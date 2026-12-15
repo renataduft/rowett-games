@@ -22,6 +22,12 @@ table{border-collapse:collapse;width:100%}
 td,th{border:1pt solid #9bb;padding:2mm;text-align:left;vertical-align:top}
 th{background:#e4f1ef}
 .seq{font-family:"Courier New",monospace;font-weight:700;letter-spacing:1pt}
+/* why it matters */
+h += '<section class="page"><h2>Why does it matter?</h2><p>Read or share these with the group before the cases. Sherlocow\'s short explanations are written for young detectives.</p>' +
+  WHY_IT_MATTERS.map(function(w){ return '<div class="box"><b style="font-size:14pt">' + w.icon + ' ' + esc(w.title) + '</b><br>' + esc(w.text) + '</div>'; }).join("") +
+  '<h3>Talk about it</h3><ul>' + TALK_GENERAL.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join("") + '</ul>' +
+  '<h3>After each case</h3>' + CASES.map(function(c){ return '<p style="margin:1mm 0"><b>' + esc(c.product) + ':</b> ' + (c.talk || []).map(esc).join(" ") + '</p>'; }).join("") + '</section>';
+
 /* reference */
 .ref{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
 .sp{border-radius:4mm;overflow:hidden;border:1pt solid #ccc;background:#fbf6e8}
@@ -85,10 +91,16 @@ h += '<section class="page"><h2>How to play</h2>' +
   CASES.map(function(c){
     return '<tr><td><b>' + esc(c.product) + '</b></td><td>' + c.label.map(nm).join(", ") + '</td><td>' +
       c.peptides.map(function(p){ var w = find(p); return '<span class="seq">' + p + '</span> = ' + (w ? nm(w.sp) + ' (' + esc(w.protein) + ')' : '?'); }).join("<br>") +
-      '</td><td>' + esc(c.verdict) + '</td></tr>';
+      '</td><td>' + esc(c.verdict) + (c.why ? '<br><i>Why it matters:</i> ' + esc(c.why) : '') + '</td></tr>';
   }).join("") + '</table></section>';
 
 function find(p){ for (var sp in SPECIES) for (var i = 0; i < SPECIES[sp].markers.length; i++) if (SPECIES[sp].markers[i].peptide === p) return {sp: sp, protein: SPECIES[sp].markers[i].protein}; return null; }
+
+/* why it matters */
+h += '<section class="page"><h2>Why does it matter?</h2><p>Read or share these with the group before the cases. Sherlocow\'s short explanations are written for young detectives.</p>' +
+  WHY_IT_MATTERS.map(function(w){ return '<div class="box"><b style="font-size:14pt">' + w.icon + ' ' + esc(w.title) + '</b><br>' + esc(w.text) + '</div>'; }).join("") +
+  '<h3>Talk about it</h3><ul>' + TALK_GENERAL.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join("") + '</ul>' +
+  '<h3>After each case</h3>' + CASES.map(function(c){ return '<p style="margin:1mm 0"><b>' + esc(c.product) + ':</b> ' + (c.talk || []).map(esc).join(" ") + '</p>'; }).join("") + '</section>';
 
 /* reference */
 h += '<section class="page"><h2>MEATiCode: detective toolkit guide</h2><div class="ref">' + SPECIES_ORDER.map(function(sp){

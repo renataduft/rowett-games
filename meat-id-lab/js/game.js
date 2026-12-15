@@ -7,7 +7,7 @@ function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var 
 
 /* ---------- peptide look-up ---------- */
 var PEPTIDE_INDEX = {};
-SPECIES_ORDER.forEach(function(sp){ SPECIES[sp].markers.forEach(function(m){ PEPTIDE_INDEX[m.peptide] = {species: sp, protein: m.protein}; }); });
+SPECIES_ORDER.forEach(function(sp){ SPECIES[sp].markers.forEach(function(m){ PEPTIDE_INDEX[m.peptide] = {species: sp, protein: m.protein, fact: m.fact}; }); });
 
 /* every amino-acid letter gets its own bead colour */
 var AA_COL = {A:"#e6194b",C:"#3cb44b",D:"#4363d8",E:"#f58231",F:"#911eb4",G:"#42d4f4",H:"#f032e6",I:"#7a9a00",K:"#2f6f9f",L:"#e6a100",
@@ -16,6 +16,8 @@ function beads(seq, small){
   return '<div class="beads' + (small ? " sm" : "") + '" role="img" aria-label="Peptide ' + esc(seq.split("").join(" ")) + '">' +
     seq.split("").map(function(c){ return '<span class="bead" style="background:' + (AA_COL[c] || "#777") + '">' + esc(c) + '</span>'; }).join("") + '</div>';
 }
+/* "Did you know?" card: shown, never read aloud */
+function factCard(info){ return info && info.fact ? '<div class="fact pop"><span class="fact-i">💡</span><div><b>Did you know?</b><br>' + esc(info.fact) + '</div></div>' : ""; }
 function face(sp, cls){ return '<img class="' + (cls || "face") + '" src="' + SPECIES[sp].img + '" alt="' + SPECIES[sp].name + '">'; }
 function tag(sp){ return '<span class="tag">' + face(sp, "") + SPECIES[sp].name + '</span>'; }
 
@@ -91,7 +93,20 @@ function renderLevels(){
 }
 function startLevel(n){
   state.level = n; state.firstTry = 0; state.total = 0;
-  if (n === 1) startMatch(); else { state.caseIx = 0; startCase(); }
+  if (n === 1) startMatch(); else { state.caseIx = 0; if (!state.briefed) showWhy(true); else startCase(); }
+}
+
+/* ---------- why it matters ---------- */
+function showWhy(thenPlay){
+  state.whyThenPlay = thenPlay;
+  $("whyList").innerHTML = WHY_IT_MATTERS.map(function(w, i){
+    return '<button class="why" data-i="' + i + '" aria-expanded="false"><span class="why-icon">' + w.icon + '</span><span class="why-t">' + esc(w.title) + '</span><span class="why-x">' + esc(w.text) + '</span></button>';
+  }).join("");
+  $("whyList").querySelectorAll(".why").forEach(function(b){ b.onclick = function(){
+    var open = !b.classList.contains("open"); b.classList.toggle("open", open); b.setAttribute("aria-expanded", String(open));
+    if (open) say(WHY_IT_MATTERS[+b.dataset.i].say); }; });
+  $("whyGo").textContent = thenPlay ? "🔎 Start the first case" : "▶ Let's play";
+  show("sWhy", "Why does it matter?"); say("Why do we need meat detectives?");
 }
 
 /* ---------- reference card (MEATiCode) ---------- */
@@ -141,7 +156,7 @@ function matchPick(b){
     b.classList.add("right", "pop"); beep(true);
     if (!state.missed) state.firstTry++;
     $("mFeed").innerHTML = "✔ Yes! It's " + SPECIES[info.species].name.toLowerCase() + ". This fingerprint comes from <b>" + esc(info.protein) + "</b>.";
-    $("mFeed").className = "feedback ok"; say("Yes! It's " + SPECIES[info.species].name);
+    $("mFeed").className = "feedback ok"; $("mFeed").insertAdjacentHTML("beforeend", factCard(info)); say("Yes! It's " + SPECIES[info.species].name);
     $("mNext").hidden = false; $("mNext").focus();
   } else {
     state.missed = true; b.classList.add("wrong", "shake"); beep(false);
@@ -252,7 +267,7 @@ function pickPeptide(b, ok){
     if (!state.pepMiss) state.firstTry++; state.total++;
     state.found.push(info);
     $("pFeed").innerHTML = "✔ Match! " + SPECIES[info.species].name + " · " + esc(info.protein);
-    $("pFeed").className = "feedback ok"; say("Match! " + SPECIES[info.species].name);
+    $("pFeed").className = "feedback ok"; $("pFeed").insertAdjacentHTML("beforeend", factCard(info)); say("Match! " + SPECIES[info.species].name);
     $("pNext").hidden = false; $("pNext").textContent = state.pepIx + 1 < C().peptides.length ? "Next peptide ▶" : "Make your verdict ▶"; $("pNext").focus();
   } else {
     state.pepMiss = true; b.classList.add("wrong", "shake"); beep(false);
@@ -306,6 +321,8 @@ function renderClosed(){
   var c = C(), last = state.caseIx + 1 >= CASES.length;
   body('<div class="panel closed"><div class="stamp">CASE CLOSED</div>' +
     '<p class="verdict">' + esc(c.verdict) + '</p><p>' + esc(c.explain) + '</p>' +
+    (c.why ? '<div class="why-box"><img class="mini-cow" src="assets/detective.jpg" alt=""><div><b>Why does it matter?</b><br>' + esc(c.why) + '</div></div>' : '') +
+    (c.talk ? '<details class="talk"><summary>💬 Talk about it</summary><ul>' + c.talk.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join("") + '</ul></details>' : '') +
     '<div class="row-btns"><button class="big-btn" id="cNextCase">' + (last ? "🏅 Get your badge" : "Next case ▶") + '</button></div></div>');
   say("Case closed!");
   $("cNextCase").onclick = function(){
@@ -320,7 +337,8 @@ function finish(stars, text){
   var L = LEVELS[state.level - 1];
   $("endTitle").textContent = state.level === 3 ? "Brilliant, Chief Inspector!" : state.level === 2 ? "You are an Official Meat Detective!" : "Great work, Rookie!";
   $("endStars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
-  $("endText").textContent = text + (state.level < 3 ? " Ready for the next level?" : "");
+  $("endText").textContent = text + (state.level === 1 ? " Real scientists use fingerprints like these to check that the meat in our food is what the label says." : "") + (state.level < 3 ? " Ready for the next level?" : "");
+  $("endTalk").innerHTML = TALK_GENERAL.map(function(q){ return "<li>" + esc(q) + "</li>"; }).join("");
   show("sEnd", "Level " + L.id + ": " + L.name); beep(true);
   say($("endTitle").textContent);
 }
@@ -343,6 +361,8 @@ function comicShow(){ $("comicImg").src = "assets/comic" + comicPage + ".jpg"; $
 /* ---------- wiring ---------- */
 $("bPlay").onclick = function(){ renderLevels(); show("sLevels", "Choose your level"); say("Choose your level"); };
 $("cPlay").onclick = $("bPlay").onclick;
+$("bWhy").onclick = function(){ showWhy(false); };
+$("whyGo").onclick = function(){ if (state.whyThenPlay){ state.briefed = true; startCase(); } else $("bPlay").onclick(); };
 $("bComic").onclick = function(){ comicPage = 1; comicShow(); show("sComic", "The Great Meat Mystery"); };
 $("cPrev").onclick = function(){ if (comicPage > 1){ comicPage--; comicShow(); } };
 $("cNext").onclick = function(){ if (comicPage < COMIC_PAGES){ comicPage++; comicShow(); } };

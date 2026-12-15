@@ -29,6 +29,7 @@
         <h1>Meat ID Lab</h1>
         <p class="lead">Sometimes food labels are not true. Help <b>Sherlocow Omics</b> follow the clues and read the protein fingerprints to find out which meats are <b>really</b> inside!</p>
         <button class="big-btn" id="bPlay">▶ Play</button>
+        <button class="big-btn alt" id="bWhy">💡 Why does it matter?</button>
         <button class="big-btn alt" id="bComic">📚 Read the comic: The Great Meat Mystery</button>
         <p class="small">From the Rowett Institute, University of Aberdeen.</p>
       </div>
@@ -49,6 +50,16 @@
       <button class="nav-btn" id="cNext" aria-label="Next page">▶</button>
     </div>
     <div class="comic-foot"><span id="comicNum">1 / 10</span> <button class="big-btn small-btn" id="cPlay">▶ Play the game</button></div>
+  </section>
+
+  <!-- WHY IT MATTERS -->
+  <section class="screen" id="sWhy">
+    <div class="bubble-row">
+      <img class="mini-cow" src="assets/detective.jpg" alt="Sherlocow Omics">
+      <div class="bubble">Why do we need meat detectives? Tap each card to find out!</div>
+    </div>
+    <div class="why-grid" id="whyList"></div>
+    <div class="row-btns"><button class="big-btn" id="whyGo">▶ Let's play</button></div>
   </section>
 
   <!-- LEVEL 1: fingerprint match -->
@@ -80,6 +91,7 @@
       <h2 id="endTitle">You are an Official Meat Detective!</h2>
       <div class="stars" id="endStars"></div>
       <p id="endText"></p>
+      <details class="talk end-talk"><summary>💬 Talk about it with your class or family</summary><ul id="endTalk"></ul></details>
       <div class="row-btns">
         <button class="big-btn" id="eAgain">↻ Play again</button>
         <button class="big-btn alt" id="eLevels">Choose another level</button>

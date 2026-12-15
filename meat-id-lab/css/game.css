@@ -157,3 +157,17 @@ button.ref-row:hover{background:#f3faf8}
 .clue-b.static{position:static;transform:none;backface-visibility:visible;-webkit-backface-visibility:visible;padding:1rem}
 .clue-b.static img{width:110px;height:110px}
 .clue-b.static p{font-size:1.2rem}
+.why-grid{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.why{background:var(--cream);border:0;border-radius:18px;padding:1rem;text-align:left;display:flex;flex-direction:column;gap:.3rem;box-shadow:0 5px 0 var(--cream-d)}
+.why-icon{font-size:2.6rem}
+.why-t{font-family:Fredoka,sans-serif;font-weight:600;font-size:1.35rem;color:var(--teal-d)}
+.why-x{display:none;font-size:1.05rem}
+.why.open .why-x{display:block}
+.why:not(.open) .why-t:after{content:" ▸";color:var(--brown)}
+.why-box{display:flex;gap:.8rem;align-items:center;text-align:left;background:#fff;border:3px solid var(--gold);border-radius:16px;padding:.7rem .9rem;margin:1rem auto 0;max-width:760px}
+.fact{display:flex;gap:.7rem;align-items:flex-start;text-align:left;background:#fff8dc;color:var(--ink);border:3px solid var(--gold);border-radius:16px;padding:.7rem .9rem;margin:.7rem auto 0;max-width:720px;font-size:1.05rem}
+.fact-i{font-size:1.8rem;line-height:1}
+.talk{background:#fff;border-radius:16px;padding:.6rem .9rem;margin:1rem auto 0;max-width:760px;text-align:left;color:var(--ink)}
+.talk summary{cursor:pointer;font-family:Fredoka,sans-serif;font-weight:600;font-size:1.15rem;color:var(--teal-d);min-height:44px;display:flex;align-items:center}
+.talk ul{margin:.3rem 0 .2rem;padding-left:1.3rem}
+.talk li{margin:.25rem 0}
