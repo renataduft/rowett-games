@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Move-o-Meter: printable pack</title>
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}
+body{margin:0;font-family:Andika,sans-serif;font-size:12pt;color:#1d2433;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,.ct{font-family:Fredoka,Andika,sans-serif;font-weight:600}
+.page{page-break-after:always;break-after:page;position:relative}
+.page:last-child{page-break-after:auto}
+h2{color:#17325c;font-size:22pt;margin:0 0 4mm}
+h3{color:#17325c;margin:4mm 0 2mm}
+p{margin:1.5mm 0}
+.muted{color:#555;font-size:10pt}
+.box{border:1.2pt solid #2f6fb3;border-radius:4mm;padding:3mm 4mm;margin:2mm 0}
+.key{background:#fff2c9;border-color:#ffb020}
+table{border-collapse:collapse;width:100%;font-size:10.5pt}
+td,th{border:1pt solid #b9c6d8;padding:1.6mm 2mm;text-align:left;vertical-align:middle}
+th{background:#e3edf9}
+.cover{text-align:center}
+.cover h1{font-size:40pt;color:#17325c;margin:8mm 0 2mm}
+.cover .pics{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:8mm 0 4mm}.cover .pics svg{width:100%}
+.cover .sub{font-size:16pt;color:#2f6fb3}
+.cards{display:grid;grid-template-columns:repeat(3,60mm);grid-auto-rows:84mm;gap:3mm;justify-content:center}
+.card{border:1pt dashed #888;border-radius:4mm;padding:3mm;display:flex;flex-direction:column;align-items:center;text-align:center}
+.card .lv{font-size:9pt;font-weight:700;color:#17325c;opacity:.8}
+.card .pic{margin:1mm 0}.card .pic svg{width:42mm;height:33.6mm;display:block}
+.card .ct{font-size:16pt;color:#17325c;line-height:1.1}
+.card .hr{background:#fff;border-radius:99px;padding:.3mm 4mm;font-weight:700;margin:1.2mm 0;font-size:10pt}
+.card .q{font-size:9pt;flex:1;line-height:1.25}
+.card .ans{transform:rotate(180deg);border-bottom:1pt dashed #888;width:100%;padding-bottom:1.2mm;font-size:9pt;line-height:1.2}
+.fcards{display:grid;grid-template-columns:repeat(5,36mm);grid-auto-rows:50mm;gap:3mm;justify-content:center}
+.fcard{border:1pt dashed #888;border-radius:4mm;padding:2mm;text-align:center;background:#fff7e8}
+.fcard svg{width:24mm;height:24mm}
+.fcard .ct{font-size:12pt;color:#17325c}
+.fcard .k{font-size:16pt;font-weight:700;color:#d6336c}
+.fcard .po{font-size:8.5pt;color:#555}
+.blank{height:9mm}
+.bar{height:4mm;border-radius:2mm;background:linear-gradient(90deg,#5bc0eb,#ffd23f 45%,#ff5d5d)}
+.cert{border:3mm solid #ffb020;border-radius:8mm;padding:12mm;text-align:center;margin-top:10mm}
+.cert h1{font-size:34pt;color:#17325c;margin:2mm 0}
+.line{border-bottom:1pt solid #333;width:120mm;margin:12mm auto 2mm;height:1mm}
+ul{margin:1mm 0 2mm;padding-left:6mm}
+li{margin:1mm 0}
+.tq{display:flex;gap:3mm;align-items:flex-start;margin:1.5mm 0;font-size:9.5pt;line-height:1.3;break-inside:avoid}.tq ul{margin:.5mm 0}.tq li{margin:.3mm 0}.tqa svg{width:26mm;height:21mm;display:block}
+.tight td,.tight th{padding:.8mm 1.6mm}
+</style>
+</head>
+<body>
+<div id="pack"></div>
+<script src="js/data.js"></script>
+<script src="js/anim.js"></script>
+<script>
+/* exact Compendium descriptions, for the sources page */
+var DESC = {"07030":"Sleeping","07020":"Sit, watch television","05041":"Wash dishes, standing or in general","05050":"Cooking or food preparation, standing or sitting or in general","05043":"Vacuuming, general, moderate effort","05100":"Making bed, changing linens","17165":"Walking the dog","05054":"Carrying groceries, on level ground, walking","08245":"Gardening, general, moderate effort","01010":"Bicycling, <10 mph, leisure, to work or for pleasure","17200":"Walking, 3.5 to 3.9 mph, level, brisk, firm surface, walking for exercise","17131":"Stair climbing, general","15660":"Table tennis (ping pong)","03033":"Folk dancing, moderate effort","15030":"Badminton, social singles and doubles, general","18310":"Swimming, leisurely, not lap swimming, general","15610":"Soccer, casual, general","02068":"Rope skipping exercise, general"};
+</script>
+<script>
+(function(){
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function food(id){ return FOODS.filter(function(f){ return f.id === id; })[0]; }
+function kc(a){ return Math.round(a.met * REF_KG); }
+function svg(f){ return '<svg viewBox="0 0 100 100">' + f.svg + '</svg>'; }
+function half(n){ var h = Math.round(n * 2) / 2, w = Math.floor(h); return (w || (h - w ? "" : "0")) + (h - w ? "½" : ""); }
+function mins(m){ m = Math.round(m / 5) * 5; if (m < 5) m = 5; var h = Math.floor(m / 60), r = m % 60; return (h ? h + " h " : "") + (r ? r + " min" : ""); }
+var FN = {}, F1 = {}; FOODS.forEach(function(f){ FN[f.id] = f.many; F1[f.id] = f.one; });
+var h = "";
+
+/* 1. cover + teacher guide */
+h += '<section class="page cover"><div class="pics">' + ["sleep","dog","bike","football"].map(function(id){ return ANIM(id, 3); }).join("") + '</div><h1>Move-o-Meter</h1><div class="sub">How much energy does moving use?</div>' +
+  '<p style="margin-top:8mm;font-size:13pt">A guessing game about energy in and energy out, for classrooms, clubs and families.<br>Ages 7 to 12. Play it on a tablet, or with the printed cards in this pack.</p>' +
+  '<div class="box key" style="text-align:left;margin-top:10mm"><b>Key message for children</b><br>Our bodies use energy all the time, even when we sleep. Food gives us that energy. Moving uses extra energy, and it is great for our hearts, muscles, bones, mood and sleep. Food is fuel for living, growing and playing. It is never something we have to earn.</div>' +
+  '<p class="muted" style="margin-top:12mm">From the Rowett Institute, University of Aberdeen.</p></section>';
+
+h += '<section class="page"><h2>Teacher and parent guide</h2>' +
+  '<h3>What children learn</h3><ul><li>The body uses energy all the time, for breathing, the heart beating, keeping warm, thinking and growing.</li><li>Different activities use very different amounts of energy. Light jobs use a little extra; sports use a lot more.</li><li>Food energy is measured in kilocalories (kcal). Some foods pack in a lot of energy in a small portion.</li><li>Being active has many benefits beyond using energy.</li></ul>' +
+  '<h3>How to play with the cards (about 30 minutes)</h3><ol>' +
+  '<li>Cut out the activity cards (pages 3 and 4) and the food cards (page 5). The answer is printed upside down at the bottom of each activity card: fold it back or cover it.</li>' +
+  '<li>Show an activity card. Everyone writes a guess on the guess sheet (page 6): how many kcal does an adult use in 1 hour?</li>' +
+  '<li>Reveal the answer. Who was closest?</li>' +
+  '<li>Hold up the matching food card. How many of this food give the same energy? Children can stack counters or draw the food.</li>' +
+  '<li>Finish by putting all the activity cards in order from least to most energy, then check with the energy ladder (page 7). Use the talk guide (page 9) to discuss what you found.</li></ol>' +
+  '<h3>Playing online</h3><p>The tablet game has three levels: At home, Out and about, and Sport and games. Each activity has a guess, a food match, a "flip it" fact and a bonus benefit. A read-aloud button reads the questions in a British English voice on devices that have one.</p>' +
+  '<div class="box"><b>A note on language</b><br>Please avoid phrases such as "burning off" a treat or "earning" food. Some children worry about their bodies and food. Talk about energy balance, about how amazing it is that our bodies run all day, and about the fun and health benefits of being active. The numbers are for an adult; children use less energy because their bodies are smaller, but they also need energy to grow.</div>' +
+  '</section>';
+
+/* 2. activity cards */
+var cards = ACTIVITIES.map(function(a){
+  var L = LEVELS[a.level - 1], f = food(a.food), k = kc(a), n = k / f.kcal;
+  return '<div class="card" style="background:' + a.bg + '"><div class="lv">Level ' + L.id + ': ' + esc(L.name) + '</div><div class="pic">' + ANIM(a.id, a.met) + '</div><div class="ct">' + esc(a.name) + '</div><div class="hr">⏱️ 1 hour</div>' +
+    '<div class="q">How many kcal?<br>How many ' + FN[f.id] + '?</div><div class="ans"><b>' + k + ' kcal</b> ≈ ' + half(n) + ' ' + (n > 1.25 ? FN[f.id] : F1[f.id]) + '</div></div>';
+});
+for (var i = 0; i < cards.length; i += 9) h += '<section class="page"><h2>Activity cards' + (i ? " (continued)" : "") + '</h2><div class="cards">' + cards.slice(i, i + 9).join("") + '</div></section>';
+
+/* 3. food cards */
+h += '<section class="page"><h2>Food cards</h2><p class="muted">Energy in one portion. Values match the Rowett Higher or Lower game.</p><div class="fcards">' +
+  FOODS.map(function(f){ return '<div class="fcard">' + svg(f) + '<div class="ct">' + esc(f.name) + '</div><div class="k">' + f.kcal + ' kcal</div><div class="po">' + esc(f.portion) + '</div></div>'; }).join("") +
+  '</div><div class="box key" style="margin-top:8mm"><b>Did you know?</b> An adult needs about 2,000 to 2,500 kcal a day, and children aged 7 to 12 need about 1,400 to 2,200 kcal, depending on their age and size. Most of it is used just to keep the body alive and growing, not for exercise.</div></section>';
+
+/* 4. guess sheet */
+h += '<section class="page"><h2>My guess sheet</h2><p>Name: ______________________</p><table><tr><th style="width:42%">Activity (1 hour)</th><th>My guess (kcal)</th><th>Real answer (kcal)</th><th>How many of the food?</th></tr>' +
+  ACTIVITIES.map(function(a){ return '<tr><td>' + esc(a.name) + '</td><td></td><td></td><td></td></tr>'; }).join("") +
+  '</table><p style="margin-top:5mm"><b>Which activity surprised you most? Why?</b></p><div class="blank" style="border-bottom:1pt solid #999"></div><div class="blank" style="border-bottom:1pt solid #999"></div></section>';
+
+/* 5. answer key / energy ladder */
+var mx = Math.max.apply(null, ACTIVITIES.map(kc));
+h += '<section class="page"><h2>Answers: the energy ladder</h2><p class="muted">Energy used by an adult weighing ' + REF_KG + ' kg in 1 hour. "Flip it" shows how long one portion of the food would fuel that activity.</p><table><tr><th>Activity</th><th style="width:28%">Energy in 1 hour</th><th>kcal</th><th>Food match</th><th>Flip it: 1 portion lasts</th></tr>' +
+  ACTIVITIES.slice().sort(function(x, y){ return x.met - y.met; }).map(function(a){
+    var f = food(a.food), k = kc(a), n = k / f.kcal;
+    return '<tr><td>' + esc(a.name) + '</td><td><div class="bar" style="width:' + Math.max(6, k / mx * 100) + '%"></div></td><td><b>' + k + '</b></td><td>' + half(n) + ' ' + (n > 1.25 ? FN[f.id] : F1[f.id]) + '</td><td>' + mins(f.kcal / k * 60) + '</td></tr>';
+  }).join("") + '</table></section>';
+
+/* 6. why it matters + talk */
+h += '<section class="page"><h2>Why does it matter?</h2>' + WHY.map(function(w){ return '<div class="box"><b style="font-size:13pt">' + w.icon + ' ' + esc(w.title) + '</b><br>' + esc(w.text) + '</div>'; }).join("") +
+  '</section>';
+h += '<section class="page"><h2>💬 Talk guide</h2><p>Use these questions after playing. Ask the question first and let children share their ideas, then bring in the points below.</p>' +
+  '<div class="box key"><b>Tips for grown-ups</b><ul style="margin:1mm 0 0">' + TALK_TIPS.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join("") + '</ul></div>' +
+  TALK.map(function(t, n){ return '<div class="tq"><div class="tqa">' + ANIM(t.anim, t.met) + '</div><div><b style="font-size:12pt;color:#17325c">' + (n + 1) + '. ' + esc(t.q) + '</b><ul>' + t.ideas.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><i>Ask next: ' + esc(t.more) + '</i></div></div>'; }).join("") + '</section>';
+
+/* 7. sources */
+h += '<section class="page"><h2>How we worked out the numbers</h2>' +
+  '<p>Scientists describe how hard an activity is with a number called a <b>MET</b> (metabolic equivalent of task). 1 MET is the energy used sitting quietly, about 1 kcal for every kilogram of body weight per hour. An activity of 4 METs uses four times as much.</p>' +
+  '<div class="box"><b>Energy (kcal) = MET × body weight (kg) × time (hours)</b><br>All numbers in this game use a reference adult weighing <b>' + REF_KG + ' kg</b> (about 11 stone) for 1 hour. They are gross values: they include the energy the body would use anyway at rest. Real people vary with their size, age, fitness and how hard they work.</div>' +
+  '<table class="tight" style="font-size:9pt"><tr><th>Activity in the game</th><th>Compendium code</th><th>Compendium description</th><th>MET</th></tr>' +
+  ACTIVITIES.map(function(a){ return '<tr><td>' + esc(a.name) + '</td><td>' + a.code + '</td><td>' + esc(DESC[a.code] || "") + '</td><td>' + a.met.toFixed(1) + '</td></tr>'; }).join("") + '</table>' +
+  '<h3>Sources</h3><ul style="font-size:10pt">' +
+  '<li>Herrmann SD, Willis EA, Ainsworth BE, et al. 2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities. <i>Journal of Sport and Health Science</i> 2024;13(1):6–12. doi:10.1016/j.jshs.2023.10.010. Values from pacompendium.com.</li>' +
+  '<li>Food energy values: Rowett Institute Higher or Lower Calorie Game cards (typical UK portions); digestive biscuit is one 15 g biscuit from the same per-100 g value. Satsuma, boiled egg, wholemeal toast, pizza, ice cream and jam doughnut: typical UK label values, rounded.</li>' +
+  '<li>UK Chief Medical Officers\' Physical Activity Guidelines, Department of Health and Social Care, 2019.</li>' +
+  '<li>Daily energy needs: Scientific Advisory Committee on Nutrition (SACN), Dietary Reference Values for Energy, 2011.</li></ul></section>';
+
+/* 8. certificate */
+h += '<section class="page"><div class="cert"><div style="font-size:40pt">🏅</div><h1>Move-o-Meter Expert</h1><p style="font-size:14pt">This certificate is awarded to</p><div class="line"></div>' +
+  '<p style="font-size:13pt">for finding out how our amazing bodies use energy, and that moving is good for our hearts, muscles, bones and mood!</p><p class="muted" style="margin-top:10mm">Rowett Institute, University of Aberdeen</p></div></section>';
+
+document.getElementById("pack").innerHTML = h;
+})();
+</script>
+</body>
+</html>

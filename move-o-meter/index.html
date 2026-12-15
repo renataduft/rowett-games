@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move-o-Meter: how much energy does moving use?</title>
+<meta name="claude:search" content="A tablet-friendly guessing game about energy balance. Players guess how many kcal an adult uses in one hour of everyday jobs and sports, then match it with food pictures such as apples or chocolate bars. Three levels from home jobs to sport, with an energy ladder at the end.">
+<meta name="description" content="Guess how much energy everyday jobs and sports use in one hour, then match it with food. A free game about energy balance from the Rowett Institute.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="app">
+
+  <div class="topbar">
+    <button class="icon-btn" id="bHome" aria-label="Home" title="Home">🏠</button>
+    <div class="top-title" id="topTitle">Move-o-Meter</div>
+    <button class="icon-btn" id="bSound" aria-label="Sound on" title="Sound">🔔</button>
+    <button class="icon-btn" id="bVoice" aria-label="Read aloud on" title="Read aloud" hidden>🔊</button>
+  </div>
+
+  <!-- HOME -->
+  <section class="screen active" id="sHome">
+    <div class="home">
+      <div class="home-art" aria-hidden="true">
+        <div class="meter-art"><div class="needle"></div></div>
+        <div class="art-row"><span class="bob" style="--d:1.6s">😴</span><span class="bob" style="--d:.9s">🚶</span><span class="bob" style="--d:.45s">⚽</span></div>
+      </div>
+      <div class="home-side">
+        <h1>Move-o-Meter</h1>
+        <p class="lead">How much energy does your body use in <b>one hour</b> of washing up, walking the dog or playing football? Make your guess, then find out how much <b>food</b> gives the same energy. Some answers are a big surprise!</p>
+        <button class="big-btn" id="bPlay">▶ Play</button>
+        <button class="big-btn alt" id="bWhy">💡 Why does it matter?</button>
+        <button class="big-btn alt" id="bTalk">💬 Talk guide for grown-ups</button>
+        <p class="small">From the Rowett Institute, University of Aberdeen.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVELS -->
+  <section class="screen" id="sLevels">
+    <h2 class="screen-h">Choose your level</h2>
+    <div class="levels" id="levelList"></div>
+    <p class="note">All the numbers are for an adult who weighs 70 kg. Children use less energy because their bodies are smaller.</p>
+  </section>
+
+  <!-- WHY -->
+  <section class="screen" id="sWhy">
+    <h2 class="screen-h">Why does it matter?</h2>
+    <div class="why-grid" id="whyList"></div>
+    <div class="row-btns"><button class="big-btn" id="whyGo">▶ Let's play</button></div>
+  </section>
+
+  <!-- ROUND -->
+  <section class="screen" id="sRound">
+    <div class="progress" id="prog"></div>
+    <div class="round">
+      <div class="act-card" id="actCard">
+        <div class="act-pic" id="actPic"></div>
+        <div><div class="act-name" id="actName">Washing up</div>
+        <div class="act-time">⏱️ 1 hour</div></div>
+      </div>
+      <div class="round-side">
+        <!-- step 1: guess energy -->
+        <div class="step" id="step1">
+          <div class="ask" id="ask1">How much energy does an adult use in 1 hour?</div>
+          <div class="choices" id="choices"></div>
+        </div>
+        <!-- step 1 reveal + step 2: food -->
+        <div class="step" id="step2" hidden>
+          <div class="result" id="res1"></div>
+          <div class="meter" id="meter" aria-hidden="true"><div class="m-fill" id="mFill"></div><div class="m-sleep" id="mSleep"><span>😴</span></div></div>
+          <p class="fact" id="fact1"></p>
+          <div class="ask" id="ask2">How many apples give the same energy?</div>
+          <div class="food-box">
+            <div class="food-row" id="foodRow"></div>
+            <div class="stepper">
+              <button class="round-btn" id="minus" aria-label="One less">−</button>
+              <div class="count" id="count" aria-live="polite">0</div>
+              <button class="round-btn" id="plus" aria-label="One more">+</button>
+            </div>
+            <div class="portion" id="portion"></div>
+          </div>
+          <div class="row-btns"><button class="big-btn" id="check">✔ Check</button></div>
+        </div>
+        <!-- step 2 reveal -->
+        <div class="step" id="step3" hidden>
+          <div class="result" id="res2"></div>
+          <div class="food-row answer" id="ansRow"></div>
+          <div class="flip" id="flip"></div>
+          <div class="bonus" id="bonus"></div>
+          <div class="row-btns"><button class="big-btn" id="next">Next ▶</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TALK GUIDE -->
+  <section class="screen" id="sTalk">
+    <div class="progress" id="tProg"></div>
+    <div class="talk-card" id="talkCard"></div>
+    <div class="row-btns">
+      <button class="big-btn alt" id="tPrev">◀ Back</button>
+      <button class="big-btn" id="tNext">Next ▶</button>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section class="screen" id="sEnd">
+    <div class="end">
+      <h2 id="endTitle">Level complete!</h2>
+      <div class="stars" id="endStars"></div>
+      <p id="endText"></p>
+      <h3 class="ladder-h">⚡ Energy used in 1 hour</h3>
+      <div class="ladder" id="ladder"></div>
+      <p class="note dark">Numbers for an adult who weighs 70 kg. Food is fuel for living, growing and moving, never something you have to earn.</p>
+      <button class="big-btn talk-btn" id="eTalk">💬 Talk about it with your class or family</button>
+      <div class="row-btns">
+        <button class="big-btn" id="eNext">Next level ▶</button>
+        <button class="big-btn alt" id="eAgain">↻ Play again</button>
+        <button class="big-btn alt" id="eLevels">Choose a level</button>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="js/data.js"></script>
+<script src="js/anim.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
