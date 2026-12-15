@@ -6,7 +6,7 @@
 - `print.html`: makes the printable pack from the same data.
 - `Move_o_Meter_printable_pack.pdf`: teacher guide, activity and food cards, guess sheet, answers, discussion points, sources and certificate.
 
-Nothing is loaded from other websites (no CDNs, no tracking, no accounts). Pictures are emoji and drawn SVG food, so they show on any modern tablet. Read-aloud uses the voices built into the player's own device and only reads the questions; facts are shown, not read.
+Nothing is loaded from other websites (no CDNs, no tracking, no accounts). Animated people (js/anim.js) and food pictures are drawn in SVG, so they show on any modern tablet. Read-aloud uses the voices built into the player's own device and only reads the questions; facts are shown, not read.
 
 ## Putting it on a website
 Upload the folder as it is (for example to `/move-o-meter/`) and link to `index.html`. To embed it:
@@ -18,7 +18,7 @@ Upload the folder as it is (for example to `/move-o-meter/`) and link to `index.
 ## Changing the content
 Everything is in `js/data.js`:
 - `REF_KG`: reference body weight (70 kg). kcal per hour = MET x REF_KG.
-- `ACTIVITIES`: name, picture (emoji), level, MET value and Compendium code, the food to compare with, the fact and the bonus benefit.
+- `ACTIVITIES`: name, level, MET value and Compendium code, the food to compare with, the fact and the bonus benefit.
 - `FOODS`: name, portion and kcal (same values as the Higher or Lower game).
 - `WHY` and `TALK`: the "Why does it matter?" cards and discussion questions.
 

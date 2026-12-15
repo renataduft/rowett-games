@@ -22,19 +22,19 @@ td,th{border:1pt solid #b9c6d8;padding:1.6mm 2mm;text-align:left;vertical-align:
 th{background:#e3edf9}
 .cover{text-align:center}
 .cover h1{font-size:40pt;color:#17325c;margin:8mm 0 2mm}
-.cover .pics{font-size:46pt;letter-spacing:4mm;margin:10mm 0 4mm}
+.cover .pics{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:8mm 0 4mm}.cover .pics svg{width:100%}
 .cover .sub{font-size:16pt;color:#2f6fb3}
 .cards{display:grid;grid-template-columns:repeat(3,60mm);grid-auto-rows:84mm;gap:3mm;justify-content:center}
 .card{border:1pt dashed #888;border-radius:4mm;padding:3mm;display:flex;flex-direction:column;align-items:center;text-align:center}
 .card .lv{font-size:9pt;font-weight:700;color:#17325c;opacity:.8}
-.card .pic{font-size:54pt;line-height:1.2;margin:2mm 0}
+.card .pic{margin:1mm 0}.card .pic svg{width:42mm;height:33.6mm;display:block}
 .card .ct{font-size:16pt;color:#17325c;line-height:1.1}
-.card .hr{background:#fff;border-radius:99px;padding:.5mm 4mm;font-weight:700;margin:2mm 0;font-size:11pt}
-.card .q{font-size:10pt;flex:1}
-.card .ans{transform:rotate(180deg);border-top:1pt dashed #888;width:100%;padding-top:1.5mm;font-size:9.5pt}
-.fcards{display:grid;grid-template-columns:repeat(4,44mm);grid-auto-rows:56mm;gap:3mm;justify-content:center}
+.card .hr{background:#fff;border-radius:99px;padding:.3mm 4mm;font-weight:700;margin:1.2mm 0;font-size:10pt}
+.card .q{font-size:9pt;flex:1;line-height:1.25}
+.card .ans{transform:rotate(180deg);border-bottom:1pt dashed #888;width:100%;padding-bottom:1.2mm;font-size:9pt;line-height:1.2}
+.fcards{display:grid;grid-template-columns:repeat(5,36mm);grid-auto-rows:50mm;gap:3mm;justify-content:center}
 .fcard{border:1pt dashed #888;border-radius:4mm;padding:2mm;text-align:center;background:#fff7e8}
-.fcard svg{width:28mm;height:28mm}
+.fcard svg{width:24mm;height:24mm}
 .fcard .ct{font-size:12pt;color:#17325c}
 .fcard .k{font-size:16pt;font-weight:700;color:#d6336c}
 .fcard .po{font-size:8.5pt;color:#555}
@@ -51,6 +51,7 @@ li{margin:1mm 0}
 <body>
 <div id="pack"></div>
 <script src="js/data.js"></script>
+<script src="js/anim.js"></script>
 <script>
 /* exact Compendium descriptions, for the sources page */
 var DESC = {"07030":"Sleeping","07020":"Sit, watch television","05041":"Wash dishes, standing or in general","05050":"Cooking or food preparation, standing or sitting or in general","05043":"Vacuuming, general, moderate effort","05100":"Making bed, changing linens","17165":"Walking the dog","05054":"Carrying groceries, on level ground, walking","08245":"Gardening, general, moderate effort","01010":"Bicycling, <10 mph, leisure, to work or for pleasure","17200":"Walking, 3.5 to 3.9 mph, level, brisk, firm surface, walking for exercise","17131":"Stair climbing, general","15660":"Table tennis (ping pong)","03033":"Folk dancing, moderate effort","15030":"Badminton, social singles and doubles, general","18310":"Swimming, leisurely, not lap swimming, general","15610":"Soccer, casual, general","02068":"Rope skipping exercise, general"};
@@ -63,12 +64,11 @@ function kc(a){ return Math.round(a.met * REF_KG); }
 function svg(f){ return '<svg viewBox="0 0 100 100">' + f.svg + '</svg>'; }
 function half(n){ var h = Math.round(n * 2) / 2, w = Math.floor(h); return (w || (h - w ? "" : "0")) + (h - w ? "½" : ""); }
 function mins(m){ m = Math.round(m / 5) * 5; if (m < 5) m = 5; var h = Math.floor(m / 60), r = m % 60; return (h ? h + " h " : "") + (r ? r + " min" : ""); }
-var FN = {apple:"apples",banana:"bananas",carrots:"handfuls of carrot sticks",milk:"glasses of milk",crisps:"bags of crisps",cola:"cans of cola",chocolate:"chocolate bars",digestive:"digestive biscuits"};
-var F1 = {apple:"apple",banana:"banana",carrots:"handful of carrot sticks",milk:"glass of milk",crisps:"bag of crisps",cola:"can of cola",chocolate:"chocolate bar",digestive:"digestive biscuit"};
+var FN = {}, F1 = {}; FOODS.forEach(function(f){ FN[f.id] = f.many; F1[f.id] = f.one; });
 var h = "";
 
 /* 1. cover + teacher guide */
-h += '<section class="page cover"><div class="pics">😴 🍽️ 🐕 🚲 ⚽</div><h1>Move-o-Meter</h1><div class="sub">How much energy does moving use?</div>' +
+h += '<section class="page cover"><div class="pics">' + ["sleep","dog","bike","football"].map(function(id){ return ANIM(id, 3); }).join("") + '</div><h1>Move-o-Meter</h1><div class="sub">How much energy does moving use?</div>' +
   '<p style="margin-top:8mm;font-size:13pt">A guessing game about energy in and energy out, for classrooms, clubs and families.<br>Ages 7 to 12. Play it on a tablet, or with the printed cards in this pack.</p>' +
   '<div class="box key" style="text-align:left;margin-top:10mm"><b>Key message for children</b><br>Our bodies use energy all the time, even when we sleep. Food gives us that energy. Moving uses extra energy, and it is great for our hearts, muscles, bones, mood and sleep. Food is fuel for living, growing and playing. It is never something we have to earn.</div>' +
   '<p class="muted" style="margin-top:12mm">From the Rowett Institute, University of Aberdeen.</p></section>';
@@ -88,7 +88,7 @@ h += '<section class="page"><h2>Teacher and parent guide</h2>' +
 /* 2. activity cards */
 var cards = ACTIVITIES.map(function(a){
   var L = LEVELS[a.level - 1], f = food(a.food), k = kc(a), n = k / f.kcal;
-  return '<div class="card" style="background:' + a.bg + '"><div class="lv">Level ' + L.id + ': ' + esc(L.name) + '</div><div class="pic">' + a.pic + '</div><div class="ct">' + esc(a.name) + '</div><div class="hr">⏱️ 1 hour</div>' +
+  return '<div class="card" style="background:' + a.bg + '"><div class="lv">Level ' + L.id + ': ' + esc(L.name) + '</div><div class="pic">' + ANIM(a.id, a.met) + '</div><div class="ct">' + esc(a.name) + '</div><div class="hr">⏱️ 1 hour</div>' +
     '<div class="q">How many kcal?<br>How many ' + FN[f.id] + '?</div><div class="ans"><b>' + k + ' kcal</b> ≈ ' + half(n) + ' ' + (n > 1.25 ? FN[f.id] : F1[f.id]) + '</div></div>';
 });
 for (var i = 0; i < cards.length; i += 9) h += '<section class="page"><h2>Activity cards' + (i ? " (continued)" : "") + '</h2><div class="cards">' + cards.slice(i, i + 9).join("") + '</div></section>';
@@ -96,11 +96,11 @@ for (var i = 0; i < cards.length; i += 9) h += '<section class="page"><h2>Activi
 /* 3. food cards */
 h += '<section class="page"><h2>Food cards</h2><p class="muted">Energy in one portion. Values match the Rowett Higher or Lower game.</p><div class="fcards">' +
   FOODS.map(function(f){ return '<div class="fcard">' + svg(f) + '<div class="ct">' + esc(f.name) + '</div><div class="k">' + f.kcal + ' kcal</div><div class="po">' + esc(f.portion) + '</div></div>'; }).join("") +
-  '</div><div class="box key" style="margin-top:8mm"><b>Did you know?</b> An adult needs about 2,000 to 2,500 kcal a day, and a 10-year-old about 1,900 to 2,000 kcal. Most of it is used just to keep the body alive and growing, not for exercise.</div></section>';
+  '</div><div class="box key" style="margin-top:8mm"><b>Did you know?</b> An adult needs about 2,000 to 2,500 kcal a day, and children aged 7 to 12 need about 1,400 to 2,200 kcal, depending on their age and size. Most of it is used just to keep the body alive and growing, not for exercise.</div></section>';
 
 /* 4. guess sheet */
 h += '<section class="page"><h2>My guess sheet</h2><p>Name: ______________________</p><table><tr><th style="width:42%">Activity (1 hour)</th><th>My guess (kcal)</th><th>Real answer (kcal)</th><th>How many of the food?</th></tr>' +
-  ACTIVITIES.map(function(a){ return '<tr><td>' + a.pic + ' ' + esc(a.name) + '</td><td></td><td></td><td></td></tr>'; }).join("") +
+  ACTIVITIES.map(function(a){ return '<tr><td>' + esc(a.name) + '</td><td></td><td></td><td></td></tr>'; }).join("") +
   '</table><p style="margin-top:5mm"><b>Which activity surprised you most? Why?</b></p><div class="blank" style="border-bottom:1pt solid #999"></div><div class="blank" style="border-bottom:1pt solid #999"></div></section>';
 
 /* 5. answer key / energy ladder */
@@ -108,7 +108,7 @@ var mx = Math.max.apply(null, ACTIVITIES.map(kc));
 h += '<section class="page"><h2>Answers: the energy ladder</h2><p class="muted">Energy used by an adult weighing ' + REF_KG + ' kg in 1 hour. "Flip it" shows how long one portion of the food would fuel that activity.</p><table><tr><th>Activity</th><th style="width:28%">Energy in 1 hour</th><th>kcal</th><th>Food match</th><th>Flip it: 1 portion lasts</th></tr>' +
   ACTIVITIES.slice().sort(function(x, y){ return x.met - y.met; }).map(function(a){
     var f = food(a.food), k = kc(a), n = k / f.kcal;
-    return '<tr><td>' + a.pic + ' ' + esc(a.name) + '</td><td><div class="bar" style="width:' + Math.max(6, k / mx * 100) + '%"></div></td><td><b>' + k + '</b></td><td>' + half(n) + ' ' + (n > 1.25 ? FN[f.id] : F1[f.id]) + '</td><td>' + mins(f.kcal / k * 60) + '</td></tr>';
+    return '<tr><td>' + esc(a.name) + '</td><td><div class="bar" style="width:' + Math.max(6, k / mx * 100) + '%"></div></td><td><b>' + k + '</b></td><td>' + half(n) + ' ' + (n > 1.25 ? FN[f.id] : F1[f.id]) + '</td><td>' + mins(f.kcal / k * 60) + '</td></tr>';
   }).join("") + '</table></section>';
 
 /* 6. why it matters + talk */
@@ -123,7 +123,7 @@ h += '<section class="page"><h2>How we worked out the numbers</h2>' +
   ACTIVITIES.map(function(a){ return '<tr><td>' + esc(a.name) + '</td><td>' + a.code + '</td><td>' + esc(DESC[a.code] || "") + '</td><td>' + a.met.toFixed(1) + '</td></tr>'; }).join("") + '</table>' +
   '<h3>Sources</h3><ul style="font-size:10pt">' +
   '<li>Herrmann SD, Willis EA, Ainsworth BE, et al. 2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities. <i>Journal of Sport and Health Science</i> 2024;13(1):6–12. doi:10.1016/j.jshs.2023.10.010. Values from pacompendium.com.</li>' +
-  '<li>Food energy values: Rowett Institute Higher or Lower Calorie Game cards (typical UK portions). Digestive biscuit: one 15 g biscuit, from the same per-100 g value.</li>' +
+  '<li>Food energy values: Rowett Institute Higher or Lower Calorie Game cards (typical UK portions); digestive biscuit is one 15 g biscuit from the same per-100 g value. Satsuma, boiled egg, wholemeal toast, pizza, ice cream and jam doughnut: typical UK label values, rounded.</li>' +
   '<li>UK Chief Medical Officers\' Physical Activity Guidelines, Department of Health and Social Care, 2019.</li>' +
   '<li>Daily energy needs: Scientific Advisory Committee on Nutrition (SACN), Dietary Reference Values for Energy, 2011.</li></ul></section>';
 

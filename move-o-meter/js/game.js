@@ -53,18 +53,13 @@ if (window.speechSynthesis){ pickVoice(); if (speechSynthesis.addEventListener) 
 /* ---------- helpers ---------- */
 function kcalOf(a){ return Math.round(a.met * REF_KG); }
 function food(id){ for (var i = 0; i < FOODS.length; i++) if (FOODS[i].id === id) return FOODS[i]; }
-function plural(f, n){
-  var nm = f.name.toLowerCase();
-  var map = {"apple":"apples","banana":"bananas","carrot sticks":"handfuls of carrot sticks","semi-skimmed milk":"glasses of milk","ready salted crisps":"bags of crisps","cola":"cans of cola","milk chocolate":"chocolate bars","digestive biscuit":"digestive biscuits"};
-  var one = {"apple":"apple","banana":"banana","carrot sticks":"handful of carrot sticks","semi-skimmed milk":"glass of milk","ready salted crisps":"bag of crisps","cola":"can of cola","milk chocolate":"chocolate bar","digestive biscuit":"digestive biscuit"};
-  return n === 1 ? (one[nm] || nm) : (map[nm] || nm + "s");
-}
+function plural(f, n){ return n === 1 ? f.one : f.many; }
 function low(a){ return a.name.toLowerCase().replace(/ \(.*\)/, ""); }
 function svgFood(f){ return '<svg viewBox="0 0 100 100" aria-hidden="true">' + f.svg + '</svg>'; }
 function foodIcons(f, n){
   var h = "", whole = Math.floor(n + 1e-9), part = n - whole;
   for (var i = 0; i < whole; i++) h += '<div class="fi">' + svgFood(f) + '</div>';
-  if (part > 0.04) h += '<div class="fi part"><div class="ghost">' + svgFood(f) + '</div><div class="clip" style="width:' + Math.round(part * 100) + '%">' + svgFood(f) + '</div></div>';
+  if (part > 0.04) h += '<div class="fi part"><div class="ghost">' + svgFood(f) + '</div><div class="clip" style="width:' + Math.round(20 + part * 60) + '%">' + svgFood(f) + '</div></div>';
   return h;
 }
 function nice(n){ // 2.98 -> "3", 2.5 -> "2½", 1.83 -> "almost 2"
@@ -95,10 +90,9 @@ function show(id, title){
 
 function renderLevels(){
   $("levelList").innerHTML = LEVELS.map(function(l){
-    var pics = ACTIVITIES.filter(function(a){ return a.level === l.id; }).map(function(a){ return a.pic; }).join("");
     var s = best[l.id] || 0;
     return '<button class="level" data-l="' + l.id + '"><span class="lv-icon">' + l.icon + '</span><h3>Level ' + l.id + ': ' + esc(l.name) + '</h3>' +
-      '<span class="age">' + esc(l.age) + '</span><span>' + esc(l.blurb) + '</span><span class="lv-pics" aria-hidden="true">' + pics + '</span>' +
+      '<span class="age">' + esc(l.age) + '</span><span>' + esc(l.blurb) + '</span>' +
       '<span class="lv-stars" aria-label="' + s + ' stars">' + (s ? "★★★".slice(0, s) + "☆☆☆".slice(0, 3 - s) : "") + '</span></button>';
   }).join("");
   document.querySelectorAll(".level").forEach(function(b){ b.onclick = function(){ startLevel(+b.getAttribute("data-l")); }; });
@@ -132,8 +126,7 @@ function startRound(){
   var p = ""; for (var i = 0; i < game.acts.length; i++) p += '<span class="' + (i < game.i ? "done" : i === game.i ? "now" : "") + '"></span>';
   $("prog").innerHTML = p;
   $("actCard").style.background = a.bg;
-  $("actPic").textContent = a.pic;
-  $("actPic").style.setProperty("--d", (2.2 / a.met).toFixed(2) + "s");
+  $("actPic").innerHTML = ANIM(a.id, a.met);
   $("actName").textContent = a.name;
   $("step1").hidden = false; $("step2").hidden = true; $("step3").hidden = true;
   $("ask1").textContent = "How much energy does an adult use in 1 hour of " + low(a) + "?";
@@ -159,7 +152,7 @@ function pickEnergy(v){
     setTimeout(function(){ $("mFill").style.width = Math.min(100, c.k / METER_MAX * 100) + "%"; }, 60);
     $("fact1").textContent = c.a.fact;
     $("ask2").textContent = "How many " + plural(c.f, 2) + " give you the same energy?";
-    $("portion").textContent = "1 " + plural(c.f, 1) + " = " + c.f.kcal + " kcal (" + c.f.portion + ")";
+    $("portion").textContent = "One portion: " + c.f.portion;
     c.n = 0; drawPick();
     $("step2").scrollIntoView({behavior: "smooth", block: "start"});
     say("How many " + plural(c.f, 2) + " give the same energy?");
@@ -179,6 +172,7 @@ function checkFood(){
   $("step2").hidden = true; $("step3").hidden = false;
   var head = diff <= 0.5 ? "🎯 Spot on!" : diff <= 1 ? "👍 So close!" : (c.n > real ? "😮 Fewer than you thought!" : "😮 More than you thought!");
   $("res2").innerHTML = head + " It is " + esc(nice(real)) + " " + esc(plural(c.f, real > 1.25 ? 2 : 1)) + ".";
+  $("res2").innerHTML += '<div class="kc">One portion (' + esc(c.f.portion) + ') gives <b>' + c.f.kcal + ' kcal</b>.</div>';
   $("ansRow").innerHTML = foodIcons(c.f, Math.round(real * 4) / 4);
   $("flip").innerHTML = "🔄 Flip it! One " + esc(plural(c.f, 1)) + " gives you enough energy for about <b>" + minutes(c.f.kcal / c.k * 60) + "</b> of " + esc(low(c.a)) + ".";
   $("bonus").innerHTML = "<b>⭐ Bonus:</b> " + esc(c.a.bonus);
@@ -203,7 +197,7 @@ function endLevel(){
   var mx = kcalOf(acts[acts.length - 1]);
   $("ladder").innerHTML = acts.map(function(a){
     var k = kcalOf(a);
-    return '<div class="rung"><span class="r-pic" aria-hidden="true">' + a.pic + '</span><span>' + esc(a.name) + '</span><div class="r-bar" style="width:' + Math.max(4, k / mx * 100) + '%"></div><span class="r-k">' + k + ' kcal</span></div>';
+    return '<div class="rung"><span class="r-pic">' + ANIM(a.id, a.met) + '</span><span>' + esc(a.name) + '</span><div class="r-bar" style="width:' + Math.max(4, k / mx * 100) + '%"></div><span class="r-k">' + k + ' kcal</span></div>';
   }).join("");
   $("endTalk").innerHTML = TALK.map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("");
   $("eNext").hidden = game.level >= LEVELS.length;
