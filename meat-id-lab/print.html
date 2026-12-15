@@ -116,7 +116,7 @@ CASES.forEach(function(c, ci){
     '<div class="box"><b>3. Peptide match.</b> Find each peptide in the MEATiCode.<table style="margin-top:2mm"><tr><th>Peptide</th><th>Animal</th><th>Protein</th></tr>' +
       c.peptides.map(function(p){ return '<tr><td class="seq">' + p + '</td><td style="width:35mm"></td><td style="width:45mm"></td></tr>'; }).join("") + '</table></div>' +
     '<div class="box"><b>4. Verdict.</b> Which meats are really inside?<div style="margin-top:2mm">' + tickAnimals() + '</div>' +
-    '<p style="margin:3mm 0 1mm"><b>What is wrong with this food?</b> Tick all that are true.</p>' +
+    '<p style="margin:3mm 0 1mm"><b>What is wrong with this food?</b> Tick one.</p>' +
     Object.keys(FRAUD_TYPES).map(function(k){ return '<span class="tick"><i></i>' + esc(FRAUD_TYPES[k].label) + '</span>'; }).join("<br>") +
     '<p style="margin:3mm 0 1mm"><b>Explain your verdict:</b></p><div class="lines"></div><div class="lines"></div></div></section>';
 });

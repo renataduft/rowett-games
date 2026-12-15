@@ -248,7 +248,7 @@ function renderVerdict(){
     '<div><b>🧪 Your lab found:</b><div class="found">' + found + '</div></div>' +
     '<div class="q">1. Which meats are really inside? Tap all that are in the food.</div>' +
     '<div class="animals">' + SPECIES_ORDER.map(function(sp){ return '<button class="animal" aria-pressed="false" data-sp="' + sp + '">' + face(sp) + SPECIES[sp].name + '</button>'; }).join("") + '</div>' +
-    '<div class="q">2. What is wrong with this food? Tap all that are true.</div>' +
+    '<div class="q">2. What is wrong with this food? Choose one.</div>' +
     '<div class="fraud-opts">' + Object.keys(FRAUD_TYPES).map(function(k){ return '<button class="fraud" aria-pressed="false" data-f="' + k + '"><span class="fi">' + FRAUD_TYPES[k].icon + '</span>' + esc(FRAUD_TYPES[k].label) + '</button>'; }).join("") + '</div>' +
     '<div class="feedback" id="vFeed" aria-live="polite" style="color:var(--ink)"></div>' +
     '<div class="row-btns"><button class="big-btn" id="vCheck" disabled>⚖️ Check my verdict</button><button class="big-btn alt small-btn" id="vClues">🔎 Clues again</button></div></div>');
@@ -257,8 +257,7 @@ function renderVerdict(){
     var sp = b.dataset.sp; state.sel[sp] = !state.sel[sp]; b.classList.toggle("sel", state.sel[sp]); b.setAttribute("aria-pressed", String(!!state.sel[sp])); upd(); }; });
   state.fraud = {};
   document.querySelectorAll(".fraud").forEach(function(b){ b.onclick = function(){
-    var f = b.dataset.f; state.fraud[f] = !state.fraud[f];
-    if (state.fraud[f]) { if (f === "honest") state.fraud = {honest: true}; else delete state.fraud.honest; }
+    var f = b.dataset.f; state.fraud = {}; state.fraud[f] = true;
     document.querySelectorAll(".fraud").forEach(function(x){ var on = !!state.fraud[x.dataset.f]; x.classList.toggle("sel", on); x.setAttribute("aria-pressed", String(on)); }); upd(); }; });
   function any(o){ return Object.keys(o).some(function(k){ return o[k]; }); }
   function upd(){ $("vCheck").disabled = !(any(state.fraud) && any(state.sel)); }
@@ -277,7 +276,7 @@ function checkVerdict(){
   var fraudOk = fr.length === c.answer.fraud.length && fr.every(function(f){ return c.answer.fraud.indexOf(f) >= 0; });
   if (meatsOk && fraudOk){ beep(true); state.total++; if (!state.caseMiss) state.firstTry++; renderClosed(); return; }
   state.caseMiss++; beep(false);
-  var msg = !meatsOk ? "Not quite. Look at the animals your lab found." : "The meats are right! But think again: what is wrong with this food? There may be more than one thing.";
+  var msg = !meatsOk ? "Not quite. Look at the animals your lab found." : "The meats are right! But think again: what is wrong with this food?";
   if (!meatsOk && state.caseMiss >= 2) msg += " Only the animals with fingerprints are really inside.";
   if (meatsOk && state.caseMiss >= 2) msg += " Compare the label with what the lab found, and read Sherlocow's note.";
   $("vFeed").textContent = msg; $("vFeed").className = "feedback bad"; $("vFeed").style.color = "var(--bad)"; say(meatsOk ? "The meats are right! But what is wrong with this food?" : "Not quite. Look at what your lab found.");

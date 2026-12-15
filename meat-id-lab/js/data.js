@@ -42,7 +42,7 @@ var SPECIES_ORDER = ["beef", "chicken", "pork", "lamb"];
 /* Kinds of food fraud (used in the hardest level). */
 var FRAUD_TYPES = {
   hidden:  { label: "A hidden meat that is not on the label", icon: "🕵️" },
-  missing: { label: "A meat on the label is missing",         icon: "❓" },
+  swapped: { label: "A meat on the label was swapped for a different meat", icon: "🔄" },
   water:   { label: "Extra water was added",                  icon: "💧" },
   honest:  { label: "The label is honest",                    icon: "✅" }
 };
@@ -76,8 +76,8 @@ var CASES = [
       { type: "lab",         title: "Lab results",      text: "Proteins creatine kinase, hemoglobin and albumin were detected." }
     ],
     peptides: ["GTGGVDISNADR", "TYFPHFDLSPVR", "TVLGNFAAFVQK"],
-    answer: { present: ["chicken", "pork"], fraud: ["hidden", "missing"] },
-    verdict: "No lamb at all, and pork was hiding inside! The label promises chicken and lamb.",
+    answer: { present: ["chicken", "pork"], fraud: ["swapped"] },
+    verdict: "The lamb was swapped for pork! The label promises chicken and lamb, but there is no lamb at all.",
     explain: "Colour and texture can trick even a detective. The protein fingerprints matched chicken and pork, but not lamb. The lamb on the label was swapped for pork."
   },
   {
