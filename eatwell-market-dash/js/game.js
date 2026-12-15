@@ -385,7 +385,7 @@ function showFact(f, ok){
   $("fText").textContent = f.fact;
   $("fact").classList.add("on");
   clearTimeout(factTimer); factTimer = setTimeout(hideFact, voice.on ? 9000 : 7000);
-  say("Yes! " + f.name + ". " + (g.say||g.name) + ". " + f.fact);
+  say("Yes! " + f.name + ". " + (g.say||g.name) + "!");   // the fact is shown on screen, not read aloud
 }
 function hideFact(){ $("fact").classList.remove("on"); }
 function showHint(html, colour, ms){
@@ -535,11 +535,16 @@ var audio = (function(){
 
 /* ---------- read aloud (uses the voices built into the device; nothing is sent anywhere) ---------- */
 var voice = {on: GAME_SETTINGS.readAloud !== false, v: null, ok: false};
+// names of female voices built into Apple, Windows and Android devices
+var FEMALE = /\b(female|woman|serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|allison|ava|susan|zoe|hazel|libby|maisie|sonia|mia|zira|catherine|veena|heera|amy|emma|joanna|salli|kimberly|ivy)\b/i;
 function pickVoice(){
   if (!window.speechSynthesis) return;
   var vs = speechSynthesis.getVoices().filter(function(v){ return v.localService; });
-  var en = vs.filter(function(v){ return /^en[-_]GB/i.test(v.lang); }).concat(vs.filter(function(v){ return /^en/i.test(v.lang); }));
-  voice.v = en[0] || null; voice.ok = !!voice.v;
+  // prefer a female British English voice, then any female English voice, then any English voice
+  var gb = vs.filter(function(v){ return /^en[-_]GB/i.test(v.lang); });
+  var en = vs.filter(function(v){ return /^en/i.test(v.lang); });
+  function female(list){ return list.filter(function(v){ return FEMALE.test(v.name) || /x-gb[acg]|x-sfg|x-tpc|x-iol/i.test(v.name+" "+v.voiceURI); }); }
+  voice.v = female(gb)[0] || female(en)[0] || gb[0] || en[0] || null; voice.ok = !!voice.v;
   $("bVoice").hidden = !voice.ok; $("listen").hidden = !voice.ok;
 }
 function syncVoiceBtn(){ var b = $("bVoice"); b.setAttribute("aria-pressed", String(voice.on)); b.classList.toggle("off", !voice.on); b.setAttribute("aria-label", voice.on ? "Read aloud on" : "Read aloud off"); }
