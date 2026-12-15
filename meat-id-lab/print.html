@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Meat ID Lab: printable pack</title>
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}
+body{margin:0;font-family:Andika,sans-serif;font-size:12pt;color:#1f2a28;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,.ct,.stampish{font-family:Fredoka,Andika,sans-serif;font-weight:600}
+.page{page-break-after:always;break-after:page;position:relative}
+.page:last-child{page-break-after:auto}
+h2{color:#124f4c;font-size:22pt;margin:0 0 4mm}
+h3{color:#124f4c;margin:4mm 0 2mm}
+.cover{text-align:center}
+.cover img{width:120mm;border-radius:6mm;margin-top:6mm}
+.cover h1{font-size:34pt;color:#124f4c;margin:6mm 0 2mm}
+.muted{color:#555;font-size:10pt}
+.box{border:1.2pt solid #1d6f6b;border-radius:4mm;padding:3mm 4mm;margin:2mm 0}
+table{border-collapse:collapse;width:100%}
+td,th{border:1pt solid #9bb;padding:2mm;text-align:left;vertical-align:top}
+th{background:#e4f1ef}
+.seq{font-family:"Courier New",monospace;font-weight:700;letter-spacing:1pt}
+/* reference */
+.ref{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.sp{border-radius:4mm;overflow:hidden;border:1pt solid #ccc;background:#fbf6e8}
+.sp .rh{display:flex;align-items:center;gap:3mm;color:#fff;font-family:Fredoka,sans-serif;font-weight:600;font-size:18pt;padding:2mm 3mm}
+.sp .rh img{width:16mm;height:16mm;border-radius:50%;border:1pt solid #fff;object-fit:cover}
+.sp .tr{padding:2mm 3mm;font-size:10pt;border-bottom:1pt solid #e6dcc0}
+.sp .mk{padding:1.5mm 3mm;border-bottom:1pt solid #eee;font-size:10pt}
+.sp .mk .seq{font-size:11pt}
+/* cut-out cards */
+.cards{display:grid;grid-template-columns:repeat(3,61mm);grid-auto-rows:86mm;gap:3mm;justify-content:center}
+.card{border:1pt dashed #999;border-radius:4mm;padding:3mm;display:flex;flex-direction:column;align-items:center;text-align:center;background:#1d6f6b;color:#fff}
+.card .ct{font-size:14pt;background:#124f4c;border-radius:3mm;padding:1mm 3mm;width:100%}
+.card img{width:36mm;height:36mm;border-radius:50%;object-fit:cover;margin:3mm 0}
+.card .tx{background:#fff;color:#1f2a28;border-radius:3mm;padding:2mm;font-size:10.5pt;flex:1;width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:700}
+.card.prod{background:#6b4423}
+.card.prod img{width:50mm;height:50mm;border-radius:3mm}
+.card .seq{font-size:10pt}
+.case-tag{font-size:8pt;opacity:.85;margin-top:1mm}
+/* worksheet */
+.lines{border-bottom:1pt solid #aaa;height:8mm}
+.tick{display:inline-flex;align-items:center;gap:2mm;margin:1mm 5mm 1mm 0}
+.tick i{width:5mm;height:5mm;border:1.2pt solid #333;border-radius:1mm;display:inline-block}
+.faces img{width:13mm;height:13mm;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:1mm}
+/* comic */
+.comic{display:grid;grid-template-columns:80mm 80mm;gap:4mm;justify-content:center}
+.comic img{width:100%;border-radius:2mm}
+/* certificate */
+.cert{border:3mm double #1d6f6b;border-radius:8mm;padding:10mm;text-align:center;height:255mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5mm}
+.cert img{width:80mm}
+.cert .name{border-bottom:1pt solid #333;width:120mm;height:14mm}
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script src="js/data.js"></script>
+<script>
+(function(){
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+var FRONT = "Meat ID Lab";
+var h = "";
+function nm(sp){ return SPECIES[sp].name; }
+
+/* cover */
+h += '<section class="page cover"><img src="assets/comic1.jpg" alt=""><h1>Meat ID Lab</h1><p style="font-size:16pt">The Meat Fraud Mystery: a detective game about food fraud and protein fingerprints</p>' +
+  '<p class="muted">Printable pack · Rowett Institute, University of Aberdeen · Play online and print again from the Rowett games website</p></section>';
+
+/* teacher guide */
+h += '<section class="page"><h2>How to play</h2>' +
+  '<p>Sometimes the meat in a food is not what the label says. This is called <b>food fraud</b>. Scientists can find the truth by looking at <b>proteins</b>. Proteins are cut into small pieces called <b>peptides</b>, and an LC-MS (liquid chromatography mass spectrometry) machine weighs them. Some peptides are only found in one animal, so they work like fingerprints.</p>' +
+  '<div class="box"><b>You need:</b> the MEATiCode (detective toolkit guide), the cut-out case cards (one set per group), a case file sheet per case, pencils. Optional: read the comic first.</div>' +
+  '<h3>Steps</h3><ol>' +
+  '<li>Give each group a <b>product card</b>. Read the ingredients label: which meats does it say are inside?</li>' +
+  '<li>Turn over the clue cards one by one: colour, texture and Sherlocow\'s note. Compare them with the colour and texture boxes on the MEATiCode.</li>' +
+  '<li>Read the lab results, then the <b>peptide sequencing</b> card. Find each peptide in the MEATiCode, letter by letter. Which animal does it belong to?</li>' +
+  '<li>Make a verdict on the case file: which meats are really inside, and what is wrong with the food?</li>' +
+  '<li>Share the verdicts, then check the answer key.</li></ol>' +
+  '<h3>Levels</h3><table><tr><th>Level</th><th>Suggested age</th><th>Idea</th></tr>' +
+  LEVELS.map(function(l){ return '<tr><td>' + l.id + '. ' + esc(l.name) + '</td><td>' + esc(l.age) + '</td><td>' + esc(l.desc) + '</td></tr>'; }).join("") + '</table>' +
+  '<p class="muted">For younger players, colour each letter of the peptides with the same crayon colour, then match the colour patterns instead of the letters.</p>' +
+  '</section><section class="page"><h2>Answer key</h2><table><tr><th>Case</th><th>Label says</th><th>Peptides found</th><th>Verdict</th></tr>' +
+  CASES.map(function(c){
+    return '<tr><td><b>' + esc(c.product) + '</b></td><td>' + c.label.map(nm).join(", ") + '</td><td>' +
+      c.peptides.map(function(p){ var w = find(p); return '<span class="seq">' + p + '</span> = ' + (w ? nm(w.sp) + ' (' + esc(w.protein) + ')' : '?'); }).join("<br>") +
+      '</td><td>' + esc(c.verdict) + '</td></tr>';
+  }).join("") + '</table></section>';
+
+function find(p){ for (var sp in SPECIES) for (var i = 0; i < SPECIES[sp].markers.length; i++) if (SPECIES[sp].markers[i].peptide === p) return {sp: sp, protein: SPECIES[sp].markers[i].protein}; return null; }
+
+/* reference */
+h += '<section class="page"><h2>MEATiCode: detective toolkit guide</h2><div class="ref">' + SPECIES_ORDER.map(function(sp){
+  var S = SPECIES[sp];
+  return '<div class="sp"><div class="rh" style="background:' + S.colour + '"><img src="' + S.img + '" alt="">' + S.name + '</div>' +
+    '<div class="tr"><b>Colour (raw / cooked):</b> ' + esc(S.looks) + '</div><div class="tr"><b>Texture:</b> ' + esc(S.feel) + '</div>' +
+    S.markers.map(function(m){ return '<div class="mk"><b>' + esc(m.protein) + '</b><br><span class="seq">' + m.peptide + '</span></div>'; }).join("") + '</div>';
+}).join("") + '</div><p class="muted">Tip: find a peptide by checking its first three letters, then check every other letter. One wrong letter means it is not a match.</p></section>';
+
+/* cut-out cards, one page per case */
+CASES.forEach(function(c, ci){
+  var cards = '<div class="card prod"><div class="ct">Case ' + (ci + 1) + '</div><img src="' + c.img + '" alt=""><div class="tx">' + esc(c.title) + '</div></div>';
+  c.clues.forEach(function(k){ cards += '<div class="card"><div class="ct">' + esc(k.title) + '</div><img src="assets/clue_' + k.type + '.jpg" alt=""><div class="tx">' + esc(k.text) + '</div><div class="case-tag">' + esc(c.product) + '</div></div>'; });
+  cards += '<div class="card"><div class="ct">Peptide sequencing</div><img src="assets/clue_peptides.jpg" alt=""><div class="tx">' + c.peptides.map(function(p){ return '<span class="seq">' + p + '</span>'; }).join("<br>") + '</div><div class="case-tag">' + esc(c.product) + '</div></div>';
+  cards += '<div class="card" style="background:#124f4c"><div class="ct">' + FRONT + '</div><img src="assets/detective.jpg" alt=""><div class="tx">Follow the clues, solve the case!</div></div>';
+  h += '<section class="page"><h2 style="font-size:16pt">Cut-out cards: Case ' + (ci + 1) + ', ' + esc(c.product) + '</h2><div class="cards">' + cards + '</div></section>';
+});
+
+/* case file worksheet */
+CASES.forEach(function(c, ci){
+  h += '<section class="page"><h2>Case file ' + (ci + 1) + ': ' + esc(c.title) + '</h2>' +
+    '<p>Detective name: ______________________________ &nbsp; Date: ____________</p>' +
+    '<div class="box"><b>1. The label says these meats are inside:</b><div style="margin-top:2mm">' + tickAnimals() + '</div></div>' +
+    '<div class="box"><b>2. Clue notes.</b> What do the colour and texture clues make you think?<div class="lines"></div><div class="lines"></div><div class="lines"></div></div>' +
+    '<div class="box"><b>3. Peptide match.</b> Find each peptide in the MEATiCode.<table style="margin-top:2mm"><tr><th>Peptide</th><th>Animal</th><th>Protein</th></tr>' +
+      c.peptides.map(function(p){ return '<tr><td class="seq">' + p + '</td><td style="width:35mm"></td><td style="width:45mm"></td></tr>'; }).join("") + '</table></div>' +
+    '<div class="box"><b>4. Verdict.</b> Which meats are really inside?<div style="margin-top:2mm">' + tickAnimals() + '</div>' +
+    '<p style="margin:3mm 0 1mm"><b>What is wrong with this food?</b> Tick all that are true.</p>' +
+    Object.keys(FRAUD_TYPES).map(function(k){ return '<span class="tick"><i></i>' + esc(FRAUD_TYPES[k].label) + '</span>'; }).join("<br>") +
+    '<p style="margin:3mm 0 1mm"><b>Explain your verdict:</b></p><div class="lines"></div><div class="lines"></div></div></section>';
+});
+function tickAnimals(){ return '<span class="faces">' + SPECIES_ORDER.map(function(sp){ return '<span class="tick"><i></i><img src="' + SPECIES[sp].img + '" alt="">' + nm(sp) + '</span>'; }).join("") + '</span>'; }
+
+/* comic */
+for (var p = 1; p <= 10; p += 4){
+  var imgs = ""; for (var q = p; q < p + 4 && q <= 10; q++) imgs += '<img src="assets/comic' + q + '.jpg" alt="">';
+  h += '<section class="page"><h2 style="font-size:16pt">The story of Sherlocow Omics' + (p > 1 ? ' (continued)' : '') + '</h2><div class="comic">' + imgs + '</div></section>';
+}
+
+/* certificate */
+h += '<section class="page"><div class="cert"><img src="assets/badge.jpg" alt=""><h1 style="font-size:30pt;color:#124f4c;margin:0">Official Meat Detective</h1>' +
+  '<p style="font-size:14pt">This certificate is awarded to</p><div class="name"></div>' +
+  '<p style="font-size:13pt">for following the clues, reading the protein fingerprints<br>and solving the Meat Fraud Mystery.</p>' +
+  '<p>Signed: ____________________ &nbsp; Date: ____________</p><p class="muted">Rowett Institute, University of Aberdeen</p></div></section>';
+
+document.getElementById("out").innerHTML = h;
+})();
+</script>
+</body>
+</html>

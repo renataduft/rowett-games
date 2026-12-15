@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meat ID Lab: The Meat Fraud Mystery</title>
+<meta name="description" content="Help Sherlocow Omics use clues and protein fingerprints to find out which meats are really in our food. A free game from the Rowett Institute.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- top bar -->
+  <div class="topbar">
+    <button class="icon-btn" id="bHome" aria-label="Home" title="Home">🏠</button>
+    <div class="top-title" id="topTitle">Meat ID Lab</div>
+    <button class="icon-btn" id="bRef" aria-label="Open the MEATiCode" title="MEATiCode" hidden>📖</button>
+    <button class="icon-btn" id="bSound" aria-label="Sound on" title="Sound">🔔</button>
+    <button class="icon-btn" id="bVoice" aria-label="Read aloud on" title="Read aloud" hidden>🔊</button>
+  </div>
+
+  <!-- HOME -->
+  <section class="screen active" id="sHome">
+    <div class="home">
+      <img class="home-poster" src="assets/comic1.jpg" alt="Meat ID Lab poster: Sherlocow Omics with a magnifying glass, a MEATiCode book and a mass spectrometer">
+      <div class="home-side">
+        <h1>Meat ID Lab</h1>
+        <p class="lead">Sometimes food labels are not true. Help <b>Sherlocow Omics</b> follow the clues and read the protein fingerprints to find out which meats are <b>really</b> inside!</p>
+        <button class="big-btn" id="bPlay">▶ Play</button>
+        <button class="big-btn alt" id="bComic">📚 Read the comic</button>
+        <p class="small">From the Rowett Institute, University of Aberdeen.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVELS -->
+  <section class="screen" id="sLevels">
+    <h2 class="screen-h">Choose your level</h2>
+    <div class="levels" id="levelList"></div>
+  </section>
+
+  <!-- COMIC -->
+  <section class="screen" id="sComic">
+    <div class="comic">
+      <button class="nav-btn" id="cPrev" aria-label="Previous page">◀</button>
+      <img id="comicImg" src="assets/comic1.jpg" alt="Comic page">
+      <button class="nav-btn" id="cNext" aria-label="Next page">▶</button>
+    </div>
+    <div class="comic-foot"><span id="comicNum">1 / 10</span> <button class="big-btn small-btn" id="cPlay">▶ Play the game</button></div>
+  </section>
+
+  <!-- LEVEL 1: fingerprint match -->
+  <section class="screen" id="sMatch">
+    <div class="progress" id="mProg"></div>
+    <div class="bubble-row">
+      <img class="mini-cow" src="assets/detective.jpg" alt="">
+      <div class="bubble" id="mAsk">Which animal has the same fingerprint?</div>
+    </div>
+    <div class="target-box">
+      <div class="target-label">🔬 Fingerprint found in the food</div>
+      <div id="mTarget"></div>
+    </div>
+    <div class="choices" id="mChoices"></div>
+    <div class="feedback" id="mFeed" aria-live="polite"></div>
+    <div class="row-btns"><button class="big-btn" id="mNext" hidden>Next ▶</button></div>
+  </section>
+
+  <!-- CASE -->
+  <section class="screen" id="sCase">
+    <div class="progress" id="cProg"></div>
+    <div id="caseBody"></div>
+  </section>
+
+  <!-- END -->
+  <section class="screen" id="sEnd">
+    <div class="end">
+      <img class="badge-img" src="assets/badge.jpg" alt="Official Meat Detective badge">
+      <h2 id="endTitle">You are an Official Meat Detective!</h2>
+      <div class="stars" id="endStars"></div>
+      <p id="endText"></p>
+      <div class="row-btns">
+        <button class="big-btn" id="eAgain">↻ Play again</button>
+        <button class="big-btn alt" id="eLevels">Choose another level</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEATiCode reference -->
+  <div class="modal" id="refModal" hidden role="dialog" aria-modal="true" aria-labelledby="refTitle">
+    <div class="modal-box">
+      <div class="modal-head"><h2 id="refTitle">📖 MEATiCode</h2><button class="icon-btn" id="refClose" aria-label="Close">✖</button></div>
+      <p class="small">Protein and peptide fingerprints for each animal.</p>
+      <div id="refBody"></div>
+    </div>
+  </div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
