@@ -44,7 +44,9 @@ var PENS = [
 var SLIDES = {
   onion: {name: "Onion skin", clue: "Looks like a brick wall. Long boxes with straight edges.", need: 10},
   cheek: {name: "Cheek cells", clue: "Looks like fried eggs. Soft, uneven shapes with a dark dot.", need: 10},
-  yog: {name: "Yoghurt bacteria", clue: "Very tiny rods and dots in chains, even with the strongest lens.", need: 40}
+  yog: {name: "Yoghurt bacteria", clue: "Very tiny rods and dots in chains, even with the strongest lens.", need: 40,
+    /* what the player is told when the picture is sharp but the lens is too weak */
+    sharp: {4: "Sharp! You can see some clumps, but not what else is there. Something much smaller is hiding. Try ×10.", 10: "Sharp! Now there are tiny specks too, but they are too small to show their shape. You need ×40."}}
 };
 
 /* Junior titration: pretend drops, in proportion to typical amounts of acid. Real juices vary. */

@@ -67,13 +67,19 @@ function specimen(kind, lens){
     h += '</g>';
   } else {
     h = '<rect x="-2600" y="-2600" width="5200" height="5200" fill="#eef0fa"/>';
+    /* clumps of milk protein: big enough to focus on with every lens, in the same places each time */
+    var c = rng(4021), clumps = [[-150, 120, 46], [185, -150, 38], [420, 330, 90], [-520, -300, 110], [-300, 620, 80], [640, -480, 70]];
+    for (i = 0; i < 46; i++){ var kx = (c() - .5) * 4500, ky = (c() - .5) * 4500; if (Math.abs(kx) > 850 || Math.abs(ky) > 850) clumps.push([kx, ky, 50 + c() * 85]); }
+    h += '<g fill="#b9b2e2" stroke="#4a3fa8" stroke-width="' + {4: 14, 10: 7, 40: 2.5}[lens] + '">';
+    clumps.forEach(function(k){ var P = []; for (j = 0; j < 10; j++){ var t = j / 10 * 6.283, R = k[2] * (.6 + c() * .6); P.push([k[0] + Math.cos(t) * R, k[1] + Math.sin(t) * R]); } h += '<path d="' + smooth(P) + '"/>'; });
+    h += '</g>';
     if (+lens === 40){
       h += '<g stroke="#4a3fa8" fill="#4a3fa8" stroke-linecap="round">';
       for (i = 0; i < 230; i++){ var near = i < 10 ? 50 : 460, bx = (r() - .5) * near, by = (r() - .5) * near, an = r() * 6.283, k = 2 + Math.floor(r() * 5);
         for (j = 0; j < k; j++){ an += (r() - .5) * .6; if (i % 2){ h += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r=".9" stroke="none"/>'; bx += Math.cos(an) * 1.5; by += Math.sin(an) * 1.5; }
           else { var ex = bx + Math.cos(an) * 2.4, ey = by + Math.sin(an) * 2.4; h += '<path d="M' + bx.toFixed(1) + ' ' + by.toFixed(1) + 'L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + '" stroke-width="1.3"/>'; bx = ex + Math.cos(an) * 1.6; by = ey + Math.sin(an) * 1.6; } } }
       h += '</g>';
-    } else { h += '<g fill="#8f8ac8" opacity=".35">'; for (i = 0; i < 420; i++) h += '<circle cx="' + ((r() - .5) * 4600).toFixed(0) + '" cy="' + ((r() - .5) * 4600).toFixed(0) + '" r="' + (3 + r() * 5).toFixed(1) + '"/>'; h += '</g>'; }
+    } else if (+lens === 10){ h += '<g fill="#4a3fa8">'; for (i = 0; i < 700; i++) h += '<circle cx="' + ((r() - .5) * 1800).toFixed(0) + '" cy="' + ((r() - .5) * 1800).toFixed(0) + '" r="' + (2.5 + r() * 2).toFixed(1) + '"/>'; h += '</g>'; }
   }
   return fieldCache[key] = h;
 }
