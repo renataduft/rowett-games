@@ -22,7 +22,7 @@ function beep(ok){
 }
 
 /* ---------- read aloud: the most natural female British English voice the browser offers. Short phrases only. ---------- */
-var voice = {on: true, v: null, ok: false};
+var voice = {v: null, ok: false};
 var FEMALE = /\b(female|woman|sonia|libby|maisie|hazel|serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|allison|ava|susan|zoe|mia|zira|catherine|amy|emma|ada|bella|abbi|hollie|olivia)\b/i;
 var MALE = /\b(male|man|daniel|george|ryan|thomas|arthur|oliver|alfie|elliot|ethan|noah|guy|david|mark|james|fred|rishi)\b/i;
 var NATURAL = /(natural|neural|enhanced|premium|siri|online|wavenet|studio)/i;
@@ -41,11 +41,13 @@ function pickVoice(){
   var best = null, bs = -1;
   speechSynthesis.getVoices().forEach(function(v){ var s = score(v); if (s > bs){ bs = s; best = v; } });
   voice.v = best; voice.ok = !!best;
-  $("bVoice").hidden = !voice.ok;
 }
-function say(text){
-  if (!voice.on || !voice.ok || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.voice = voice.v; u.lang = voice.v.lang; u.rate = 0.92; u.pitch = 1; speechSynthesis.speak(u); } catch(e){}
+/* keys: Dougie's or Neepy's own lines (js/voices.js). If one is not recorded yet, the device voice reads the text instead. */
+function say(text, keys){
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  VOICES.stop();
+  if (!VOICES.isOn() || (keys && VOICES.all(keys)) || !text || !voice.ok) return;
+  try { var u = new SpeechSynthesisUtterance(text); u.voice = voice.v; u.lang = voice.v.lang; u.rate = 0.92; u.pitch = 1; speechSynthesis.speak(u); } catch(e){}
 }
 if (window.speechSynthesis){ pickVoice(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", pickVoice); }
 
@@ -66,7 +68,7 @@ function saveBest(level, n){ if (!(best[level] >= n)){ best[level] = n; try { lo
 function show(id, title){
   document.querySelectorAll(".screen").forEach(function(s){ s.classList.toggle("active", s.id === id); });
   $("topTitle").textContent = title || "Sugar Sleuth";
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  say();
   window.scrollTo(0, 0);
 }
 function calm(){ return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
@@ -114,7 +116,7 @@ function startRound(){
   $("step1").hidden = false; $("step2").hidden = true;
   $("clue").hidden = true; $("clueBtn").hidden = false; $("clue").textContent = f.clue;
   drawGuess();
-  say(f.name + ". How many sugar cubes?");
+  say(f.name + ". How many sugar cubes?", ["d_food_" + f.id, "d_cubes"]);
 }
 function drawGuess(added){
   $("count").textContent = game.n;
@@ -149,7 +151,7 @@ function checkGuess(){
   document.querySelectorAll(".lt").forEach(function(b){ b.disabled = false; b.classList.remove("right"); });
   $("explain").hidden = true; $("next").hidden = true;
   reveal("step2");
-  say(head + " " + (real === 0 ? "Almost no sugar." : cubeText(real).replace(/(\d)½/, "$1 and a half").replace("½ a", "half a") + "."));
+  say(head + " " + (real === 0 ? "Almost no sugar." : cubeText(real).replace(/(\d)½/, "$1 and a half").replace("½ a", "half a") + "."), [pts === 2 ? VOICES.any(["d_yes1", "d_lovely"]) : pts === 1 ? "d_close" : game.n < real ? "d_more" : "d_less"]);
 }
 function whyColour(f){
   var c = light(f, "sugar"), u = "100" + unitOf(f), L = (f.drink ? LIMIT.drink : LIMIT.food), t = L.per100.sugar, v = fmt(f.per100.sugar, "sugar");
@@ -166,7 +168,7 @@ function pickLight(c){
   $("askLight").textContent = (ok ? "Yes, it is " : "Not this time. It is ") + real + "!";
   $("explain").textContent = whyColour(f); $("explain").hidden = false;
   $("next").textContent = game.i + 1 < game.items.length ? "Next" : "See my results"; $("next").hidden = false;
-  say((ok ? "Yes, " : "It is ") + real + "!");
+  say((ok ? "Yes, " : "It is ") + real + "!", ["d_" + real]);
   $("next").focus({preventScroll: true}); $("next").scrollIntoView({behavior: calm() ? "auto" : "smooth", block: "nearest"});
 }
 $("next").onclick = function(){ if (++game.i < game.items.length) startRound(); else endLevel(); };
@@ -184,7 +186,7 @@ function startCase(){
     return '<button class="pack" data-id="' + id + '">' + pic(id) + '<h3>' + esc(f.name) + '</h3>' + labelHtml(f, {mark: c.nutrient}) + '<span class="pick">Choose this one</span></button>'; }).join("");
   document.querySelectorAll(".pack").forEach(function(b){ b.onclick = function(){ pickPack(b.getAttribute("data-id")); }; });
   $("caseOut").hidden = true;
-  say(c.title + ". " + $("caseQ").textContent);
+  say(c.title + ". " + $("caseQ").textContent, ["d_case"]);
 }
 function pickPack(id){
   var c = game.items[game.i], win = caseValue(c, c.a) < caseValue(c, c.b) ? c.a : c.b, ok = id === win;
@@ -198,7 +200,7 @@ function pickPack(id){
   $("cWhy").textContent = c.why;
   $("cNext").textContent = game.i + 1 < game.items.length ? "Next case" : "See my results";
   $("caseOut").hidden = false; reveal("caseOut");
-  say(ok ? "Case solved!" : "Look again, detective.");
+  say(ok ? "Case solved!" : "Look again, detective.", [ok ? "d_solved" : "d_look"]);
 }
 $("cNext").onclick = function(){ if (++game.i < game.items.length) startCase(); else endLevel(); };
 
@@ -219,7 +221,7 @@ function endLevel(){
       (game.items.some(function(f){ return f.sugarKind === "natural"; }) ? '<p class="small">Green cubes are natural sugar, which does not count towards the daily limit.</p>' : "");
   }
   $("eNext").hidden = game.level >= LEVELS.length;
-  say($("endTitle").textContent);
+  say($("endTitle").textContent, [n === 3 ? "d_super" : "d_done"]);
 }
 
 /* ---------- talk guide ---------- */
@@ -242,7 +244,8 @@ function moveTalk(d){ talk.i += d; if (talk.i < -1 || talk.i >= TALK.length) sho
 
 /* ---------- buttons ---------- */
 $("bHome").onclick = function(){ show("sHome"); };
-$("bPlay").onclick = $("learnGo").onclick = $("whyGo").onclick = $("eLevels").onclick = openLevels;
+$("learnGo").onclick = $("whyGo").onclick = $("eLevels").onclick = openLevels;
+$("bPlay").onclick = function(){ openLevels(); VOICES.play(["d_hello", "d_sugar"]); };
 $("bLearn").onclick = function(){ show("sLearn"); };
 $("bWhy").onclick = function(){ show("sWhy"); };
 $("bTalk").onclick = function(){ openTalk("sHome"); };
@@ -257,6 +260,7 @@ document.querySelectorAll(".lt").forEach(function(b){ b.onclick = function(){ pi
 $("eAgain").onclick = function(){ startLevel(game.level); };
 $("eNext").onclick = function(){ startLevel(game.level + 1); };
 $("bSound").onclick = function(){ sound.on = !sound.on; this.setAttribute("aria-pressed", sound.on); };
-$("bVoice").onclick = function(){ voice.on = !voice.on; if (!voice.on) speechSynthesis.cancel(); this.setAttribute("aria-pressed", voice.on); };
+$("bVoice").onclick = function(){ VOICES.set(!VOICES.isOn()); say("", ["d_hello"]); this.setAttribute("aria-pressed", VOICES.isOn()); };
+$("bVoice").setAttribute("aria-pressed", VOICES.isOn());
 renderFixed();
 })();
