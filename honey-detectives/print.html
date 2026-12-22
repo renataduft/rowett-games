@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honey Detectives: printable pack</title>
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}
+body{margin:0;font-family:Andika,sans-serif;font-size:12pt;line-height:1.38;color:#1d2f3f;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,.sv{font-family:Fredoka,Andika,sans-serif;font-weight:600}.sv{fill:#23364f;font-size:18px}
+.page{break-after:page;position:relative;padding:0 .6mm;height:272mm;overflow:hidden}.page:last-child{break-after:auto}
+h2{font-size:23pt;margin:0 0 2mm;color:#4b2f6b;line-height:1.1}h3{font-size:14pt;margin:4mm 0 1mm;color:#4b2f6b}
+p{margin:1.5mm 0}ul,ol{margin:1mm 0 2mm;padding-left:6.5mm}li{margin:1.1mm 0}
+svg{display:block}
+.muted{color:#4a5c66;font-size:10pt}
+.head{display:grid;grid-template-columns:22mm 1fr auto;gap:4mm;align-items:center;margin-bottom:3mm}.head svg{width:22mm;height:22mm}.head h2{margin:0}
+.tag{border-radius:9mm;padding:1.5mm 5mm;font-family:Fredoka;font-weight:600;font-size:12.5pt}.t-r{background:#e3d6f3}.t-j{background:#ffc42e}.t-s{background:#ff9cc9}
+.box{border-radius:4mm;padding:3mm 4.5mm;margin:3mm 0;background:#f1eaf9;break-inside:avoid}.box h3{margin-top:0}
+.safe{background:#fde3ee}.star{background:#fff1c2}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}.two>.box{margin:0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;text-align:center}
+.name{display:grid;grid-template-columns:1fr 50mm;gap:6mm;font-size:11pt;margin-bottom:3mm}.name span{border-bottom:.8pt solid #7b8c94}
+.w{border-bottom:.8pt solid #7b8c94;height:9mm}.gap{display:inline-block;border-bottom:.8pt solid #1d2f3f;min-width:26mm;height:5mm}
+.q{margin:4mm 0 0;break-inside:avoid}.q>b{color:#a8135c}
+table{border-collapse:collapse;width:100%}th,td{border:.8pt solid #7b8c94;padding:1.8mm 2.5mm;text-align:left}th{background:#f1eaf9}
+.cover{background:#4b2f6b;color:#fff;border-radius:8mm;padding:12mm;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+.cover h1{font-size:50pt;line-height:1;margin:0}.cover .sub{font-size:16pt}.cover .art{position:relative;height:118mm;border-radius:6mm;overflow:hidden}.cover .art>img{position:absolute}
+.cover .icons{display:flex;justify-content:space-around;background:#e8e0f5;border-radius:6mm;padding:4mm}.cover .icons svg{width:22mm}
+.pals2{position:absolute;right:0;bottom:0;width:32mm}
+.cut{border:1pt dashed #5c6d75;border-radius:3mm;padding:2.5mm;text-align:center;break-inside:avoid}.cut h3{margin:0;font-size:13pt}.cut .muted{font-size:9.5pt}
+.fcards{display:grid;grid-template-columns:repeat(2,1fr);gap:4mm}.fcards .cut{display:grid;grid-template-columns:40mm 1fr;gap:2mm;align-items:center;text-align:left;height:56mm}.fcards svg{height:50mm;margin:0 auto}
+.dot{display:inline-block;width:6mm;height:6mm;border-radius:50%;border:.8pt solid #23364f;vertical-align:middle;margin-right:1mm}
+.pcards{display:grid;grid-template-columns:repeat(2,1fr);gap:4mm}.pcards .cut{height:80mm}.pcards .cut>svg{width:100%;height:46mm}.jl{display:inline-block;border:1.2pt solid #23364f;border-radius:2mm;background:#ffe7a6;padding:1mm 4mm;font:600 12pt Fredoka;margin:1mm 0}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:10mm}.bd{border:1pt dashed #5c6d75;border-radius:6mm;overflow:hidden;text-align:center;padding-bottom:5mm}.bd div:first-child{background:#e0247f;color:#fff;font:600 14pt Fredoka;padding:3mm}.bd img{width:50mm;height:50mm}.bd b{font:600 15pt Fredoka;color:#a8135c}.bd .w{margin:0 8mm 3mm}
+.ans h3{margin:3mm 0 .5mm}.ans{font-size:10.5pt}.ans li{margin:.6mm 0}
+.tq{margin-bottom:2.5mm;font-size:11pt}.tq b{color:#4b2f6b;font-size:13pt}.tq ul{margin:.5mm 0}
+.src{font-size:9.6pt}
+</style>
+</head>
+<body>
+<div id="pack"></div>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script>
+{
+const page = (h, c = "") => `<section class="page ${c}">${h}</section>`;
+const TAG = {r: "Try it for real", j: "Junior Detective", s: "Senior Detective"};
+const head = (id, title, kind) => `<div class="head">${icon(id)}<h2>${title}</h2><span class="tag t-${kind}">${TAG[kind]}</span></div>` + (kind === "r" ? "" : `<div class="name"><span>Name:</span><span>Date:</span></div>`);
+const ul = a => `<ul>${a.map(x => `<li>${x}</li>`).join("")}</ul>`, ol = a => `<ol>${a.map(x => `<li>${x}</li>`).join("")}</ol>`;
+const w = n => `<div class="w"></div>`.repeat(n);
+let qn = 0; const q = (t, n = 0) => `<div class="q"><b>${++qn}.</b> ${t}${w(n)}</div>`;
+const sheet = (id, title, kind, body) => { qn = 0; return page(head(id, title, kind) + body); };
+const real = (id, title, kit, steps, see, more, safe) => page(head(id, title, "r") + `<div class="box"><h3>You need</h3>${ul(kit)}</div><h3>What to do</h3>${ol(steps)}<div class="two"><div class="box"><h3>What it shows</h3><p>${see}</p></div><div class="box star"><h3>Go further</h3><p>${more}</p></div></div><div class="box safe"><h3>Stay safe</h3><p>${safe}</p></div>`);
+const pic = (id, h = 26) => `<svg viewBox="-46 -112 92 116" style="height:${h}mm;margin:0 auto">${flower(id, true)}</svg>`;
+/* fixed small differences, so that the printed jars are not exact copies of the references */
+const prof = (c, k) => REFS[c.ref].fp.map((v, i) => c.extra && c.extra[0] === i ? c.extra[1] : v * (1 + [.05, -.05, .04, -.06, -.04, .05][(i + k) % 6]));
+const season = {spring: "Spring", summer: "Summer", late: "Late summer"};
+/* pretend colours for the playground game */
+const DOT = {dandelion: ["#ffcf1f", "yellow"], rape: ["#ff9a2e", "orange"], sycamore: ["#5fa548", "green"], clover: ["#ffffff", "white"], bramble: ["#f58ab8", "pink"], lime: ["#4aa3df", "blue"], ling: ["#a24fc0", "purple"], bell: ["#d2322d", "red"]};
+
+let h = "";
+h += page(`<div><h1>Honey Detectives</h1><p class="sub">Follow the bee. Find the fingerprint. Check the label.</p></div><div class="art"><img src="img/home.svg" alt="" style="inset:0;width:100%;height:100%;object-fit:cover"><img src="img/dougie_present.svg" alt="" style="width:78mm;left:0;bottom:-3mm"><img src="img/neepy_wave.svg" alt="" style="width:66mm;right:0;bottom:-2mm"><img src="img/bonnie.svg" alt="" style="width:36mm;left:66mm;top:4mm"></div><div class="icons">${MISSIONS.map(m => icon(m.id)).join("")}</div><div><p style="font-size:13pt">Hands-on activities, worksheets and a card game about honey authenticity, for primary (about 7 to 11) and secondary (about 11 to 16). Use it on its own, or with the online game.</p><p>From the Rowett Institute, University of Aberdeen. Based on published research by Renata Garbellini Duft and Julian L Griffin.</p></div>`, "cover");
+
+h += page(`<h2>Guide for grown-ups</h2>
+<div class="box star"><h3>The big idea</h3><p>Bees visit different flowers in different places and seasons. Nectar and pollen carry natural plant compounds into the honey. Together, these compounds make a pattern, a bit like a fingerprint. Scientists can read that pattern with a machine called an LC-MS and check if it fits the label.</p></div>
+<table style="font-size:11pt"><tr><th>Activity</th><th>Level</th><th>Time</th></tr><tr><td>Be the bees (playground or hall game)</td><td>All</td><td>20 min</td></tr><tr><td>Catch the colour (safe kitchen extraction)</td><td>All</td><td>15 min</td></tr><tr><td>Be the machine (people act as molecules)</td><td>All</td><td>15 min</td></tr><tr><td>Which flowers? Whose jar is it?</td><td>Junior</td><td>20 min each</td></tr><tr><td>Name that molecule. How sure are we? How many jars are enough?</td><td>Senior</td><td>20 min each</td></tr><tr><td>Fingerprint cards (the case game, no screens)</td><td>All</td><td>20 min</td></tr></table>
+<h3>Curriculum links (Curriculum for Excellence, Sciences)</h3>${ul(["SCN 1-02a and SCN 2-02a: how plants and animals depend on each other", "SCN 2-14a: life cycles of plants, including pollination", "SCN 2-16a and SCN 3-16a: mixtures and how to separate them", "SCN 2-20b and SCN 3-20b: talking about science in the news and judging evidence"])}
+<h3>Words to know</h3>${ul(MISSIONS.map(m => `<b>${m.j.word}:</b> ${m.j.def}`))}
+<div class="box safe"><h3>Safety and allergies</h3>${ul(["You do not need to taste or open any honey for this pack. Honey is not suitable for babies under one year old.", "Check for food allergies before using spices or oil. If you go outside to look at bees, check for sting allergies, watch quietly and do not touch them."])}</div>`);
+
+h += real("meadow", "Be the bees", ["The 8 flower cards from the next page, stuck up around a hall or playground", "Small stickers, beads or paper dots in the colour on each card (a bowl at each flower)", "One paper strip for each team: this is the honey jar", "One season for each team: spring, summer or late summer. Keep it secret!"],
+  ["Each team is a hive. Whisper a season to each team.", "Bees “fly” out one at a time. Only visit flowers that are open in your season. The months are on the cards.", "Take one dot from an open flower and fly it back to your strip. Then the next bee goes.", "Stop after 3 minutes. Count the colours on your strip.", "Swap strips with another team. Can you work out their season from the colours?", "Now the teacher mixes dots from two strips. Can anyone still tell the season?"],
+  "Each season gives its own mix of colours, because different flowers are open. The strip is a fingerprint. Mixed strips are harder to read, like a blend of honeys.",
+  "Add a cheat! One team secretly fills half of its strip with plain dots (syrup). What happens to the flower colours? How would you spot it?",
+  "The colours are only a code for this game. Real flowers do not put these colours into honey. Clear trip hazards. Small beads are not safe for children under 3.");
+const fcards = ids => page(`<h2>Flower cards</h2><p class="muted">Cut out the cards and stick them up. Flowering times are typical for Scotland and change with the place and the weather.</p><div class="fcards" style="grid-template-columns:1fr 1fr">${ids.map(id => { const f = FLOWERS[id], s = ROUNDS.find(r => r.open.includes(id)).season; return `<div class="cut">${pic(id, 48)}<div><h3>${f.name}</h3><p>Flowers ${f.when}</p><p><b>${season[s]}</b></p><p><span class="dot" style="background:${DOT[id][0]}"></span> Take a <b>${DOT[id][1]}</b> dot</p></div></div>`; }).join("")}</div>`);
+h += fcards(Object.keys(FLOWERS));
+
+h += real("prep", "Catch the colour", ["A clear jar or bottle with a tight lid", "Warm (not hot) water and cooking oil", "Half a teaspoon of paprika", "A few drops of blue food colouring", "A tray and paper towels"],
+  ["Half fill the jar with warm water. Add the blue food colouring. This is the part we do not want, like the sugar in honey.", "Add the paprika. Put the lid on and shake. Everything is mixed up.", "Guess: if we add oil, which colour will move into it?", "Add about 2 cm of oil. Close the lid tightly and shake for one minute.", "Let it stand for 10 minutes and watch the layers form.", "Draw the jar and label the two layers."],
+  "The oil floats on top and turns orange. Paprika's orange compounds dissolve better in oil. The blue colouring stays in the water. You have done an extraction!",
+  "Try turmeric. Or use a dropper to move the orange layer into a new jar. Seniors: the Rowett scientists used acetonitrile, not oil. Why does the liquid you choose matter?",
+  "Paprika, turmeric and food colouring stain, so cover tables and clothes. Oil makes floors slippery: wipe up spills at once. Do not eat the mixture, and do not pour lots of oil down the sink.");
+
+h += real("lcms", "Be the machine", ["A long space, such as a corridor or hall", "Chalk or tape for a start line and a finish line, about 10 metres apart", "A stopwatch, and paper for the results"],
+  ["<b>The column.</b> Ten people stand in two rows. They are the sticky beads. The others are molecules.", "<b>Sugar</b> molecules walk straight through. <b>Greasy</b> molecules must stop and wave to every bead for one second.", "Everyone starts together and walks at the same speed. Write down the time when each one crosses the finish line.", "<b>The gas tunnel.</b> Now the beads wander about slowly. <b>Compact</b> molecules walk with arms folded. <b>Spread-out</b> molecules hold their arms wide. If you are about to meet a bead, stop and step around it.", "Time each group again. Which shape is faster?", "Draw a chart with time along the bottom. Make a peak for each arrival, taller if more people arrive together."],
+  "All the molecules start together, but they arrive in groups. That is how LC-MS untangles a mixture. Each arrival makes a peak.",
+  "The last clue is mass. Give a light ball and a heavy ball of the same size the same gentle push. Which one rolls away faster? In the real machine, ions get a push from an electric field.",
+  "Walking only! Keep the space clear and leave plenty of room between people with wide arms.");
+
+h += sheet("meadow", "Which flowers?", "j", `<p>Bonnie the bee is confused. When can she visit each flower? Write <b>spring</b>, <b>summer</b> or <b>late summer</b>. Use the flower cards to help you.</p><div class="three" style="grid-template-columns:repeat(4,1fr)">${["ling", "dandelion", "bramble", "rape", "clover", "bell", "sycamore", "lime"].map(id => `<div>${pic(id, 29)}<b>${FLOWERS[id].name}</b>${w(1)}</div>`).join("")}</div>` +
+  q("What two things does a bee collect from flowers? <span class='gap'></span> and <span class='gap'></span>") + q("How does the bee help the flower?", 2) + q("Morag has one hive. Her May honey and her July honey are not the same. Why?", 2) + `<div style="padding-right:36mm">${q("Finish the sentence: The pattern in honey is like a <span style='white-space:nowrap'>f<span class='gap' style='min-width:40mm'></span></span>")}</div><img class="pals2" src="img/bonnie.svg" alt="">`);
+
+const small = (p, t) => `<div style="border:.8pt solid #7b8c94;border-radius:3mm;padding:1.5mm;text-align:center"><b>${t}</b>${fpSvg(p)}</div>`;
+h += sheet("cases", "Whose jar is it?", "j", `<p>These are fingerprints of honeys that we trust:</p><div class="three">${["spring", "summer", "heather"].map(k => small(REFS[k].fp, REFS[k].name)).join("")}</div><p style="margin-top:4mm">These jars came to the lab today. Draw a line from each jar to the fingerprint above that matches it.</p><div class="three">${[["heatherReal", "Jar 1", "Heather Honey"], ["wrongSeason", "Jar 2", "Summer Honey"], ["sum", "Jar 3", "Summer Honey"]].map((a, i) => `<div>${small(prof(CASES[a[0]] || {ref: "summer"}, i), a[1])}<span class="jl">${a[2]}</span></div>`).join("")}</div>` +
+  q("Which peaks are tall in heather honey? <span class='gap'></span> <span class='gap'></span> <span class='gap'></span>") + q("Which jar has the wrong label? Jar <span class='gap'></span>") + q("What should the label say? <span class='gap' style='min-width:60mm'></span>") + `<div style="padding-right:36mm">${q("Does this prove that someone cheated? What else could have happened?", 2)}</div><img class="pals2" src="img/neepy_think.svg" alt="">`);
+
+h += sheet("lcms", "Name that molecule", "s", `<p>These four compounds were found in honey in the Rowett study. m/z is the mass-to-charge ratio of the ion (calculated). CCS describes its size and shape (from the study).</p><table><tr><th>Compound</th><th>m/z</th><th>CCS (Å²)</th></tr>${LIBRARY.map(x => `<tr><td>${x.name}</td><td>${x.mz.toFixed(4)}</td><td>${x.ccs.toFixed(1)}</td></tr>`).join("")}</table><p style="margin-top:4mm">Here are three unknown peaks from a jar of honey (invented for this sheet).</p><table><tr><th>Peak</th><th>m/z</th><th>CCS (Å²)</th><th>Which compound?</th><th>Mass error (ppm)</th></tr><tr><td>1</td><td>263.1297</td><td>175.8</td><td></td><td></td></tr><tr><td>2</td><td>201.1128</td><td>144.9</td><td></td><td></td></tr><tr><td>3</td><td>165.0557</td><td>151.0</td><td></td><td></td></tr></table><p><b>Mass error (ppm) = (measured − library) ÷ library × 1,000,000</b></p>` +
+  q("Identify each peak and calculate the mass error for peaks 1 and 2. Fill in the table.") + q("The study accepted a match when the mass error was within ±5 ppm and the CCS was within ±1.5%. Is peak 3 really 3-phenyllactic acid? Show how you decide.", 3) + q("Two molecules have exactly the same mass. Which measurement could help to tell them apart, and why?", 2) + q("1.5 mL of extract is dried and dissolved again in 0.5 mL. How many times more concentrated is it? <span class='gap'></span>"));
+
+h += sheet("cases", "How sure are we?", "s", `<p>A jar labelled “Scottish Heather Honey” gave the fingerprint on the left. The reference is on the right. (Peak heights are invented.)</p><div class="two">${small(prof(CASES.fakeHeather, 1), "Jar 7: “Scottish Heather Honey”")}${small(REFS.heather.fp, "Scottish heather reference")}</div><p class="muted">${MARKERS.map(m => `<b>${m.id}</b> ${m.name}`).join(" · ")}</p>` +
+  q("Give two pieces of evidence that the label does not fit.", 2) + q("A friend says: “This proves they added sugar syrup.” Do you agree? Explain.", 3) + q("Which other test or document would you ask for next? Why?", 3) + `<img class="pals2" src="img/dougie_think.svg" alt="">`);
+h += page(head("cases", "How many jars are enough?", "s") + `<p>The study tested 39 honeys:</p><table><tr><th>Honeys in the study</th><th>Samples</th></tr><tr><td>Scottish (11 spring, 12 summer, 5 heather)</td><td>28</td></tr><tr><td>Commercial blends</td><td>3</td></tr><tr><td>Honeys with added flavours</td><td>3</td></tr><tr><td>Labelled as from China</td><td>1</td></tr><tr><td>Greece, Spain, Italy, Czech Republic</td><td>1 each</td></tr></table>` +
+  (qn = 0, "") + q("Which conclusion has stronger evidence: “heather honey differs from spring and summer honey” or “Greek honey differs from Scottish honey”? Why?", 2) + q("The team compared spring and summer honey from the same nine apiaries. What does this control for?", 1) + q("You have money to test 40 more honeys. Which ones would you choose, and why?", 4));
+
+h += page(`<h2>Fingerprint cards: references</h2><p>Cut out these 6 reference cards and the 6 jar cards on the next page. Match each jar to its best reference. Then decide if the label fits. Print this page on tracing paper to lay it on top!</p><div class="pcards" style="gap:3mm">${REF_KEYS.s.map(k => `<div class="cut" style="height:74mm"><h3>${REFS[k].name}</h3>${fpSvg(REFS[k].fp)}<p class="muted">Reference honey</p></div>`).join("")}</div>`);
+h += page(`<h2>Fingerprint cards: jars</h2><p>${Object.keys(FAMILY).map(f => `<span class="dot" style="width:4mm;height:4mm;background:${FAMILY[f].col}"></span>${FAMILY[f].name} ${MARKERS.filter(m => m.fam === f).map(m => m.id).join(", ")}`).join(" &nbsp; ")}</p><div class="pcards" style="gap:3mm">${["greekFake", "heatherReal", "spiced", "blendReal", "wrongSeason", "fakeHeather"].map((k, i) => `<div class="cut" style="height:76mm"><h3>Jar ${"PQRSTU"[i]}</h3>${fpSvg(prof(CASES[k], i))}<span class="jl">${CASES[k].label.join(" ")}</span></div>`).join("")}</div>`);
+
+h += page(`<h2>Answers</h2><div class="ans"><h3>Which flowers? (Junior)</h3>${ul(["Spring: dandelion, oilseed rape, sycamore. Summer: white clover, bramble, lime tree. Late summer: ling heather, bell heather. (Bell heather starts in July, so summer is also a good answer. Dandelions and clover can flower for months.)", "1. Nectar and pollen. 2. It carries pollen from flower to flower, so the plant can make seeds. 3. Different flowers were open. 4. Fingerprint."])}
+<h3>Whose jar is it? (Junior)</h3>${ul(["Jar 1 matches heather, jar 2 matches spring and jar 3 matches summer.", "1. C, D and F. 2. Jar 2. 3. Scottish spring honey. 4. No. The jars could have been mixed up by accident. We need more evidence."])}
+<h3>Name that molecule (Senior)</h3>${ul(["1. Peak 1 is abscisic acid, (263.1297 − 263.1289) ÷ 263.1289 × 1,000,000 = 3.0 ppm. Peak 2 is sebacic acid, −2.0 ppm.", "2. Probably not. The mass fits perfectly (0 ppm), but the CCS is 151.0 and the library says 137.8. That is 9.6% too big, far outside ±1.5%. It may be a different molecule with the same formula.", "3. CCS (ion mobility), because shape changes how often ions bump into the gas. Retention time or the pattern of fragments are also good answers.", "4. Three times."])}
+<h3>How sure are we? (Senior)</h3>${ul(["1. The heather markers (C, D, F) are very low. The sugar signal (A) is much higher. Other plant compounds, such as galangin (I), are low too.", "2. No. The pattern fits dilution, but a naturally mild honey or a blend could look similar. Other tests are needed, for example for syrup markers.", "3. For example: tests for syrup, the beekeeper's harvest records, or invoices that show where the honey was bought."])}<h3>How many jars are enough? (Senior)</h3>${ul(["1. The heather conclusion. It rests on 5 heather honeys compared with 23 others from Scotland. There was only one Greek jar, so we cannot know how much Greek honeys vary.", "2. Location (and much of the beekeeper's way of working).", "3. Any reasoned plan. For example: 10 each from Greece, China, Spain and another part of Scotland, from trusted beekeepers, over more than one year."])}
+<h3>Fingerprint cards</h3>${ul(["P: closest to Greek, so “Scottish Summer” does not fit. Q: heather, label fits. R: Scottish summer plus curcumin, so it is not “pure”. S: supermarket blend, label fits. T: Scottish spring, so “Summer” does not fit. U: closest to the honey labelled China, so “Scottish Heather” does not fit."])}</div>`);
+
+h += page(`<h2>Talk guide</h2><p>Ask the question first and let everyone share. Then bring in the ideas.</p>${TALK.map((t, i) => `<div class="tq"><b>${i + 1}. ${t.q}</b>${ul(t.ideas)}<i>Ask next: ${t.more}</i></div>`).join("")}`);
+h += page(`<h2>The real study</h2>${STUDY_CARDS.map(c => `<div class="box" style="display:grid;grid-template-columns:20mm 1fr;gap:5mm;align-items:center;margin:2.5mm 0"><div>${icon(c.pic)}</div><div><h3>${c.h}</h3><p>${c.t}</p></div></div>`).join("")}<p><b>Read it:</b> ${STUDY.authors}. ${STUDY.title}. ${STUDY.journal}. doi.org/${STUDY.doi}</p>`);
+h += page(`<h2>Detective badges</h2><p>Finish the case, then cut out your badge. Add a string or a safety pin.</p><div class="badges">${["j", "j", "s", "s"].map(k => `<div class="bd"><div>Rowett Honey Detectives</div><img src="img/${k === "j" ? "neepy_wave" : "dougie_present"}.svg" alt=""><div class="w"></div><b>${LEVELS[k].name}</b></div>`).join("")}</div>`);
+h += page(`<h2>Notes and sources</h2>${ul(["Fingerprint charts are simplified models. All peak heights are invented. The higher heather markers, the stronger sugar signal and weaker galangin in blends, and curcumin in a spiced product follow the study.", "Summer honey had more tricoumaroyl spermidine (E), sebacic acid (H) and gluconic acid than spring honey in the study. Gluconic acid is not on the charts.", "“Origin marker” has no compound name on purpose. The study found compounds that differ by origin, but this pack does not claim which honey has more of each one.", "The study had one honey labelled as from China and one from Greece. Their charts stand for one jar each. They do not describe all honey from those countries.", "The study describes its origin results as preliminary, and says that high sugar signals with low plant compounds fit dilution but do not prove added syrup.", "m/z values are calculated for ions that have lost one H⁺. CCS values are the ones reported in the study.", "Flowering times are typical and vary with place, year and weather."])}
+<h3>Sources</h3><div class="src">${ul([`Duft RG, Griffin JL (2026). ${STUDY.title}. Food Chemistry 532(1), 151465. doi.org/${STUDY.doi} (abstract found through PubMed)`, "European Commission, Joint Research Centre (2023). Food fraud: how genuine is your honey? 147 of 320 import samples (46%) were suspicious.", "Scottish Beekeepers Association. Honey: plants, water content and how bees make honey. scottishbeekeepers.org.uk", "Business Companion. Honey labelling guidance for Scotland, based on the Honey (Scotland) Regulations 2015. businesscompanion.info", "Cheshire Wildlife Trust. Blooming heather (flowering months of ling and bell heather). cheshirewildlifetrust.org.uk", "Education Scotland (2017). Benchmarks: Sciences."])}</div><p class="muted">Draft for review by Rowett scientists before classroom use.</p>`);
+document.getElementById("pack").innerHTML = h;
+}
+</script>
+</body>
+</html>
