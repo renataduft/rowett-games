@@ -20,6 +20,10 @@ function beep(kind){
   } catch(e){}
 }
 
+/* ---------- Dougie and Neepy say short lines on their own (js/voices.js). Each pose has its own reactions. ---------- */
+var YES = ["d_yes1", "d_yes2", "d_yes3", "d_lovely"], NO = {d: ["d_no1", "d_no2"], n: ["n_no1", "n_no2"]};
+var REACT = {dougie_celebrate: YES, dougie_oops: ["d_oops"], neepy_dance: ["n_yes1", "n_yes2"]};
+
 /* ---------- read aloud: only when the player taps the speaker button ---------- */
 var voice = null;
 var FEMALE = /\b(female|woman|sonia|libby|maisie|hazel|serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|susan|catherine|amy|emma|bella|abbi|hollie|olivia)\b/i;
@@ -35,8 +39,8 @@ function score(v){
   return s;
 }
 function pickVoice(){ var bs = -1; voice = null; speechSynthesis.getVoices().forEach(function(v){ var s = score(v); if (s > bs){ bs = s; voice = v; } }); document.body.classList.toggle("can-speak", !!voice); }
-function speak(text){ if (!voice) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = .92; speechSynthesis.speak(u); }
-function hush(){ if (window.speechSynthesis) speechSynthesis.cancel(); }
+function speak(text){ if (!voice) return; VOICES.stop(); speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = .92; speechSynthesis.speak(u); }
+function hush(){ VOICES.stop(); if (window.speechSynthesis) speechSynthesis.cancel(); }
 if (window.speechSynthesis){ pickVoice(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", pickVoice); }
 
 /* ---------- saved stars: stars[level][mission] ---------- */
@@ -91,8 +95,10 @@ function makeLab(m){
       hush(); $("side").querySelector(".ear").onclick = function(){ speak(text); };
       return $("side");
     },
-    say: function(who, text, btn){
+    /* react: lines to choose from; left out, the pose decides */
+    say: function(who, text, btn, react){
       lab.panel(who, text, '<div class="row-btns"><button class="big-btn" id="nextBtn">' + (btn || "Next") + '</button></div>');
+      VOICES.play(VOICES.any(react || REACT[who] || []));
       $("nextBtn").focus({preventScroll: true});
       return lab.until(function(done){ $("nextBtn").onclick = function(){ done(); }; });
     },
@@ -100,9 +106,9 @@ function makeLab(m){
     askRaw: async function(Q){
       var opts = Q.o.map(function(o, i){ return {t: o[0], why: o[1], ok: i === 0}; }), clean = true; opts = Q.keepOrder ? (Q.first ? opts.reverse() : opts) : shuffle(opts);
       lab.panel(S() ? "dougie_think" : "neepy_think", Q.q, '<div class="opts">' + opts.map(function(o, i){ return '<button class="opt" data-i="' + i + '">' + esc(o.t) + '</button>'; }).join("") + '</div><p class="hint" id="qHint" aria-live="polite"></p>');
-      await lab.until(function(done){ document.querySelectorAll("#side .opt").forEach(function(b){ b.onclick = function(){ var o = opts[+b.dataset.i]; if (o.ok) return done(); clean = false; b.disabled = true; beep(0); $("qHint").textContent = o.why || "Not that one. Try again."; }; }); });
+      await lab.until(function(done){ document.querySelectorAll("#side .opt").forEach(function(b){ b.onclick = function(){ var o = opts[+b.dataset.i]; if (o.ok) return done(); clean = false; b.disabled = true; beep(0); VOICES.play(VOICES.any(NO[S() ? "d" : "n"])); $("qHint").textContent = o.why || "Not that one. Try again."; }; }); });
       lab.score(clean); beep(1); if (Q.after) Q.after();
-      await lab.say(Q.pose || (clean ? "dougie_celebrate" : "dougie_idea"), Q.ok);
+      await lab.say(Q.pose || (clean ? "dougie_celebrate" : "dougie_idea"), Q.ok, "", YES);
     }
   };
   return lab;
@@ -116,7 +122,7 @@ async function startMission(id){
   var r = lab.result(), n = rate(r.right, r.total);
   if (!(stars[level][id] >= n)){ stars[level][id] = n; save(); }
   var info = m[level], all = doneCount() === 5;
-  show("sDone", m.name); beep(1);
+  show("sDone", m.name); beep(1); VOICES.play("n_done");
   $("donePanel").innerHTML = '<div class="done-top"><img src="img/neepy_dance.svg" alt=""><div><h2>Mission complete!</h2>' + starRow(n) + '<p>You got ' + r.right + ' of ' + r.total + ' right first time.</p></div><img src="img/dougie_celebrate.svg" alt=""></div>' +
     '<div class="notebook"><h3>In your detective notebook</h3><p><b>' + esc(info.word) + ':</b> ' + esc(info.def) + '</p></div><div class="notebook real"><h3>In the real world</h3><p>' + esc(m.why) + '</p></div>' +
     '<div class="row-btns"><button class="big-btn" id="dNext">' + (all ? "On to the badge quiz" : "Next step") + '</button><button class="big-btn alt" id="dAgain">Play again</button></div>';
@@ -125,14 +131,14 @@ async function startMission(id){
 
 /* ---------- badge quiz ---------- */
 function startQuiz(){
-  show("sQuiz", "Badge quiz");
+  show("sQuiz", "Badge quiz"); VOICES.play("d_quiz");
   var qs = QUIZ[level].map(function(p){ return p[Math.floor(Math.random() * p.length)]; }), i = 0, right = 0;
   function draw(){
     $("qDots").innerHTML = MISSIONS.map(function(m, k){ return '<li class="' + (k < i ? "done" : k === i ? "now" : "") + '">' + m.short + '</li>'; }).join("");
     var q = qs[i], o = shuffle(q.o.map(function(x, k){ return {t: x[0], ok: !k}; }));
     $("quizPanel").innerHTML = '<div class="quiz-top">' + icon(MISSIONS[i].id) + '<h2>' + esc(q.q) + '</h2></div><div class="opts">' + o.map(function(x, k){ return '<button class="opt" data-k="' + k + '">' + esc(x.t) + '</button>'; }).join("") + '</div><p class="hint" id="zHint" aria-live="polite"></p><div class="row-btns"><button class="big-btn" id="zNext" hidden>' + (i < 4 ? "Next question" : "Get my badge") + '</button></div>';
     var bs = document.querySelectorAll("#quizPanel .opt");
-    bs.forEach(function(b){ b.onclick = function(){ var ok = o[+b.dataset.k].ok; if (ok) right++; beep(ok ? 1 : 0);
+    bs.forEach(function(b){ b.onclick = function(){ var ok = o[+b.dataset.k].ok; if (ok) right++; beep(ok ? 1 : 0); VOICES.play(ok ? "n_qyes" : "n_qno");
       bs.forEach(function(x){ x.disabled = true; if (o[+x.dataset.k].ok) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); });
       $("zHint").textContent = ok ? "Correct!" : "Not this time. The right answer is marked with a tick."; $("zNext").hidden = false; $("zNext").focus({preventScroll: true}); }; });
     $("zNext").onclick = function(){ if (++i < 5) draw(); else { stars[level].quiz = Math.max(1, right); save(); openBadge(right); } };
@@ -144,7 +150,7 @@ function badgeSvg(name){
   return '<div class="lanyard"></div><div class="card"><div class="card-top">Rowett Honey Detectives</div><img src="img/' + (S() ? "dougie_present" : "neepy_wave") + '.svg" alt=""><div class="card-name">' + (name ? esc(name) : "Your name") + '</div><div class="card-role">' + L.name + '</div><div class="card-icons">' + MISSIONS.map(function(m){ return icon(m.id); }).join("") + '</div><div class="card-stars">' + sum + ' of 15 mission stars</div></div>';
 }
 function openBadge(right){
-  show("sBadge", "Your badge"); if (right !== undefined) beep(1);
+  show("sBadge", "Your badge"); if (right !== undefined){ beep(1); VOICES.play(S() && VOICES.has("d_badge") ? "d_badge" : "n_badge"); }
   $("bTitle").textContent = "You are a " + LEVELS[level].name + "!";
   $("bText").textContent = (right === undefined ? "" : "You got " + right + " of 5 in the quiz. ") + "You followed the bee, prepared a sample, ran the LC-MS and checked every label. Honest beekeepers thank you!";
   $("badge").innerHTML = badgeSvg($("bName").value.trim());
@@ -168,7 +174,7 @@ function moveTalk(d){ talk += d; if (talk < -1 || talk >= TALK.length) show("sHo
 
 /* ---------- buttons ---------- */
 $("levelBtns").innerHTML = ["j", "s"].map(function(k){ var L = LEVELS[k]; return '<button class="level-btn ' + k + '" data-k="' + k + '"><b>' + L.name + '</b><em>' + L.age + '</em><span>' + L.blurb + '</span></button>'; }).join("");
-document.querySelectorAll(".level-btn").forEach(function(b){ b.onclick = function(){ level = b.dataset.k; openLab(); }; });
+document.querySelectorAll(".level-btn").forEach(function(b){ b.onclick = function(){ level = b.dataset.k; openLab(); if (!doneCount()) VOICES.play(["d_hello", "d_honey"]); }; });
 $("scene").innerHTML = hubSvg();
 $("bHome").onclick = function(){ show("sHome"); };
 $("bLab").onclick = $("bBack").onclick = openLab;
@@ -177,5 +183,7 @@ $("bWhy").onclick = function(){ show("sWhy", "Why does it matter?"); };
 $("bStudy").onclick = function(){ show("sStudy", "The real study"); };
 $("bTalk").onclick = function(){ talk = -1; show("sTalk", "Talk guide"); drawTalk(); };
 $("tPrev").onclick = function(){ moveTalk(-1); }; $("tNext").onclick = function(){ moveTalk(1); };
+$("bVoice").onclick = function(){ VOICES.set(!VOICES.isOn()); VOICES.play("n_hello"); this.setAttribute("aria-pressed", VOICES.isOn()); };
+$("bVoice").setAttribute("aria-pressed", VOICES.isOn());
 $("bSound").onclick = function(){ sound.on = !sound.on; this.setAttribute("aria-pressed", sound.on); };
 })();
