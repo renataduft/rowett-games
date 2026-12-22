@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Day in the Lab</title>
+<meta name="claude:search" content="A tablet-friendly science lab game with five hands-on missions: paper chromatography, microscope, titration, cabbage pH indicator and strawberry DNA extraction. Players choose a primary or secondary level, run each virtual experiment with two cartoon scientists, take a quiz and earn a scientist badge. Similar to a virtual lab simulation.">
+<meta name="description" content="Spend a day as a scientist with Dougie and Neepy. Five hands-on lab missions for primary and secondary pupils. A free game from the Rowett Institute.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div class="topbar">
+  <button class="icon-btn" id="bHome" aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button>
+  <button class="icon-btn wide" id="bLab" hidden><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Lab</span></button>
+  <div class="top-title" id="topTitle">A Day in the Lab</div>
+  <button class="icon-btn" id="bSound" aria-label="Sound effects" aria-pressed="true" title="Sound effects"><svg viewBox="0 0 24 24"><path d="M9 3v11.200A4 4 0 1 0 11 18V8h7V3z"/></svg></button>
+</div>
+
+<main>
+<section class="screen active" id="sHome">
+  <div class="home">
+    <div class="home-art" aria-hidden="true">
+      <div class="strip"><i></i><i></i><i></i><i></i></div>
+      <img class="h-dougie" src="img/dougie_experiment.svg" alt=""><img class="h-neepy" src="img/neepy_wave.svg" alt="">
+      <div class="h-bench"><span id="hb1"></span><span id="hb2"></span><span id="hb3"></span></div>
+    </div>
+    <div class="home-side">
+      <h1>A Day in the Lab</h1>
+      <p class="lead">Dougie and Neepy need a new scientist. Put on your lab coat, finish <b>five missions</b> before home time and earn your badge.</p>
+      <div class="level-btns" id="levelBtns"></div>
+      <div class="home-links">
+        <button class="big-btn alt" id="bWhy">Why does it matter?</button>
+        <button class="big-btn alt" id="bTalk">Talk guide for grown-ups</button>
+        <a class="big-btn alt" href="Day_in_the_Lab_printable_pack.pdf">Printable pack (PDF)</a>
+      </div>
+      <p class="small">From the Rowett Institute, University of Aberdeen.</p>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="sLab">
+  <div class="room">
+    <div class="wall">
+      <div class="window" id="window"></div>
+      <div class="wall-mid"><div class="bubble" id="labSay"></div></div>
+      <div class="clock" id="clock"></div>
+      <img class="r-dougie" id="rDougie" src="img/dougie_wave.svg" alt="Dougie the seagull scientist"><img class="r-neepy" src="img/neepy_wave.svg" alt="Neepy the neep in a lab coat">
+    </div>
+    <div class="bench" id="bench"></div>
+  </div>
+  <div class="row-btns"><button class="big-btn alt" id="swap"></button></div>
+</section>
+
+<section class="screen" id="sMission">
+  <ol class="phases" id="phases"></ol>
+  <div class="mission">
+    <div class="stage" id="stage"></div>
+    <div class="side" id="side"></div>
+  </div>
+</section>
+
+<section class="screen" id="sDone">
+  <div class="panel done" id="donePanel"></div>
+</section>
+
+<section class="screen" id="sQuiz">
+  <ol class="phases" id="qDots"></ol>
+  <div class="panel" id="quizPanel"></div>
+</section>
+
+<section class="screen" id="sBadge">
+  <div class="badge-wrap">
+    <div class="badge" id="badge"></div>
+    <div class="panel badge-side">
+      <h2 id="bTitle"></h2>
+      <p id="bText"></p>
+      <label class="name" for="bName">Your name for the badge<input id="bName" maxlength="24" autocomplete="off"></label>
+      <p class="small">Your name stays on this screen. It is not saved or sent anywhere.</p>
+      <div class="row-btns"><button class="big-btn" id="bPrint">Print my badge</button><button class="big-btn alt" id="bBack">Back to the lab</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="sWhy">
+  <h2 class="screen-h">Why does it matter?</h2>
+  <div class="why-grid" id="whyList"></div>
+</section>
+
+<section class="screen" id="sTalk">
+  <div class="panel talk-card" id="talkCard"></div>
+  <div class="row-btns"><button class="big-btn alt" id="tPrev">Back</button><button class="big-btn" id="tNext">Next</button></div>
+</section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
