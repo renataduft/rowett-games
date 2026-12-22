@@ -58,7 +58,8 @@ var ROUNDS = [
    - heather honey had more abscisic acid, 3-phenyllactic acid and 4-hydroxycinnamaldehyde than spring and summer honey
    - blends and the China-labelled honey had a stronger sugar signal and less galangin
    - the spiced honey product contained curcumin
-   "Season marker" and "Origin marker" have no real name on purpose: the study found compounds that differ, but this game does not say which way. */
+   - summer honey had more tricoumaroyl spermidine, sebacic acid and gluconic acid than spring honey (confirmed by Renata Duft)
+   "Origin marker" has no real name on purpose: the study found compounds that differ, but this game does not say which way. */
 var FAMILY = {
   sugar: {name: "Sugars", col: "#f0b400"}, place: {name: "Place", col: "#2f7fd6"}, heather: {name: "Heather", col: "#a24fc0"},
   season: {name: "Season", col: "#2f9e58"}, flower: {name: "Plant", col: "#e8685a"}, spice: {name: "Spice", col: "#8a4b14"}
@@ -68,16 +69,16 @@ var MARKERS = [
   {id: "B", fam: "place", name: "Origin marker 1"},
   {id: "C", fam: "heather", name: "3-phenyllactic acid"},
   {id: "D", fam: "heather", name: "4-hydroxycinnamaldehyde"},
-  {id: "E", fam: "season", name: "Season marker 1"},
+  {id: "E", fam: "season", name: "Tricoumaroyl spermidine"},
   {id: "F", fam: "heather", name: "Abscisic acid"},
   {id: "G", fam: "place", name: "Origin marker 2"},
-  {id: "H", fam: "season", name: "Season marker 2"},
+  {id: "H", fam: "season", name: "Sebacic acid"},
   {id: "I", fam: "flower", name: "Galangin"},
   {id: "J", fam: "spice", name: "Curcumin (from turmeric)"}
 ];
 var REFS = {
-  spring:  {name: "Scottish spring",  fp: [3.0, 4.0, 2.0, 1.5, 8.5, 2.0, 3.0, 2.0, 6.0, 0]},
-  summer:  {name: "Scottish summer",  fp: [3.0, 4.0, 2.5, 1.5, 2.5, 3.0, 3.0, 8.5, 5.0, 0]},
+  spring:  {name: "Scottish spring",  fp: [3.0, 4.0, 2.0, 1.5, 1.5, 2.0, 3.0, 1.5, 6.0, 0]},
+  summer:  {name: "Scottish summer",  fp: [3.0, 4.0, 2.5, 1.5, 7.5, 3.0, 3.0, 8.5, 5.0, 0]},
   heather: {name: "Scottish heather", fp: [3.0, 3.5, 9.0, 6.5, 2.0, 9.0, 3.0, 3.5, 5.0, 0]},
   greek:   {name: "Greek",            fp: [3.5, 8.5, 2.0, 1.0, 4.0, 2.0, 8.0, 4.0, 5.0, 0]},
   china:   {name: "Labelled China",   fp: [8.5, 1.0, 1.0, 0.8, 1.5, 1.0, 4.5, 1.5, 1.5, 0]},
@@ -87,7 +88,7 @@ var REF_KEYS = {j: ["spring", "summer", "heather", "greek", "china"], s: ["sprin
 /* ref = the closest reference, ok = does the label match?, extra = a peak added on top [marker number, height] */
 var CASES = {
   heatherReal: {label: ["Scottish", "Heather Honey"], ref: "heather", ok: true, col: "#c9711c", tell: "All three purple peaks (C, D and F) are tall, just like our heather reference.", end: "This jar fits its label. Well done, bees!"},
-  wrongSeason: {label: ["Scottish", "Summer Honey"], ref: "spring", ok: false, col: "#f7c64a", tell: "Peak E is tall and peak H is short. That is the spring pattern.", end: "It fits Scottish honey, but from spring. Was it a trick or a mix-up in the shed? The machine cannot tell us that. We ask the beekeeper."},
+  wrongSeason: {label: ["Scottish", "Summer Honey"], ref: "spring", ok: false, col: "#f7c64a", tell: "The green season peaks (E and H) are short. In summer honey, both should be tall.", end: "It fits Scottish honey, but from spring. Was it a trick or a mix-up in the shed? The machine cannot tell us that. We ask the beekeeper."},
   fakeHeather: {label: ["Scottish", "Heather Honey"], ref: "china", ok: false, col: "#d98a2b", tell: "The purple heather peaks are tiny and the sugar peak (A) is huge.", end: "This does not look like heather honey at all. It is closest to our jar labelled China. It is time for more tests and a look at the paperwork."},
   greekReal: {label: ["Product of", "Greece"], ref: "greek", ok: true, col: "#b9701d", tell: "The blue place peaks (B and G) are both tall, as in our Greek reference.", end: "This jar fits its label. Honey from another country is not fake honey. It just needs an honest label."},
   greekFake: {label: ["Scottish", "Summer Honey"], ref: "greek", ok: false, col: "#eab03a", tell: "The blue place peaks (B and G) are far too tall for Scottish honey.", end: "It is real honey, but it is closest to our Greek jar. The place on the label does not fit."},
@@ -110,9 +111,9 @@ var PREP_TRAP = {id: "bottom", name: "Take the bottom layer", hint: "The bottom 
    mz = calculated m/z of the [M-H]- ion. ccs = value reported in the study, in square ångströms. */
 var LIBRARY = [
   {id: "pla", name: "3-phenyllactic acid", mz: 165.0557, ccs: 137.8, note: "In the study, heather honey had more of it than spring or summer honey."},
-  {id: "seb", name: "Sebacic acid", mz: 201.1132, ccs: 144.3, note: "In the study, it was one of the compounds that differed between spring and summer honey."},
+  {id: "seb", name: "Sebacic acid", mz: 201.1132, ccs: 144.3, note: "In the study, summer honey had more of it than spring honey."},
   {id: "aba", name: "Abscisic acid", mz: 263.1289, ccs: 176.5, note: "Plants use it as a hormone, for example in dry weather. In the study, heather honey had more of it."},
-  {id: "tcs", name: "Tricoumaroyl spermidine", mz: 582.2610, ccs: 229.2, note: "Yes, that is its real name! In the study, it helped to tell spring honey from summer honey."}
+  {id: "tcs", name: "Tricoumaroyl spermidine", mz: 582.2610, ccs: 229.2, note: "Yes, that is its real name! In the study, summer honey had more of it than spring honey."}
 ];
 
 var QUESTIONS = {
@@ -167,7 +168,7 @@ var STUDY_CARDS = [
   {pic: "cases", h: "Who did it?", t: "Dr Renata Garbellini Duft and Professor Jules Griffin developed this method at the Rowett Institute, University of Aberdeen. It was published in the journal Food Chemistry in 2026."},
   {pic: "hive", h: "What did they test?", t: "39 honeys. Most were Scottish: 11 spring, 12 summer and 5 heather. The rest were supermarket blends, honeys with added flavours, one labelled as from China, and one each from Greece, Spain, Italy and the Czech Republic."},
   {pic: "lcms", h: "How?", t: "They pulled plant compounds out of less than half a gram of honey. Then they measured each one in three ways: how long it takes to pass through a column, its size and shape, and its mass."},
-  {pic: "meadow", h: "What did they find?", t: "Spring and summer honey from the same apiaries had different chemical patterns. Heather honey stood out from both. Blends had more sugar signal and less of some plant compounds."},
+  {pic: "meadow", h: "What did they find?", t: "Spring and summer honey from the same apiaries had different chemical patterns. Summer honey had more sebacic acid, gluconic acid and tricoumaroyl spermidine. Heather honey stood out from both. Blends had more sugar signal and less of some plant compounds."},
   {pic: "prep", h: "What don't we know yet?", t: "There were very few honeys from other countries, so the results about origin are a first look. More samples are needed before a test like this can prove where a honey is from."},
   {pic: "quiz", h: "What is made up in this game?", t: "The peak heights, the jars, the characters and the simple charts. Real fingerprints have thousands of signals. The idea and the named compounds come from the study."}
 ];

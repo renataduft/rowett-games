@@ -27,5 +27,5 @@ Most words and numbers are in `js/data.js`:
 - `TALK`: the talk guide.
 
 What the characters say between questions is in `js/missions.js`, and the drawings are in `js/art.js`.
-"Season marker" and "Origin marker" can be given real compound names in `MARKERS`. If you do that, check that the heights in `REFS` go the right way.
+"Origin marker 1" and "Origin marker 2" can be given real compound names in `MARKERS`. If you do that, check that the heights in `REFS` go the right way.
 After editing, open `print.html` in Chrome and choose Print > Save as PDF to make a new printable pack.
