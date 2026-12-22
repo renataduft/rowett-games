@@ -1,0 +1,8 @@
+/* Pictures for the questions: colour splats, and crunchy, soft and juicy. */
+function splat(c){ return '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 10c14 0 14 14 26 14s22 6 20 18 10 16 8 28-16 12-18 24-16 16-26 10-16 8-28 4-8-16-20-20S6 72 12 60s2-18 8-28 18-4 24-10 6-12 16-12z" fill="' + COLOURS[c] + '" stroke="#3a1f4d" stroke-width="4"/></svg>'; }
+var FEEL = {
+  crunchy:'<svg viewBox="0 0 120 120" aria-hidden="true" stroke="#3a1f4d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M60 6l11 20 21-11-1 24 24 3-14 18 14 18-24 3 1 24-21-11-11 20-11-20-21 11 1-24-24-3 14-18L5 42l24-3-1-24 21 11z" fill="#ffd42e"/><path d="M36 46h48v14l-6 7-6-7-6 7-6-7-6 7-6-7-6 7-6-7zM36 88V74l6-7 6 7 6-7 6 7 6-7 6 7 6-7 6 7v14z" fill="#fff"/></svg>',
+  soft:'<svg viewBox="0 0 120 120" aria-hidden="true" stroke="#3a1f4d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 34c10 4 18 4 24 2 14-4 30-4 44 0 6 2 14 2 24-2-2 12-4 18-4 28s2 18 4 30c-10-4-18-4-24-2-14 4-30 4-44 0-6-2-14-2-24 2 2-12 4-20 4-30s-2-16-4-28z" fill="#ffc4dc"/><path d="M40 60q6 8 14 0M66 60q6 8 14 0M53 74q7 6 14 0" fill="none"/></svg>',
+  juicy:'<svg viewBox="0 0 120 120" aria-hidden="true" stroke="#3a1f4d" stroke-width="4" stroke-linejoin="round"><path d="M60 8c20 28 30 42 30 60a30 30 0 0 1-60 0c0-18 10-32 30-60z" fill="#5bb8f0"/><path d="M20 66c10 14 14 20 14 29a14 14 0 0 1-28 0c0-9 4-15 14-29zM100 66c10 14 14 20 14 29a14 14 0 0 1-28 0c0-9 4-15 14-29z" fill="#8fd3fa"/><path d="M42 68c0 10 5 16 13 18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>'
+};
+var RB = ["red", "orange", "yellow", "green", "purple"];
