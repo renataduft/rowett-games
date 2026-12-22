@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Sleuth: find the hidden sugar</title>
+<meta name="claude:search" content="A tablet-friendly detective game about sugar and food labels. Players stack sugar cubes to guess how much sugar is in everyday drinks, snacks and sauces, then predict the colour on the UK traffic light label. A final level compares two labels side by side. Similar to a guess-the-amount quiz.">
+<meta name="description" content="Guess the sugar cubes in everyday food and drinks, then learn to read UK traffic light labels. A free game from the Rowett Institute.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/label.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <button class="icon-btn" id="bHome" aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button>
+    <div class="top-title" id="topTitle">Sugar Sleuth</div>
+    <button class="icon-btn" id="bSound" aria-label="Sound effects" aria-pressed="true" title="Sound effects"><svg viewBox="0 0 24 24"><path d="M9 3v11.2A4 4 0 1 0 11 18V8h7V3z"/></svg></button>
+    <button class="icon-btn" id="bVoice" aria-label="Read aloud" aria-pressed="true" title="Read aloud" hidden><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+
+  <main>
+  <section class="screen active" id="sHome">
+    <div class="home">
+      <div class="home-art" aria-hidden="true">
+        <img class="h-dougie" src="img/dougie_think.svg" alt="">
+        <div class="lens"><div class="lens-glass" id="lensGlass"></div><div class="lens-handle"></div></div>
+      </div>
+      <div class="home-side">
+        <h1>Sugar Sleuth</h1>
+        <p class="lead">Sugar is hiding in our food and drinks! Help Dougie the seagull scientist track it down. Guess the <b>sugar cubes</b>, then read the clues on the <b>traffic light label</b>.</p>
+        <button class="big-btn" id="bPlay">Start sleuthing</button>
+        <div class="home-links">
+          <button class="big-btn alt" id="bLearn">How to read a label</button>
+          <button class="big-btn alt" id="bWhy">Why does it matter?</button>
+          <button class="big-btn alt" id="bTalk">Talk guide for grown-ups</button>
+        </div>
+        <p class="small">From the Rowett Institute, University of Aberdeen.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="sLevels">
+    <h2 class="screen-h">Choose your case</h2>
+    <div class="levels" id="levelList"></div>
+    <p class="note">One sugar cube is about 4g of sugar.</p>
+  </section>
+
+  <section class="screen" id="sLearn">
+    <h2 class="screen-h">How to read a label</h2>
+    <div class="panel">
+      <p>Many packs in the UK have a traffic light label on the front. This one is from a bag of crisps.</p>
+      <div id="learnLabel"></div>
+      <ol class="learn">
+        <li><b>Check the portion.</b> The big numbers are for one portion. Is that how much you would really eat?</li>
+        <li><b>Look at the colours.</b> They tell you if the food is low, medium or high in fat, saturates, sugars and salt.</li>
+        <li><b>Compare per 100g.</b> When two packs have different portions, the "per 100g" numbers make it a fair test.</li>
+      </ol>
+      <div class="key3" id="key3"></div>
+      <p class="small">Drinks use half these amounts for fat, saturates and sugars. A big portion can also turn a light red. The label shows total sugars, so it counts natural sugar as well as free sugars. Real labels show energy in kilojoules (kJ) too.</p>
+    </div>
+    <div class="row-btns"><button class="big-btn" id="learnGo">Let's play</button></div>
+  </section>
+
+  <section class="screen" id="sWhy">
+    <h2 class="screen-h">Why does it matter?</h2>
+    <div class="why-grid" id="whyList"></div>
+    <div class="panel limits"><h3>The most free sugars in a day (NHS)</h3><div id="limitList"></div></div>
+    <div class="row-btns"><button class="big-btn" id="whyGo">Let's play</button></div>
+  </section>
+
+  <section class="screen" id="sRound">
+    <div class="progress" id="prog"></div>
+    <div class="round">
+      <div class="food-card"><div class="food-pic" id="foodPic"></div><div><h2 class="food-name" id="foodName"></h2><div class="food-portion" id="foodPortion"></div></div></div>
+      <div class="round-side">
+        <div class="step" id="step1">
+          <h3 class="ask">How many sugar cubes are hiding in here?</h3>
+          <div class="pile" id="pile"></div>
+          <div class="stepper">
+            <button class="round-btn" id="minus" aria-label="Take a cube away">−</button>
+            <div class="count" id="count" aria-live="polite">0</div>
+            <button class="round-btn" id="plus" aria-label="Add a cube">+</button>
+          </div>
+          <p class="clue" id="clue" hidden></p>
+          <div class="row-btns"><button class="big-btn alt" id="clueBtn">Get a clue</button><button class="big-btn" id="check">Check my guess</button></div>
+        </div>
+        <div class="step" id="step2" hidden>
+          <div class="reveal"><img id="dougie" src="img/dougie_celebrate.svg" alt=""><div><div class="result" id="res" aria-live="polite"></div><span class="kind" id="kind"></span></div></div>
+          <div class="pile answer" id="ansPile"></div>
+          <p class="limit" id="limitLine"></p>
+          <p class="fact" id="fact"></p>
+          <h3 class="ask" id="askLight">What colour is the sugars light?</h3>
+          <div id="label"></div>
+          <div class="lights" id="lights">
+            <button class="lt green" data-c="green">Green<small>low</small></button>
+            <button class="lt amber" data-c="amber">Amber<small>medium</small></button>
+            <button class="lt red" data-c="red">Red<small>high</small></button>
+          </div>
+          <p class="explain" id="explain" aria-live="polite" hidden></p>
+          <div class="row-btns"><button class="big-btn" id="next" hidden>Next</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="sCase">
+    <div class="progress" id="cProg"></div>
+    <div class="case-head"><h2 id="caseTitle"></h2><p id="caseQ"></p></div>
+    <div class="packs" id="packs"></div>
+    <div class="step case-out" id="caseOut" hidden>
+      <div class="reveal"><img id="cDougie" src="img/dougie_celebrate.svg" alt=""><div><div class="result" id="cRes" aria-live="polite"></div><p class="fact" id="cWhy"></p></div></div>
+      <div class="row-btns"><button class="big-btn" id="cNext">Next case</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="sTalk">
+    <div class="progress" id="tProg"></div>
+    <div class="panel talk-card" id="talkCard"></div>
+    <div class="row-btns"><button class="big-btn alt" id="tPrev">Back</button><button class="big-btn" id="tNext">Next</button></div>
+  </section>
+
+  <section class="screen" id="sEnd">
+    <div class="panel end">
+      <img src="img/dougie_celebrate.svg" alt="Dougie the seagull celebrating" class="end-dougie">
+      <h2 id="endTitle"></h2>
+      <div class="stars" id="endStars"></div>
+      <p id="endText"></p>
+      <div id="lineup"></div>
+      <div class="row-btns">
+        <button class="big-btn" id="eNext">Next case</button>
+        <button class="big-btn alt" id="eAgain">Play again</button>
+        <button class="big-btn alt" id="eLevels">Choose a case</button>
+        <button class="big-btn alt" id="eTalk">Talk about it</button>
+      </div>
+    </div>
+  </section>
+  </main>
+</div>
+<script src="js/data.js"></script>
+<script src="js/pics.js"></script>
+<script src="js/label.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

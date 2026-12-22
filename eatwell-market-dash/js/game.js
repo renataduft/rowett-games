@@ -58,9 +58,9 @@ inner.rotation.x = -Math.PI/2; inner.position.y = 0.02; scene.add(inner);
 var planter = new T.Group();
 planter.add(mesh(new T.CylinderGeometry(1.6,1.8,0.7,20), mat("#d9c08a")));
 var soil = mesh(new T.CylinderGeometry(1.4,1.4,0.1,20), mat("#6b4a2e")); soil.position.y=0.36; planter.add(soil);
-[[0,0,"#e2332b"],[0.6,0.4,"#ffc531"],[-0.6,0.3,"#ff8fb4"],[0.2,-0.7,"#ffffff"],[-0.4,-0.5,"#9b59c9"]].forEach(function(p){
-  var st = mesh(new T.CylinderGeometry(0.04,0.04,0.6,5), mat("#3f9b3a")); st.position.set(p[0],0.65,p[1]); planter.add(st);
-  var fl = mesh(new T.SphereGeometry(0.2,10,8), mat(p[2])); fl.position.set(p[0],0.98,p[1]); planter.add(fl);
+[[0.45,1.05,"#e2332b"],[1.12,0.2,"#ffc531"],[-1.12,0.2,"#ff8fb4"],[0.65,-0.95,"#ffffff"],[-0.65,-0.95,"#9b59c9"],[-0.45,1.05,"#ffc531"]].forEach(function(p){
+  var st = mesh(new T.CylinderGeometry(0.04,0.04,0.3,5), mat("#3f9b3a")); st.position.set(p[0],0.5,p[1]); planter.add(st);
+  var fl = mesh(new T.SphereGeometry(0.2,10,8), mat(p[2])); fl.position.set(p[0],0.68,p[1]); planter.add(fl);
 });
 planter.position.y = 0.35; scene.add(planter);
 obstacles.push({x:0,z:0,r:1.9});
@@ -187,25 +187,91 @@ buildStalls(GROUPS.map(function(g){ return g.id; }));
 function stallById(id){ for (var i=0;i<stalls.length;i++) if (stalls[i].g.id===id) return stalls[i]; }
 function allObstacles(){ return obstacles.concat(stallObstacles); }
 
-/* ---------- player ---------- */
+/* ---------- characters: Dougie (the player) and Neepy (helper in the planter) ---------- */
+function canvasTexture(w, h, draw){
+  var cv = document.createElement("canvas"); cv.width = w; cv.height = h; draw(cv.getContext("2d"), w, h);
+  var t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t;
+}
+// tartan: repeats is how many checks go around, rows how many go up
+function tartan(base, dark, line, thin, repeats, rows){
+  return new T.MeshLambertMaterial({map: canvasTexture(64*repeats, 64*rows, function(x, w, h){
+    x.fillStyle = base; x.fillRect(0,0,w,h);
+    function stripes(colour, alpha, at, size){
+      x.globalAlpha = alpha; x.fillStyle = colour;
+      for (var i=0;i<w;i+=64) x.fillRect(i+at,0,size,h);
+      for (var j=0;j<h;j+=64) x.fillRect(0,j+at,w,size);
+    }
+    stripes(dark, 0.55, 20, 24); stripes(line, 1, 29, 6); stripes(thin, 0.9, 4, 4);
+  })});
+}
+function ball(m, r, x, y, z, sx, sy, sz){ var o = mesh(new T.SphereGeometry(r,20,16), m); o.position.set(x,y,z); o.scale.set(sx||1, sy||1, sz||1); return o; }
+function limb(m, len, rad){ var p = new T.Group(); var l = mesh(new T.CapsuleGeometry(rad,len,4,10), m); l.position.y = -len/2-rad*0.5; p.add(l); return p; }
+function eyes(parent, dx, y, z, r){
+  [-dx,dx].forEach(function(ex){
+    parent.add(ball(ink, r*1.18, ex, y, z-0.015, 0.8, 1, 0.5), ball(white, r, ex, y, z+0.01, 0.8, 1, 0.55), ball(ink, r*0.55, ex, y-r*0.1, z+r*0.42, 0.9, 1, 0.6), ball(white, r*0.2, ex+r*0.18, y+r*0.15, z+r*0.72));
+  });
+}
+var white = mat("#ffffff"), ink = mat("#1f2a28"), navy = mat("#2b3a55"), blush = mat("#f29a9a");
+
+// Dougie the Seagull Scientist: faces +z, feet on the ground
 var player = new T.Group();
-var skin = mat("#f1c27d"), shirt = mat("#ff5a36"), trousers = mat("#1f4fa8"), white = mat("#ffffff"), dark = mat("#1d2b26");
-var body = mesh(new T.CapsuleGeometry(0.42,0.55,6,12), shirt); body.position.y = 1.15; player.add(body);
-var apron = mesh(new T.BoxGeometry(0.62,0.7,0.12), white); apron.position.set(0,1.05,0.36); player.add(apron);
-var head = mesh(new T.SphereGeometry(0.42,18,14), skin); head.position.y = 2.0; player.add(head);
-var hair = mesh(new T.SphereGeometry(0.44,18,12), mat("#5a3a22")); hair.position.set(0,2.02,-0.06); player.add(hair);
-var cap = mesh(new T.SphereGeometry(0.47,18,10,0,Math.PI*2,0,Math.PI*0.5), mat("#3fa535")); cap.position.set(0,2.08,0); player.add(cap);
-var brim = mesh(new T.CylinderGeometry(0.3,0.3,0.05,16,1,false,-Math.PI/2,Math.PI), mat("#2f8f2b")); brim.position.set(0,2.1,0.38); player.add(brim);
-[-0.15,0.15].forEach(function(ex){ var e = mesh(new T.SphereGeometry(0.06,8,6), dark, false); e.position.set(ex,2.05,0.38); player.add(e); });
-var smile = mesh(new T.TorusGeometry(0.1,0.022,6,12,Math.PI), dark, false); smile.position.set(0,1.9,0.4); smile.rotation.z=Math.PI; player.add(smile);
-var cheekM = mat("#ff9a8a");
-[-0.25,0.25].forEach(function(ex){ var ck = mesh(new T.SphereGeometry(0.06,8,6), cheekM, false); ck.position.set(ex,1.93,0.34); player.add(ck); });
-function limb(m, len, rad){ var p = new T.Group(); var l = mesh(new T.CapsuleGeometry(rad,len,4,8), m); l.position.y = -len/2-rad*0.5; p.add(l); return p; }
-var legL = limb(trousers,0.45,0.14), legR = limb(trousers,0.45,0.14);
-legL.position.set(-0.18,0.72,0); legR.position.set(0.18,0.72,0); player.add(legL, legR);
-var armL = limb(shirt,0.45,0.11), armR = limb(shirt,0.45,0.11);
-armL.position.set(-0.52,1.5,0); armR.position.set(0.52,1.5,0); player.add(armL, armR);
-var shadowBlob = new T.Mesh(new T.CircleGeometry(0.6,20), new T.MeshBasicMaterial({color:"#000", transparent:true, opacity:0.18}));
+var pink = mat("#f0a7a0"), beakM = mat("#f6cd3a"), seam = mat("#5b6f8a"), wingTip = mat("#8f9ba8"), scarfM = tartan("#1d6f6b","#2b3a55","#d6453d","#f2b705",8,1);
+player.add(ball(white, 0.62, 0, 1.0, 0, 1, 1.05, 0.92));                                  // lab coat
+var hem = mesh(new T.TorusGeometry(0.44,0.03,8,28), seam); hem.rotation.x = Math.PI/2; hem.position.y = 0.57; hem.scale.y = 0.92; player.add(hem);
+[1.17,0.97,0.77].forEach(function(y){ player.add(ball(seam, 0.045, 0, y, 0.94*0.6*Math.sqrt(1-Math.pow((y-1)/0.65,2)))); });
+var pocket = mesh(new T.BoxGeometry(0.24,0.2,0.05), mat("#dfe5eb")); pocket.position.set(0.28,1.02,0.5); pocket.rotation.y = 0.5; player.add(pocket);
+[["#2f6fb3",0.2],["#2f6fb3",0.27],["#d6453d",0.34]].forEach(function(p){ var pen = mesh(new T.CylinderGeometry(0.022,0.022,0.2,6), mat(p[0])); pen.position.set(p[1],1.16,0.62-p[1]*0.5); player.add(pen); });
+var tail = mesh(new T.CylinderGeometry(0.02,0.2,0.4,10), wingTip); tail.scale.z = 0.4; tail.position.set(0,0.78,-0.62); tail.rotation.x = 1.9; player.add(tail);
+var head = new T.Group(); head.position.y = 1.98; player.add(head);
+head.add(ball(mat("#f7f7f5"), 0.5, 0, 0, 0));
+eyes(head, 0.19, 0.06, 0.44, 0.12);
+head.add(ball(beakM, 0.2, 0, -0.12, 0.62, 0.85, 0.42, 1.45), ball(beakM, 0.1, 0, -0.17, 0.88, 0.8, 1, 0.7), ball(mat("#dcae22"), 0.16, 0, -0.2, 0.54, 0.8, 0.4, 1.3));
+head.add(ball(blush, 0.08, -0.33, -0.12, 0.33, 1, 0.7, 0.6), ball(blush, 0.08, 0.33, -0.12, 0.33, 1, 0.7, 0.6));
+[-0.19,0.19].forEach(function(gx){                                                        // goggles pushed up on the head
+  var rim = mesh(new T.TorusGeometry(0.15,0.045,8,22), navy); rim.position.set(gx,0.36,0.34); rim.rotation.x = -0.75; head.add(rim);
+  var lens = mesh(new T.CircleGeometry(0.14,20), mat("#bfe6f2")); lens.position.copy(rim.position); lens.rotation.x = -0.75; head.add(lens);
+});
+var strap = mesh(new T.TorusGeometry(0.47,0.04,8,30), navy); strap.position.set(0,0.2,-0.02); strap.rotation.x = Math.PI/2 - 0.35; head.add(strap);
+var scarf = mesh(new T.TorusGeometry(0.4,0.13,10,30), scarfM); scarf.rotation.x = Math.PI/2; scarf.position.y = 1.55; player.add(scarf);
+var scarfEnd = mesh(new T.BoxGeometry(0.2,0.5,0.06), tartan("#1d6f6b","#2b3a55","#d6453d","#f2b705",1,2)); scarfEnd.position.set(-0.28,1.27,0.53); scarfEnd.rotation.set(-0.2,-0.4,-0.12); player.add(scarfEnd);
+var legL = limb(pink,0.34,0.065), legR = limb(pink,0.34,0.065);
+[legL,legR].forEach(function(l){ var foot = ball(pink, 0.17, 0, -0.42, 0.09, 0.95, 0.28, 1.35); l.add(foot); });
+legL.position.set(-0.22,0.5,0); legR.position.set(0.22,0.5,0); player.add(legL, legR);
+var armL = limb(white,0.5,0.13), armR = limb(white,0.5,0.13);
+[armL,armR].forEach(function(l){ l.add(ball(wingTip, 0.12, 0, -0.68, 0, 0.95, 1.5, 0.6)); });
+armL.position.set(-0.58,1.38,0); armR.position.set(0.58,1.38,0); player.add(armL, armR);
+head.rotation.x = -0.32;     // look up a little, because the camera is high
+player.scale.setScalar(1.35);
+
+// Neepy the neep: stands in the planter, turns to watch Dougie, points to the right stall when help is needed
+var neepy = new T.Group();
+var neepSkin = new T.MeshLambertMaterial({map: canvasTexture(8,128, function(x,w,h){
+  var gr = x.createLinearGradient(0,0,0,h); gr.addColorStop(0,"#8a5a9e"); gr.addColorStop(0.4,"#a873b8"); gr.addColorStop(0.58,"#efd48a"); gr.addColorStop(1,"#efd48a");
+  x.fillStyle = gr; x.fillRect(0,0,w,h);
+})});
+var purple = mat("#8a5a9e"), lilac = mat("#b98cc6"), gold = mat("#efd48a"), leafM = mat("#3f8f4e"), shoe = mat("#1f2430");
+var kiltM = tartan("#d6453d","#1f2430","#2e8b57","#f2b705",8,1);
+neepy.add(ball(neepSkin, 0.62, 0, 0.95, 0));
+var kilt = mesh(new T.CylinderGeometry(0.61,0.5,0.34,28), kiltM); kilt.position.y = 0.6; neepy.add(kilt);
+var belt = mesh(new T.CylinderGeometry(0.625,0.615,0.07,28), mat("#5a3a22")); belt.position.y = 0.79; neepy.add(belt);
+var buckle = mesh(new T.BoxGeometry(0.16,0.11,0.05), mat("#f2b705")); buckle.position.set(0,0.79,0.62); neepy.add(buckle);
+var sporran = mesh(new T.BoxGeometry(0.15,0.2,0.07), mat("#fff7e8")); sporran.position.set(0,0.62,0.6); neepy.add(sporran);
+eyes(neepy, 0.18, 1.12, 0.55, 0.11);
+var grin = mesh(new T.TorusGeometry(0.1,0.028,6,14,Math.PI), ink, false); grin.position.set(0,0.96,0.61); grin.rotation.z = Math.PI; neepy.add(grin);
+neepy.add(ball(blush, 0.075, -0.34, 0.98, 0.5, 1, 0.65, 0.6), ball(blush, 0.075, 0.34, 0.98, 0.5, 1, 0.65, 0.6));
+var band = mesh(new T.CylinderGeometry(0.4,0.45,0.1,28), kiltM); band.position.y = 1.44; neepy.add(band);
+neepy.add(ball(navy, 0.52, 0, 1.53, 0, 1, 0.32, 1), ball(mat("#d6453d"), 0.13, 0, 1.76, 0));
+[[-0.24,0.7],[0.24,-0.7],[0.02,0.1]].forEach(function(p,i){ var lf = ball(leafM, 0.24, p[0], 1.8, i===2?-0.16:-0.1, 0.32, 1, 0.16); lf.rotation.z = p[1]; neepy.add(lf); });
+[-0.18,0.18].forEach(function(fx){ var lg = mesh(new T.CylinderGeometry(0.07,0.07,0.3,8), purple); lg.position.set(fx,0.3,0); neepy.add(lg, ball(shoe, 0.15, fx, 0.13, 0.06, 0.95, 0.5, 1.35)); });
+var neepArmL = limb(lilac,0.34,0.07), neepArmR = limb(lilac,0.34,0.07);
+[neepArmL,neepArmR].forEach(function(l){ l.add(ball(gold, 0.12, 0, -0.45, 0)); });
+neepArmL.position.set(-0.58,1.0,0.05); neepArmR.position.set(0.58,1.0,0.05); neepy.add(neepArmL, neepArmR);
+var NEEPY_Y = 0.7;
+neepy.rotation.order = "YXZ"; neepy.rotation.x = -0.22; neepy.scale.setScalar(1.3);
+neepy.position.set(0,NEEPY_Y,0); scene.add(neepy);
+var cheerUntil = 0;   // both characters celebrate until this time (seconds)
+
+var shadowBlob = new T.Mesh(new T.CircleGeometry(0.8,20), new T.MeshBasicMaterial({color:"#000", transparent:true, opacity:0.18}));
 shadowBlob.rotation.x=-Math.PI/2; shadowBlob.position.y=0.05;
 scene.add(player); scene.add(shadowBlob);
 
@@ -436,6 +502,7 @@ function tryDrop(now){
         score += pts; sorted++;
         flyToStall(carrying, s);
         burst(s.mat.x, 1.5, s.mat.z, s.g.colour);
+        cheerUntil = now/1000 + 1.3;
         audio.play("good");
         hideHint();
         showFact(f, true);
@@ -627,6 +694,19 @@ function collide(){
   });
 }
 
+function poseNeepy(t, dt, cheer){
+  var hinted = null; stalls.forEach(function(s){ if (s.hint) hinted = s; });
+  var look = hinted ? hinted.mat : state==="play" || state==="paused" ? pos : camera.position;
+  var diff = Math.atan2(look.x, look.z) - neepy.rotation.y;
+  while (diff > Math.PI) diff -= Math.PI*2; while (diff < -Math.PI) diff += Math.PI*2;
+  neepy.rotation.y += diff * Math.min(1, dt*5);
+  var still = reduceMotion;
+  neepy.position.y = NEEPY_Y + (cheer && !still ? Math.abs(Math.sin(t*9))*0.35 : 0);
+  if (cheer){ neepArmL.rotation.set(0,0,-2.5); neepArmR.rotation.set(0,0,2.5); }
+  else if (hinted){ neepArmL.rotation.set(0,0,-0.5); neepArmR.rotation.set(-1.5 + (still ? 0 : Math.sin(t*6)*0.12),0,0); }
+  else { neepArmL.rotation.set(0,0,-2.3 + (still ? 0 : Math.sin(t*4)*0.25)); neepArmR.rotation.set(0,0,0.5); }
+}
+
 function frame(now){
   requestAnimationFrame(frame);
   var dt = Math.min(0.05, (now-lastFrame)/1000); lastFrame = now;
@@ -657,7 +737,11 @@ function frame(now){
   // character pose
   var swing = Math.sin(walkPhase) * Math.min(1, Math.hypot(vel.x,vel.z)/5) * 0.8;
   legL.rotation.x = swing; legR.rotation.x = -swing;
-  armL.rotation.x = carrying ? -2.8 : -swing; armR.rotation.x = carrying ? -2.8 : swing;
+  var cheer = t < cheerUntil || state==="end";
+  var armsUp = carrying || cheer;
+  armL.rotation.x = armsUp ? -2.8 : -swing; armR.rotation.x = armsUp ? -2.8 : swing;
+  armL.rotation.z = armsUp ? 0 : -0.3; armR.rotation.z = armsUp ? 0 : 0.3;
+  poseNeepy(t, dt, cheer);
   player.position.set(pos.x, Math.abs(Math.sin(walkPhase))*0.12*Math.min(1,Math.hypot(vel.x,vel.z)/5), pos.z);
   player.rotation.y = facing;
   if (state==="intro" && !reduceMotion){ player.rotation.y = Math.sin(t*0.8)*0.6; }
@@ -665,7 +749,7 @@ function frame(now){
 
   // carried food above head
   if (carrying){
-    carrying.obj.position.lerp(tmp.set(pos.x, 1.75 + Math.sin(t*5)*0.05, pos.z), Math.min(1, dt*18));
+    carrying.obj.position.lerp(tmp.set(pos.x, 2.75 + Math.sin(t*5)*0.05, pos.z), Math.min(1, dt*18));
   }
   // food on the field: bob and pop in
   onField.forEach(function(o){
@@ -743,5 +827,5 @@ document.fonts && document.fonts.ready.then(function(){
 });
 requestAnimationFrame(frame);
 // test hook, only active with ?debug in the address
-if (/[?&]debug/.test(location.search)) window.EMD = {startLevel:startLevel, get level(){return levelIdx;}, pos:pos, get onField(){return onField;}, get carrying(){return carrying;}, get stalls(){return stalls;}, get state(){return state;}, start:startGame};
+if (/[?&]debug/.test(location.search)) window.EMD = {startLevel:startLevel, get level(){return levelIdx;}, pos:pos, get onField(){return onField;}, get carrying(){return carrying;}, get stalls(){return stalls;}, get state(){return state;}, camera:camera, start:startGame};
 })();

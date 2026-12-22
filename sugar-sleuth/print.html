@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Sleuth: printable pack</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/label.css">
+<style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}
+body{margin:0;font-family:Andika,sans-serif;font-size:11.5pt;line-height:1.35;color:#2b2033;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,.ct{font-family:Fredoka,Andika,sans-serif;font-weight:600;color:#43194a}
+.page{break-after:page}.page:last-child{break-after:auto}
+h2{font-size:22pt;margin:0 0 3mm}h3{font-size:14pt;margin:4mm 0 1.5mm}
+p{margin:1.5mm 0}ul,ol{margin:1mm 0 2mm;padding-left:6mm}li{margin:.8mm 0}
+.muted{color:#5d5066;font-size:10pt}
+.box{border:1.2pt solid #d8648f;border-radius:4mm;padding:3mm 4mm;margin:3mm 0;break-inside:avoid}
+.key{background:#ffeec2;border-color:#e0a021}
+.cover{background:#43194a;color:#fff;border-radius:8mm;height:268mm;padding:14mm;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.cover h1{color:#fff;font-size:46pt;margin:0;line-height:1}.cover img{width:105mm}.cover .sub{font-size:16pt;margin:3mm 0 0}
+.cover .cu,.cover .cube{width:13mm;height:14mm}
+.cover .box{text-align:left;color:#2b2033;margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,60mm);grid-auto-rows:82mm;gap:3mm;justify-content:center}
+.card{border:1pt dashed #888;border-radius:4mm;padding:2.5mm;display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff6fa}
+.card>svg{width:33mm;height:33mm}.card .ct{font-size:14.5pt;line-height:1.1}.card .po{font-size:9.5pt}
+.card .q{font-size:9.5pt;flex:1;margin-top:1mm}
+.card .ans{transform:rotate(180deg);border-bottom:1pt dashed #888;width:100%;padding-bottom:1.2mm;font-size:9.5pt;line-height:1.25}
+.dot{display:inline-block;border-radius:9mm;padding:0 2.5mm;font-weight:700;color:#fff}
+.dot.green{background:#2b9348}.dot.amber{background:#ffb627;color:#2b2033}.dot.red{background:#cf2e2e}
+.cubes{display:grid;grid-template-columns:repeat(8,1fr);border-left:.6pt dashed #888;border-top:.6pt dashed #888}
+.cubes div{height:21mm;border-right:.6pt dashed #888;border-bottom:.6pt dashed #888;display:grid;place-items:center}
+.cubes .cube{width:15mm;height:16mm}
+.votes{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+.vote{border-radius:50%;aspect-ratio:1;display:grid;place-content:center;text-align:center;color:#fff;font:600 24pt Fredoka;border:1pt dashed #888}
+.vote small{display:block;font-size:13pt}
+table{border-collapse:collapse;width:100%;font-size:10.5pt}
+td,th{border:.8pt solid #cdb8c8;padding:1.5mm 2mm;text-align:left}th{background:#fbe1ec}
+.rows td{height:9.4mm}
+.label{font-size:10pt;border-width:1pt}
+.case{border:1.2pt solid #d8648f;border-radius:4mm;padding:2mm 3mm;margin-bottom:2mm;break-inside:avoid}
+.case h3{margin:0 2mm 0 0;font-size:13pt;display:inline}.pair{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:1.5mm}
+.pk{display:grid;grid-template-columns:13mm 1fr;gap:0 2mm;align-items:center}.pk>svg{width:13mm;height:13mm}.pk .label{grid-column:1/-1;font-size:7.8pt;margin-top:1mm}.pk b.nm{font-size:11pt}
+.colour{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.colour .pk .label{font-size:8.6pt}.colour .tl{padding:1.05em .1em .9em}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}.three>div{border-radius:4mm;padding:2.5mm 3mm;color:#fff}
+.g{background:#2b9348}.a{background:#ffb627;color:#2b2033!important}.r{background:#cf2e2e}
+.small-cubes .cu,.small-cubes .cube{width:5mm;height:5.4mm}.small-cubes .cu.half{width:2.5mm}
+.why{display:grid;grid-template-columns:15mm 1fr;gap:3mm;align-items:center}.why svg{width:15mm;height:15mm}
+.tq{margin:0 0 2.4mm;break-inside:avoid;font-size:10.5pt}.tq b.q{font-size:12pt;color:#43194a}
+.tq ul{margin:.5mm 0}.tq li{margin:.3mm 0}
+.cert{border:3mm solid #ff9fc4;border-radius:8mm;padding:12mm;text-align:center;height:180mm;margin-top:35mm}
+.cert h1{font-size:34pt;margin:2mm 0}.cert img{width:62mm}.line{border-bottom:1pt solid #333;width:120mm;margin:12mm auto 4mm}
+.write{border-bottom:.8pt solid #999;height:9mm}
+</style>
+</head>
+<body>
+<div id="pack"></div>
+<script src="js/data.js"></script>
+<script src="js/pics.js"></script>
+<script src="js/label.js"></script>
+<script>
+(function(){
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function pic(id){ return '<svg viewBox="0 0 100 100">' + PICS[id] + '</svg>'; }
+function page(h, c){ return '<section class="page' + (c ? " " + c : "") + '">' + h + '</section>'; }
+function li(a){ return a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join(""); }
+function dot(c){ return '<span class="dot ' + c + '">' + c + '</span>'; }
+function pack(id, opts){ var f = foodById(id); return '<div class="pk">' + pic(id) + '<b class="nm">' + esc(f.name) + '</b>' + labelHtml(f, opts) + '</div>'; }
+var NAME = {sugar:"sugar", salt:"salt", sat:"saturated fat", fat:"fat"};
+var items = FOODS.filter(function(f){ return f.level > 0; }), h = "";
+
+h += page('<div><h1>Sugar Sleuth</h1><p class="sub">Find the hidden sugar. Read the label. Crack the case.</p></div><div>' + cubePile(9) + '</div><img src="img/dougie_think.svg" alt=""><div class="box key"><b>For classrooms, clubs and families. Ages 6 to 12.</b><br>In this pack: a guide for grown-ups, 18 food cards, cut-out sugar cubes, voting cards, label detective cases, a colour-in sheet, answers, a talk guide and a certificate. It goes with the online game.</div><p>From the Rowett Institute, University of Aberdeen.</p>', "cover");
+
+h += page('<h2>Guide for grown-ups</h2><h3>What children learn</h3><ul><li>How much sugar is in everyday drinks, snacks and savoury foods.</li><li>The difference between free sugars and the natural sugar in whole fruit, vegetables and plain milk.</li><li>How to read a UK traffic light label and use it to compare two packs.</li><li>Why the size of the portion matters.</li></ul>' +
+  '<h3>Game 1: Guess the cubes (20 minutes)</h3><ol><li>Cut out the food cards, the sugar cubes and the voting cards. Fold back the upside-down answer on each food card.</li><li>Hold up a card. Each team counts out how many cubes they think are in that portion.</li><li>Read out the answer. Exactly right or within half a cube scores 2 points. Within 2 cubes scores 1 point.</li><li>Now vote: hold up green, amber or red for the sugars light. A right vote scores 1 point.</li><li>At the end, line the cards up from least to most sugar.</li></ol>' +
+  '<h3>Game 2: Label Detective (15 minutes)</h3><p>In pairs, look at the two labels in each case. Circle the pack that has less of the thing in the question, and say which clue you used.</p>' +
+  '<h3>Game 3: Colour the lights (10 minutes)</h3><p>Use the colour key to work out each light, then colour it in.</p>' +
+  '<div class="box key"><b>Please keep it kind.</b><ul style="margin-bottom:0">' + li(TALK_TIPS) + '</ul></div>' +
+  '<div class="box small-cubes"><b>The most free sugars in a day (NHS).</b> One cube is about 4g.' + LIMITS.map(function(l){ return '<div style="display:grid;grid-template-columns:36mm 14mm 1fr;align-items:center"><span>' + l.age + '</span><b>' + l.g + 'g</b><span>' + cubePile(l.cubes) + '</span></div>'; }).join("") + '</div>');
+
+var cards = items.map(function(f){ var c = cubesIn(f);
+  return '<div class="card">' + pic(f.id) + '<div class="ct">' + esc(f.name) + '</div><div class="po">' + esc(portionText(f)) + '</div><div class="q">How many sugar cubes?<br>What colour is the sugars light?</div><div class="ans"><b>' + fmt(inPortion(f, "sugar"), "sugar") + ' = ' + cubeText(c) + '</b><br>' + dot(light(f, "sugar")) + ' ' + (f.sugarKind === "natural" ? "natural sugar" : fmt(f.per100.sugar, "sugar") + " per 100" + unitOf(f)) + '</div></div>'; });
+for (var i = 0; i < cards.length; i += 9) h += page('<div class="cards">' + cards.slice(i, i + 9).join("") + '</div>');
+
+var sq = ""; for (i = 0; i < 88; i++) sq += '<div>' + cubeSvg() + '</div>';
+h += page('<h2>Sugar cubes to cut out</h2><p>Each cube is about 4g of sugar. Print one sheet for each team, or use real sugar cubes, bricks or counters.</p><div class="cubes">' + sq + '</div>');
+
+h += page('<h2>Voting cards</h2><p>Print one set for each team.</p><div class="votes">' + [["g", "Green", "low"], ["a", "Amber", "medium"], ["r", "Red", "high"]].map(function(v){ return '<div class="vote ' + v[0] + '">' + v[1] + '<small>' + v[2] + '</small></div>'; }).join("") + '</div>' +
+  '<h2 style="margin-top:9mm">How to read a label</h2><p>This label is from a bag of ready salted crisps.</p>' + labelHtml(foodById("crisps")) +
+  '<ol style="margin-top:4mm"><li><b>Check the portion.</b> The big numbers are for one portion. Is that how much you would really eat?</li><li><b>Look at the colours.</b> They show if the food is low, medium or high in fat, saturates, sugars and salt.</li><li><b>Compare per 100g.</b> When two packs have different portions, this makes it a fair test.</li></ol>' +
+  '<p>The label shows total sugars, so it counts natural sugar as well as free sugars. Real labels show energy in kilojoules (kJ) too.</p>');
+
+var caseHtml = CASES.map(function(c, n){ var d = foodById(c.a).drink;
+  return '<div class="case"><h3>' + (n + 1) + '. ' + esc(c.title) + '</h3>' + (c.basis === "portion" ? "Which <b>portion</b> has less " + NAME[c.nutrient] + "?" : "Which has less <b>" + NAME[c.nutrient] + "</b> in every 100" + (d ? "ml" : "g") + "?") + '<div class="pair">' + pack(c.a) + pack(c.b) + '</div></div>'; });
+h += page('<h2>Label Detective: cases 1 to 4</h2>' + caseHtml.slice(0, 4).join(""));
+h += page('<h2>Label Detective: cases 5 to 7</h2>' + caseHtml.slice(4).join("") + '<h3>My detective notes</h3><p>Which case was the trickiest? What clue helped you to solve it?</p><div class="write"></div><div class="write"></div>');
+
+var T = LIMIT.food.per100;
+h += page('<h2>Colour the lights</h2><p>Name: ______________________________</p><p>Look at the <b>per 100g</b> numbers under each label. Use the key to find the colour of each light, then colour it in.</p><table><tr><th>In 100g of food</th><th>Colour it green (low)</th><th>Colour it amber (medium)</th><th>Colour it red (high)</th></tr>' +
+  NUTRIENTS.map(function(x){ var t = T[x[0]]; return '<tr><td><b>' + x[1] + '</b></td><td>' + t[0] + 'g or less</td><td>more than ' + t[0] + 'g, up to ' + t[1] + 'g</td><td>more than ' + t[1] + 'g</td></tr>'; }).join("") + '</table><div class="colour" style="margin-top:5mm">' + ["bran", "doughnut", "ketchup", "cerealbar", "digestives", "beansr"].map(function(id){ return pack(id, {plain:true}); }).join("") + '</div>');
+
+h += page('<h2>My guess sheet</h2><p>Name: ______________________________</p><table class="rows"><tr><th style="width:44%">Food or drink</th><th>My guess (cubes)</th><th>Answer (cubes)</th><th>Light colour</th></tr>' + items.map(function(f){ return '<tr><td>' + esc(f.name) + '</td><td></td><td></td><td></td></tr>'; }).join("") + '</table><p style="margin-top:4mm"><b>What surprised you the most? Why?</b></p><div class="write"></div><div class="write"></div>');
+
+h += page('<h2>Answers: guess the cubes</h2><table class="small-cubes"><tr><th>Food or drink</th><th>Portion</th><th>Sugar</th><th>Cubes</th><th>Sugars light</th></tr>' + items.slice().sort(function(a, b){ return inPortion(b, "sugar") - inPortion(a, "sugar"); }).map(function(f){ var c = cubesIn(f); return '<tr><td><b>' + esc(f.name) + '</b></td><td>' + f.size + unitOf(f) + '</td><td>' + fmt(inPortion(f, "sugar"), "sugar") + '</td><td>' + (c ? '<span style="display:inline-block;width:17mm">' + cubeText(c) + '</span>' + cubePile(c, f.sugarKind) : "less than ½") + '</td><td>' + dot(light(f, "sugar")) + '</td></tr>'; }).join("") + '</table><p class="muted">Green cubes are natural sugar, which does not count towards the daily limit for free sugars. The colours for cola and the energy drink come from the portion rule: more than 13.5g of sugars in a drink portion of over 150ml is red.</p>');
+
+h += page('<h2>Answers: Label Detective</h2><table><tr><th>Case</th><th>Answer</th><th>Why</th></tr>' + CASES.map(function(c, n){ function v(id){ var f = foodById(id); return c.basis === "portion" ? inPortion(f, c.nutrient) : f.per100[c.nutrient]; }
+  var w = v(c.a) < v(c.b) ? c.a : c.b, l = w === c.a ? c.b : c.a; return '<tr><td>' + (n + 1) + '. ' + esc(c.title) + '</td><td><b>' + esc(foodById(w).name) + '</b><br>' + fmt(v(w), c.nutrient) + ' against ' + fmt(v(l), c.nutrient) + '</td><td>' + esc(c.why) + '</td></tr>'; }).join("") + '</table>' +
+  '<h3>Answers: colour the lights</h3><table><tr><th>Food</th>' + NUTRIENTS.map(function(x){ return '<th>' + x[1] + '</th>'; }).join("") + '</tr>' + ["bran", "doughnut", "ketchup", "cerealbar", "digestives", "beansr"].map(function(id){ var f = foodById(id); return '<tr><td>' + esc(f.name) + '</td>' + NUTRIENTS.map(function(x){ return '<td>' + dot(light(f, x[0])) + '</td>'; }).join("") + '</tr>'; }).join("") + '</table>');
+
+h += page('<h2>Why does it matter?</h2>' + WHY.map(function(w){ return '<div class="box why">' + pic(w.icon) + '<div><b style="font-size:13pt">' + esc(w.title) + '</b><br>' + esc(w.text) + '</div></div>'; }).join(""));
+h += page('<h2>Food facts to read out</h2><p>After each answer, share the fact about that food.</p><table style="font-size:10pt">' + items.map(function(f){ return '<tr><td style="width:12mm;padding:.5mm 1mm"><div style="width:10mm">' + pic(f.id) + '</div></td><td><b>' + esc(f.name) + '</b></td><td>' + esc(f.fact) + '</td></tr>'; }).join("") + '</table>');
+
+h += page('<h2>Talk guide</h2><p>Ask the question first and let everyone share. Then bring in the ideas.</p>' + TALK.map(function(t, n){ return '<div class="tq"><b class="q">' + (n + 1) + '. ' + esc(t.q) + '</b><ul>' + li(t.ideas) + '</ul><i>Ask next: ' + esc(t.more) + '</i></div>'; }).join(""));
+
+h += page('<h2>Where the numbers come from</h2><p>Food values are averages for typical UK foods, not for one brand, so a pack at home may be a little different. They are from McCance and Widdowson\'s Composition of Foods Integrated Dataset (CoFID) 2021. Portions are typical UK servings chosen for this game. Cubes are rounded to the nearest half (4g each). Drinks are treated as 100ml = 100g.</p>' +
+  '<table style="font-size:8pt;line-height:1.2"><tr><th>In the game</th><th>CoFID food</th><th>kcal</th><th>Fat</th><th>Saturates</th><th>Sugars</th><th>Salt</th></tr>' + FOODS.map(function(f){ return '<tr><td>' + esc(f.name) + '</td><td>' + esc(f.src) + '</td>' + ["kcal", "fat", "sat", "sugar", "salt"].map(function(n){ return '<td>' + f.per100[n] + '</td>'; }).join("") + '</tr>'; }).join("").replace(/<td>/g, '<td style="padding:.7mm 1.5mm">') + '</table><p class="muted">Per 100g, or per 100ml for drinks. Values listed as "trace" are shown as 0.</p>' +
+  '<h3>Sources</h3><ul style="font-size:9pt"><li>Public Health England. Composition of Foods Integrated Dataset (CoFID), 2021.</li><li>Department of Health, Food Standards Agency and devolved administrations. Guide to creating a front of pack nutrition label for pre-packed products sold through retail outlets, 2016.</li><li>NHS. Sugar: the facts (daily limits for free sugars; juice and smoothies).</li><li>National Diet and Nutrition Survey 2019 to 2023 report (free sugars intake of UK children).</li><li>Public Health Scotland. National Dental Inspection Programme 2026 (76% of Primary 1 children had no obvious tooth decay).</li></ul>');
+
+h += page('<div class="cert"><img src="img/dougie_celebrate.svg" alt=""><h1>Super Sugar Sleuth</h1><p style="font-size:14pt">This certificate is awarded to</p><div class="line"></div><p style="font-size:13pt">for finding hidden sugar and reading food labels like a true detective.</p><p class="muted" style="margin-top:8mm">Rowett Institute, University of Aberdeen</p></div>');
+document.getElementById("pack").innerHTML = h;
+})();
+</script>
+</body>
+</html>

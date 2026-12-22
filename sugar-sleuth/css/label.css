@@ -1,0 +1,21 @@
+/* Traffic light label and sugar cubes: shared by the game and the printable pack */
+:root{--green:#2b9348;--amber:#ffb627;--red:#cf2e2e;--plum:#43194a;--ink:#2b2033}
+.label{background:#fff;border:2px solid #c9bfd0;border-radius:14px;padding:.55em .6em;color:var(--ink);font-size:16px;line-height:1.25;text-align:center}
+.l-top{font-weight:700;margin-bottom:.4em}
+.l-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.tl{border-radius:999px;padding:.75em .1em .6em;display:flex;flex-direction:column;align-items:center;color:#fff;border:2px solid rgba(0,0,0,.18)}
+.tl-n{font-size:.78em;font-weight:700}
+.tl b{font-family:Fredoka,Andika,sans-serif;font-weight:600;font-size:1.3em;line-height:1.2}
+.tl b small{font-size:.55em}
+.tl-w{font-size:.75em;font-weight:700}
+.tl-p{font-size:.8em;background:rgba(255,255,255,.92);color:var(--ink);border-radius:9px;padding:0 .45em;margin-top:.25em}
+.tl.green{background:var(--green)}.tl.amber{background:var(--amber);color:var(--ink)}.tl.red{background:var(--red)}
+.tl.energy{background:#e9eef4;color:var(--ink)}
+.tl.secret{background:#fff;color:var(--ink);border:2px dashed #7b6a86}
+.tl.mark{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--plum)}
+.l-foot{font-size:.75em;margin:.5em 0 .35em}
+.l-100{font-size:.82em;border-top:1px solid #ddd3e2;padding-top:.35em}
+.l-100 .mk{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.cu{display:inline-block;width:38px;height:40px}
+.cu .cube{width:38px;height:40px;display:block}
+.cu.half{width:19px;overflow:hidden}
