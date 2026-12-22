@@ -137,7 +137,7 @@ function startRound(){
     return '<button class="choice" data-v="' + v + '"><b>' + v + ' kcal</b><span class="flames" aria-hidden="true">' + flames(v) + '</span></button>';
   }).join("");
   document.querySelectorAll(".choice").forEach(function(b){ b.onclick = function(){ pickEnergy(+b.getAttribute("data-v")); }; });
-  say(a.name + ". How much energy does it use in one hour?", ["d_act_" + a.id, "d_howmuch"]);
+  say(a.name + ". How much energy does it use in one hour?", ["d_act_" + a.id, "d_howmuch"].filter(VOICES.has));
 }
 
 function pickEnergy(v){

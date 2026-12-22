@@ -116,7 +116,7 @@ function startRound(){
   $("step1").hidden = false; $("step2").hidden = true;
   $("clue").hidden = true; $("clueBtn").hidden = false; $("clue").textContent = f.clue;
   drawGuess();
-  say(f.name + ". How many sugar cubes?", ["d_food_" + f.id, "d_cubes"]);
+  say(f.name + ". How many sugar cubes?", ["d_food_" + f.id, "d_cubes"].filter(VOICES.has));
 }
 function drawGuess(added){
   $("count").textContent = game.n;
