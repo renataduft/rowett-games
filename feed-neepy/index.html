@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feed Neepy</title>
+<meta name="claude:search" content="A talking food game for children aged 3 to 5 who cannot read yet. A cartoon swede in a kilt asks for foods by colour, name or texture, and the child drags or taps the right picture to feed it. Four short games, ending with a rainbow plate and a dance. Similar to a feed-the-monster toddler game.">
+<meta name="description" content="Neepy is hungry! A talking food game for children aged 3 to 5. No reading needed. Free from the Rowett Institute.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div class="land" aria-hidden="true"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice">
+  <circle cx="1040" cy="120" r="62" fill="#ffd42e"/>
+  <path d="M700 110q4-30 36-28 16-26 44-14 30-6 32 22 28 2 24 28H700z" fill="#fff"/>
+  <path d="M0 470Q260 330 560 440T1200 380V800H0z" fill="#b2de8c"/>
+  <path d="M0 560Q340 440 700 530T1200 490V800H0z" fill="#93d06c"/>
+  <path d="M0 640Q420 560 1200 620V800H0z" fill="#7cc158"/>
+  <g fill="#3f8f4e"><path d="M90 560q-16-30-30-26 12 6 20 28zM94 560q2-34 14-38-4 16-6 38zM100 562q18-22 32-16-16 4-24 18z"/><path d="M1080 528q-16-30-30-26 12 6 20 28zM1084 528q2-34 14-38-4 16-6 38zM1090 530q18-22 32-16-16 4-24 18z"/><path d="M930 500q-12-22-22-19 9 4 15 21zM933 500q2-25 11-28-4 12-5 28zM938 501q13-16 23-12-11 3-17 14z"/></g>
+</svg></div>
+
+<section class="screen on" id="home">
+  <div class="h-left"><h1>Feed Neepy</h1><div class="h-neepy" id="homeNeepy"></div></div>
+  <div class="picks" id="picks"></div>
+  <div class="h-foot"><button class="pill" id="bAdults">For grown-ups</button><a class="pill" href="Feed_Neepy_printable_pack.pdf">Printable pack (PDF)</a><p class="credit"></p></div>
+</section>
+
+<section class="screen" id="play">
+  <div class="bar"><button class="round" id="bHome" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button><div class="eaten" id="eaten" aria-hidden="true"></div><button class="round" id="bSound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="w" d="M16 8q3 4 0 8M18.5 5q5.5 7 0 14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
+  <div class="mid" id="mid">
+    <button class="bubble" id="bubble" aria-label="Hear it again"><span class="cue" id="cue"></span><span class="word" id="word" aria-live="polite"></span></button>
+    <div class="plate" id="plate" hidden></div>
+    <div class="n-wrap"><button class="n-btn" id="neepyBox" aria-label="Neepy. Hear it again"></button></div>
+  </div>
+  <div class="cloth" id="cloth"></div>
+</section>
+
+<section class="screen" id="party">
+  <div class="bar"></div>
+  <div class="dancers" id="dancers"></div>
+  <div class="go"><button class="round" id="pHome" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button><button class="round next" id="pNext" aria-label="Next game"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="round" id="pAgain" aria-label="Play again"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M21 2v8h-8z"/></svg></button></div>
+</section>
+
+<section class="screen" id="adults"><div class="adult">
+  <div class="top"><button class="round" id="bBack" aria-label="Back to the game"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>For grown-ups</h2></div>
+  <p>Feed Neepy is for children aged 3 to 5. Neepy asks for a food, and your child drags it to Neepy's mouth or just taps it. Each game takes about two minutes. There is no score, no timer and no way to lose: if a food doesn't match, Neepy says what it is and asks again.</p>
+  <h2>The four games</h2>
+  <ul><li><b>Colours:</b> find something red, orange, yellow, green or purple.</li><li><b>Foods:</b> find a food by its name.</li><li><b>How it feels:</b> crunchy, soft or juicy.</li><li><b>Rainbow plate:</b> one fruit or vegetable of each colour.</li></ul>
+  <p>Tap Neepy or the speech bubble to hear the question again. If you hear nothing, check that your phone or tablet isn't on silent.</p>
+  <h2>Play it together</h2>
+  <ul><li>Ask "What do you think it tastes like?" or "Have we got one of those at home?"</li><li>Look for the same foods at the shop, in the kitchen or in the garden.</li><li>Let your child wash, smell, touch and stir real food. Getting to know a food is a good step towards tasting it.</li><li>If your child says no to a food, that's fine. Offer it again another day: it can take lots of tries. The NHS advice is to praise small tastes and not to use food as a reward.</li></ul>
+  <div class="care"><h2>If you taste real food</h2><ul><li>Check for allergies first. Sit down to eat, and stay with children the whole time.</li><li>Cut small round foods such as strawberries and cherry tomatoes into quarters. Take out stones and pips.</li><li>Cut carrot, pepper and cucumber into narrow sticks, and steam or grate hard ones for younger children.</li></ul></div>
+  <h2>Links to learning</h2>
+  <p>Curriculum for Excellence, early level: enjoying and learning about different foods (HWB 0-30a), where food comes from (HWB 0-35a), using the senses (SCN 0-12a), and matching and sorting (MNU 0-20b).</p>
+  <p><a class="pill" href="Feed_Neepy_printable_pack.pdf">Printable pack (PDF)</a></p>
+  <p class="small">Food advice: NHS, <a href="https://www.nhs.uk/best-start-in-life/baby/weaning/safe-weaning/preparing-food-safely/">preparing food safely</a> and <a href="https://www.nhs.uk/baby/weaning-and-feeding/fussy-eaters/">fussy eaters</a>. Nothing your child does here is saved or sent anywhere.</p>
+  <p class="small">Neepy's voice is synthetic, made with Piper TTS and trained on the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0).</p>
+  <p class="small credit"></p>
+</div></section>
+
+<script src="js/credit.js"></script>
+<script src="js/foods.js"></script>
+<script src="js/neepy.js"></script>
+<script src="js/cues.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

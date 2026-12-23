@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feed Neepy: printable pack</title>
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Andika,sans-serif;font-size:12.5pt;line-height:1.42;color:#3a1f4d;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,.w{font-family:Fredoka,Andika,sans-serif;font-weight:600}
+.page{width:210mm;height:297mm;padding:12mm;break-after:page;position:relative;overflow:hidden}.page:last-child{break-after:auto}
+h1{font-size:62pt;line-height:1;margin:0}h2{font-size:25pt;line-height:1.1;margin:0 0 3mm}h3{font-size:15pt;margin:5mm 0 1mm}
+p{margin:1.5mm 0}ul,ol{margin:1mm 0;padding-left:7mm}li{margin:1.4mm 0}
+svg,img{display:block}.food{overflow:visible}
+.cover{background:#c4eaf5;text-align:center;padding:20mm 12mm}
+.cover .sub{font-size:19pt;margin-top:5mm}
+.cover .hill{position:absolute;left:0;right:0;bottom:0;height:120mm}
+.cover .n{position:absolute;left:35mm;bottom:42mm;width:140mm}
+.cover .row{position:absolute;left:12mm;right:12mm;bottom:12mm;display:flex;justify-content:space-between}.cover .row svg{width:33mm}
+.cover .from{position:absolute;left:0;right:0;top:62mm;font-size:13pt}
+.care{background:#fff3b8;border-radius:6mm;padding:3mm 6mm 4mm;margin-top:5mm}.care h3{margin-top:0}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:7mm;margin-top:5mm}
+.step{border:1.2mm solid #3a1f4d;border-radius:7mm;padding:5mm;display:flex;flex-direction:column;gap:3mm}.step svg{height:41mm;margin:auto}.step b{font-family:Fredoka;font-size:17pt}
+.big{position:absolute;inset:0}.big svg{width:100%;height:100%}
+.cards{position:absolute;left:21mm;top:9mm;display:grid;grid-template-columns:repeat(2,84mm);grid-auto-rows:93mm}
+.card{border:.4mm dashed #7d7288;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm}
+.card svg{width:62mm;height:62mm}.card .w{font-size:23pt;line-height:1}
+.card.ask{background:#f3ecf8}.card.ask svg{width:55mm;height:55mm}
+.card .blank{width:70mm;height:62mm}
+.name{position:absolute;left:12mm;right:12mm;bottom:12mm;display:flex;gap:4mm;align-items:flex-end;font-size:15pt}.name i{flex:1;border-bottom:.6mm solid #3a1f4d;height:10mm}
+.line{color:#222}
+.color{display:grid;grid-template-columns:1fr 1fr;gap:6mm 10mm;justify-items:center;margin-top:4mm}.color svg{width:72mm;height:68mm}.color .w{font-size:21pt;text-align:center;-webkit-text-stroke:.9mm #222;color:#fff;margin-top:1mm;letter-spacing:.8mm;paint-order:stroke fill}
+table{border-collapse:collapse;width:100%;margin-top:4mm}td,th{border:.7mm solid #3a1f4d;text-align:center;height:29mm;padding:1mm}th{height:12mm;font-family:Fredoka;font-weight:600;font-size:14pt}td svg{width:24mm;height:24mm;margin:auto}td.b{width:33mm}
+.small{font-size:10pt}
+.cert{height:132mm;border:2mm solid #7d3aa8;border-radius:10mm;display:grid;grid-template-columns:72mm 1fr;align-items:center;gap:5mm;padding:6mm;margin-bottom:4mm}.cert h2{font-size:34pt}.cert .ln{border-bottom:.6mm solid #3a1f4d;height:16mm;margin-bottom:3mm}
+.foot{position:absolute;left:0;right:0;bottom:4.5mm;text-align:center;font-size:8pt;line-height:1;color:#5d4b6b}
+</style>
+</head>
+<body>
+<div id="pack"></div>
+<script src="js/credit.js"></script>
+<script src="js/foods.js"></script>
+<script src="js/neepy.js"></script>
+<script src="js/cues.js"></script>
+<script>
+var n = 0;
+function uniq(s){ n++; return s.replace(/nkt/g, "k" + n).replace(/ngr/g, "g" + n); }
+function mood(m, svg){   // keep only the parts that belong to this mood, because print has no moving styles
+  var d = document.createElement("div"); d.innerHTML = svg || NEEPY; var up = m !== "idle";
+  var keep = {idle:"m-smile", open:"m-open", happy:"m-grin"}[m];
+  d.querySelectorAll(".m").forEach(function(e){ if (!e.classList.contains(keep)) e.remove(); });
+  d.querySelectorAll(".puff," + (up ? ".a-down" : ".a-up") + "," + (m === "happy" ? ".eyes-open" : ".eyes-happy")).forEach(function(e){ e.remove(); });
+  return uniq(d.innerHTML);
+}
+function lineNeepy(){
+  return mood("happy").replace(/<ellipse cx="150" cy="284"[^>]*><\/ellipse>/, "").replace(/<defs>[\s\S]*?<\/defs>/, "").replace(/url\(#g\d+\)/g, "#fff").replace(/fill="url\(#k\d+\)"/g, 'fill="#fff"').replace(/<path d="M98 104Q150 114 202 104"[^>]*><\/path>/, "")
+    .replace(/<g class="n-legs">[\s\S]*?<\/g>/, '<g fill="#fff" stroke="#222" stroke-width="4"><path d="M127 238L121 272H136L142 238zM173 238L179 272H164L158 238z"/><ellipse cx="122" cy="276" rx="21" ry="9"/><ellipse cx="178" cy="276" rx="21" ry="9"/></g>')
+    .replace(/<g class="cheeks"[^>]*>/, '<g fill="#fff" stroke="#222" stroke-width="2">')
+    .replace(/stroke="#b98cc6"/g, 'stroke="#fff"').replace(/fill="#[0-9a-f]{3,6}"/g, 'fill="#fff"').replace(/stroke="#(?!fff)[0-9a-f]{6}"/g, 'stroke="#222"')
+    .replace('d="M68 204Q150 232 232 204" stroke="#222" stroke-width="7"', 'd="M68 204Q150 232 232 204" stroke="#222" stroke-width="3"')
+    .replace("</g></g></svg>", '<path d="M92 215L98 240M112 222L116 246M188 222L184 246M208 215L202 240M74 222Q150 252 226 222" stroke="#222" stroke-width="2.5" fill="none"/></g></g></svg>');
+}
+/* The big Neepy for the box: the face fills the page and the mouth is a 100 mm wide hole. Units are millimetres. */
+function feeder(){
+  var s = mood("open"), defs = s.match(/<defs>[\s\S]*?<\/defs>/)[0], k = s.match(/id="(k\d+)"/)[1], g = s.match(/id="(g\d+)"/)[1];
+  return '<svg viewBox="0 0 210 297">' + defs +
+  '<g transform="translate(-14.7 -8) scale(.798 .98)">' + N_LEAF + '</g>' +
+  '<path d="M105 48C176 48 202 116 199 176C196 246 160 280 105 280C50 280 14 246 11 176C8 116 34 48 105 48z" fill="url(#' + g + ')" stroke="#6a4479" stroke-width="3"/>' +
+  '<path d="M20 232Q105 262 190 232C178 266 148 280 105 280C62 280 32 266 20 232z" fill="url(#' + k + ')" stroke="#8e2a25" stroke-width="2"/><path d="M20 232Q105 262 190 232" stroke="#5a3a1e" stroke-width="5" fill="none"/><rect x="97" y="240" width="16" height="12" rx="2.5" fill="#f2b705" stroke="#5a3a1e" stroke-width="1.5"/><rect x="98.5" y="254" width="13" height="19" rx="4" fill="#fff7e8" stroke="#5a3a1e" stroke-width="1.5"/>' +
+  '<g transform="translate(-23 -9) scale(.853)">' + nHat("X").replace(/#Xkt/g, "#" + k) + '</g>' +
+  '<g stroke="#1f2a28" stroke-width="2.8"><ellipse cx="76" cy="106" rx="16" ry="20" fill="#fff"/><ellipse cx="134" cy="106" rx="16" ry="20" fill="#fff"/></g><g fill="#1f2a28"><circle cx="78" cy="110" r="9.5"/><circle cx="132" cy="110" r="9.5"/></g><g fill="#fff"><circle cx="81" cy="106" r="3"/><circle cx="135" cy="106" r="3"/></g>' +
+  '<g fill="#f29a9a"><ellipse cx="33" cy="142" rx="11" ry="7"/><ellipse cx="177" cy="142" rx="11" ry="7"/></g>' +
+  '<path d="M105 140C145 140 160 154 158 172C155 204 134 219 105 219C76 219 55 204 52 172C50 154 65 140 105 140z" fill="#fff" stroke="#4a1430" stroke-width="5"/>' +
+  '<path d="M105 144C142 144 156 156 154 172C151 201 132 215 105 215C78 215 59 201 56 172C54 156 68 144 105 144z" fill="#f2f2f2" stroke="#222" stroke-width=".7" stroke-dasharray="3 2"/>' +
+  '<text x="105" y="184" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="9" fill="#6b6b6b">Cut out this hole</text></svg>';
+}
+var P = [];
+P.push('<section class="page cover"><h1>Feed Neepy</h1><div class="sub">A food game to make and play, for ages 3 to 5</div><div class="from">' + CREDIT + '</div><svg class="hill" viewBox="0 0 210 120" preserveAspectRatio="none"><path d="M0 22Q60 -10 120 14T210 8V120H0z" fill="#93d06c"/><path d="M0 74Q90 56 210 70V120H0z" fill="#7cc158"/></svg><div class="n">' + mood("open") + '</div><div class="row">' + ["strawberry", "carrot", "banana", "peas", "plum"].map(function(i){ return foodSVG(i); }).join("") + '</div></section>');
+P.push('<section class="page"><h2>For grown-ups</h2><p>Neepy is a neep (a swede) who is always hungry. Children post food cards into Neepy’s mouth while they learn colours, food names and words for how food feels. Nobody loses, and there is nothing to read.</p>' +
+ '<h3>What is in the pack</h3><ul><li>Neepy’s face to turn a box into a feeder (page 4)</li><li>20 food cards, 8 “Neepy wants” cards and 2 blank cards (pages 5 to 9)</li><li>A rainbow plate to fill (page 10)</li><li>Colouring pages, a “my plate” page and a tasting chart (pages 11 to 14)</li><li>Certificates (page 15)</li></ul>' +
+ '<h3>Four ways to play</h3><ol><li><b>Colours.</b> Lay out four or five food cards. Turn over a colour card: “Neepy wants something red!” Find a match and feed it to Neepy.</li><li><b>Food names.</b> Ask for one food: “Can Neepy have the carrot, please?”</li><li><b>How it feels.</b> Use the crunchy, soft and juicy cards. Lots of foods fit more than one word, so accept any answer a child can explain.</li><li><b>Rainbow plate.</b> Find one fruit or vegetable card for each colour, then draw them on the rainbow plate (page 10).</li></ol>' +
+ '<p>For three-year-olds, start with two cards. For fives, lay out six or more, count what Neepy has eaten, or let the child be Neepy’s voice.</p>' +
+ '<h3>Things to talk about</h3><ul><li>Which of these have you eaten? What did it taste like?</li><li>What noise does it make when you bite it?</li><li>Where does it grow: under the ground, on a plant or on a tree?</li></ul>' +
+ '<h3>Links to learning (Curriculum for Excellence, early level)</h3><p>Enjoying and learning about different foods (HWB 0-30a), where food comes from (HWB 0-35a), using the senses (SCN 0-12a), matching and sorting (MNU 0-20b).</p></section>');
+var box = '<svg viewBox="0 0 120 100" stroke="#3a1f4d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">';
+var tiny = '<g transform="translate(38 24) scale(.31 .24)">';
+P.push('<section class="page"><h2>Make your Neepy feeder</h2><p>You need: a box with a side about as big as A4 paper (a large cereal box or a delivery box), glue, scissors and sticky tape. An adult should do the cutting.</p><div class="steps">' +
+ '<div class="step"><b>1. Print and stick</b>' + box + '<path d="M30 14h60v80H30z" fill="#e8c48f"/><path d="M36 20h48v68H36z" fill="#fff"/><ellipse cx="60" cy="56" rx="21" ry="28" fill="#b98cc6"/><ellipse cx="60" cy="62" rx="12" ry="8" fill="#fff"/><circle cx="53" cy="46" r="2"/><circle cx="67" cy="46" r="2"/></svg><span>Cut round Neepy (page 4) and glue the face to the front of the box.</span></div>' +
+ '<div class="step"><b>2. Cut the mouth</b>' + box + '<path d="M30 14h60v80H30z" fill="#e8c48f"/><ellipse cx="60" cy="54" rx="24" ry="32" fill="#b98cc6"/><ellipse cx="60" cy="62" rx="14" ry="9" fill="#4a1430" stroke-dasharray="4 4" stroke="#fff"/><path d="M78 66l26 14M78 76l26-16" stroke-width="4"/><circle cx="109" cy="83" r="6" fill="#ffd42e"/><circle cx="109" cy="57" r="6" fill="#ffd42e"/></svg><span>Cut along the dotted line, through the paper and the box. Tape over any sharp edges.</span></div>' +
+ '<div class="step"><b>3. Cut out the cards</b>' + box + '<g fill="#fff"><path d="M14 26l34-6 7 40-34 6zM66 20l34 6-7 40-34-6z"/></g><path d="M40 52h38v42H40z" fill="#fff"/><circle cx="59" cy="73" r="12" fill="#e8323c"/><circle cx="34" cy="42" r="9" fill="#ffd42e"/><circle cx="81" cy="42" r="9" fill="#4fa43a"/></svg><span>Stick pages 5 to 9 onto card, or laminate them, then cut along the dashed lines.</span></div>' +
+ '<div class="step"><b>4. Feed Neepy!</b>' + box + '<path d="M22 14h60v80H22z" fill="#e8c48f"/><ellipse cx="52" cy="54" rx="24" ry="32" fill="#b98cc6"/><ellipse cx="52" cy="62" rx="15" ry="10" fill="#4a1430"/><circle cx="45" cy="42" r="2"/><circle cx="59" cy="42" r="2"/><path d="M62 50l30-12 8 22-30 12z" fill="#fff"/><circle cx="82" cy="55" r="7" fill="#f58220"/></svg><span>Post the cards into Neepy’s mouth. Open the box to get them back and play again.</span></div></div>' +
+ '<div class="care"><h3>If you taste real food too</h3><ul><li>Check for allergies first. Sit down to eat, and stay with children the whole time.</li><li>Cut small round foods such as strawberries and cherry tomatoes into quarters. Take out stones and pips.</li><li>Cut carrot, pepper and cucumber into narrow sticks. Steam or grate hard ones for younger children.</li></ul></div></section>');
+P.push('<section class="page"><div class="big">' + feeder() + '</div></section>');
+var ids = Object.keys(FOODS), cards = ids.map(function(i){ return '<div class="card">' + foodSVG(i) + '<div class="w">' + FOODS[i].name + '</div></div>'; });
+Object.keys(COLOURS).forEach(function(c){ cards.push('<div class="card ask">' + splat(c) + '<div class="w">' + c + '</div></div>'); });
+["crunchy", "soft", "juicy"].forEach(function(f){ cards.push('<div class="card ask">' + FEEL[f] + '<div class="w">' + f + '</div></div>'); });
+for (var b = 0; b < 2; b++) cards.push('<div class="card"><div class="blank"></div><div class="w" style="font-size:14pt">Draw your own food</div></div>');
+for (var c = 0; c < cards.length; c += 6) P.push('<section class="page"><div class="cards">' + cards.slice(c, c + 6).join("") + '</div></section>');
+function arcs(paint){ return RB.map(function(c, i){ var r = 88 - i * 12; return '<path d="M' + (93 - r) + ' 96a' + r + ' ' + r + ' 0 0 1 ' + 2 * r + ' 0h-12a' + (r - 12) + ' ' + (r - 12) + ' 0 0 0 -' + 2 * (r - 12) + ' 0z" fill="' + (paint ? COLOURS[c] : "#fff") + '" stroke="' + (paint ? "#3a1f4d" : "#222") + '" stroke-width=".9"/>'; }).join(""); }
+function wedges(paint){ return RB.map(function(c, i){ var a = (-90 + i * 72) * Math.PI / 180, z = a + 72 * Math.PI / 180, R = 70, f = function(t){ return (93 + R * Math.cos(t)).toFixed(1) + " " + (176 + R * Math.sin(t)).toFixed(1); }; return '<path d="M93 176L' + f(a) + 'A' + R + ' ' + R + ' 0 0 1 ' + f(z) + 'z" fill="' + (paint ? COLOURS[c] : "#fff") + '" fill-opacity="' + (paint ? .32 : 1) + '" stroke="' + (paint ? COLOURS[c] : "#222") + '" stroke-width="1.2"/>'; }).join(""); }
+P.push('<section class="page"><h2>My rainbow plate</h2><p>Draw or stick one food on each colour. Can you fill the whole rainbow?</p><svg viewBox="0 0 186 254" style="height:244mm;margin:auto">' + arcs(true) + '<circle cx="93" cy="176" r="77" fill="#fff" stroke="#3a1f4d" stroke-width="1.5"/>' + wedges(true) + '</svg></section>');
+P.push('<section class="page line"><h2>Colour in Neepy</h2><div style="width:186mm;margin-top:14mm">' + lineNeepy() + '</div><div class="name">My name<i></i></div></section>');
+P.push('<section class="page line"><h2>Colour in the rainbow foods</h2><div class="color">' + ["strawberry", "carrot", "banana", "broccoli", "plum"].map(function(i){ return '<div>' + foodLine(i) + '<div class="w">' + FOODS[i].name + '</div></div>'; }).join("") + '<div><svg viewBox="0 0 186 100">' + arcs(false).replace(/stroke-width=".9"/g, 'stroke-width="2.6"') + '</svg><div class="w">rainbow</div></div></div></section>');
+P.push('<section class="page line"><h2>What is on your plate?</h2><p>Draw the foods you like to eat.</p><svg viewBox="0 0 186 190" style="margin-top:12mm"><circle cx="93" cy="95" r="70" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="93" cy="95" r="53" fill="none" stroke="#999" stroke-width=".8"/><g fill="#fff" stroke="#222" stroke-width="1.2" stroke-linejoin="round"><path d="M6 50v22q0 7 5 9v58q0 5 3 5t3-5V81q5-2 5-9V50h-3v20h-3V50h-4v20H9V50z"/><path d="M168 50q14 8 12 48h-6v41q0 5-3 5t-3-5z"/></g></svg><div class="name">My name<i></i></div></section>');
+function face(k){ var m = ["M34 66Q50 84 66 66", "M36 71H64", "M36 74Q50 60 64 74"][k]; return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="' + ["#ffd42e", "#bfe3f5", "#e3d3ee"][k] + '" stroke="#3a1f4d" stroke-width="4"/><circle cx="37" cy="42" r="5" fill="#3a1f4d"/><circle cx="63" cy="42" r="5" fill="#3a1f4d"/><path d="' + m + '" fill="none" stroke="#3a1f4d" stroke-width="5" stroke-linecap="round"/></svg>'; }
+function sense(k){ return '<svg viewBox="0 0 100 100" fill="#efd48a" stroke="#3a1f4d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">' + [
+ '<path d="M8 50Q50 8 92 50Q50 92 8 50z" fill="#fff"/><circle cx="50" cy="50" r="17" fill="#5bb8f0"/><circle cx="50" cy="50" r="7" fill="#3a1f4d"/>',
+ '<path d="M56 12Q54 44 76 64Q82 82 62 82Q54 90 44 82Q26 84 30 66"/><path d="M58 74q6-4 10 0" fill="none"/>',
+ '<path d="M34 90Q18 70 14 52q6-6 12 2l6 10V22q6-8 12 0v24V14q6-8 12 0v32V20q6-8 12 0v30V32q6-8 12 0v34q0 14-10 24z"/>',
+ '<path d="M10 40Q30 24 50 34Q70 24 90 40Q74 60 50 60T10 40z" fill="#f29a9a"/><path d="M36 52h28v18q0 16-14 16T36 70z" fill="#e0587a"/><path d="M50 56v16" fill="none"/>'][k] + '</svg>'; }
+P.push('<section class="page"><h2>I’m a food explorer!</h2><p>Pick real foods and draw one in each box. Tick what you did, then draw a happy, okay or “not today” face. Every try counts, even just a look or a sniff.</p><table><tr><th>My food</th><th>Look</th><th>Smell</th><th>Touch</th><th>Taste</th><th>My face</th></tr><tr><td class="b" style="background:#f3ecf8"></td>' + [0, 1, 2, 3].map(function(k){ return '<td class="b">' + sense(k) + '</td>'; }).join("") + '<td class="b"><div style="display:flex">' + [0, 1, 2].map(function(k){ return face(k).replace("<svg ", '<svg style="width:10mm;height:10mm" '); }).join("") + '</div></td></tr>' + new Array(5).join('<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>') + '</table><div class="care"><h3>For grown-ups</h3><p>If a child says no, that’s fine. Offer the food again another day: it can take lots of tries. Eat it with them, praise small tastes, and try not to use food as a reward.</p></div><p class="small" style="margin-top:4mm">Food advice from the NHS pages “Preparing food safely” and “Fussy eaters”. Play the talking version of this game online at renataduft.github.io/rowett-games/feed-neepy</p></section>');
+var cert = '<div class="cert"><div>MOOD</div><div><h2>Neepy says thank you!</h2><div class="ln"></div><p style="font-size:16pt">helped Neepy eat a rainbow.</p></div></div>';
+P.push('<section class="page">' + cert.replace("MOOD", mood("happy")) + cert.replace("MOOD", mood("happy")) + '</section>');
+document.getElementById("pack").innerHTML = P.join("");
+document.querySelectorAll(".page:not(.cover)").forEach(function(e){ var f = document.createElement("div"); f.className = "foot"; f.textContent = CREDIT; e.appendChild(f); });
+</script>
+</body>
+</html>
