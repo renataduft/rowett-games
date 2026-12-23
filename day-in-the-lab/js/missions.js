@@ -45,7 +45,7 @@ RUN.chroma = async function(lab, S){
   st.zone = false; st.letters = true; st.water = 0; lab.beep(1); draw();
   /* read */
   lab.phase(2);
-  await lab.askRaw({q: "Which pen makes the same pattern as the note (N)?", o: PENS.map(function(x){ return ["Pen " + x.id, "Compare the colours one by one, from top to bottom."]; }).sort(function(a){ return a[0] === "Pen " + culprit.id ? -1 : 1; }), ok: culprit.out, keep: true, pose: "dougie_celebrate"});
+  await lab.askRaw({q: "Which pen makes the same pattern as the note (N)?", o: PENS.map(function(x){ return ["Pen " + x.id, "Compare the colours one by one, from top to bottom."]; }).sort(function(a){ return a[0] === "Pen " + culprit.id ? -1 : 1; }), ok: culprit.out, keep: true});
   if (S){
     var F = st.front * CH.run / CH.cm, d = culprit.dyes[0], D = DYES[d], f1 = F.toFixed(1), s1 = (F * D.rf).toFixed(1), rf = (s1 / f1).toFixed(2);
     st.ruler = d; st.d1 = s1; st.d2 = f1; draw();

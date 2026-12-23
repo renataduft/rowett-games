@@ -30,3 +30,7 @@ Most words and numbers are in `js/data.js`:
 What Dougie and Neepy say between questions is in `js/missions.js`, and the drawings are in `js/art.js`.
 If you change `TITRE`, also change the worked calculations in `QUESTIONS` (`molesNaOH`, `concAcid`, `original`).
 After editing, open `print.html` in Chrome and choose Print > Save as PDF to make a new printable pack.
+
+A speech balloon finds its recording by its words, so a balloon whose text you change is silent until it is recorded again.
+
+Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute.

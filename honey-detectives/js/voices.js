@@ -165,6 +165,8 @@ var VOICES = (function(){
     return out;
   }
   return {
+    /* js/voices-senior.js adds the Senior lines after the page has loaded */
+    add: function(more){ Object.keys(more).forEach(function(k){ CLIPS[k] = more[k]; }); BY = null; },
     play: play, stop: stop, has: has, said: said,
     /* play only if every line exists; otherwise return false, so the game can use another voice */
     all: function(keys){ return keys.every(has) && play(keys); },

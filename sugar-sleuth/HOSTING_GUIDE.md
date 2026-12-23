@@ -32,3 +32,5 @@ After editing, open `print.html` in Chrome and choose Print > Save as PDF to mak
 
 ## Where the numbers come from
 Food values: McCance and Widdowson's Composition of Foods Integrated Dataset (CoFID) 2021. Label colours: UK front of pack nutrition labelling guidance, 2016. Full list on the sources page of the printable pack.
+
+Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute.

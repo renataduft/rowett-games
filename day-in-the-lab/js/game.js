@@ -112,12 +112,11 @@ function makeLab(m){
     ask: function(key, vars){ var Q = QUESTIONS[key]; return lab.askRaw({q: Q.q.replace(/\{(\w+)\}/g, function(_, k){ return vars[k]; }), o: Q.o, ok: Q.ok}); },
     askRaw: async function(Q){
       var opts = Q.o.map(function(o, i){ return {t: o[0], why: o[1], ok: i === 0}; }), clean = true; opts = Q.keep ? opts.sort(function(a, b){ return a.t < b.t ? -1 : 1; }) : shuffle(opts);
-      lab.panel(S() ? "dougie_think" : "neepy_think", Q.q, (Q.table || "") + '<div class="opts">' + opts.map(function(o, i){ return '<button class="opt" data-i="' + i + '">' + esc(o.t) + '</button>'; }).join("") + '</div><p class="hint" id="qHint" aria-live="polite"></p>');
-      await lab.until(function(done){ document.querySelectorAll("#side .opt").forEach(function(b){ b.onclick = function(){ var o = opts[+b.dataset.i]; if (o.ok) return done(); clean = false; b.disabled = true; beep(0); VOICES.play(VOICES.any(NO[S() ? "d" : "n"])); $("qHint").textContent = o.why || "Not that one. Try again."; }; }); });
+      lab.panel("neepy_think", Q.q, (Q.table || "") + '<div class="opts">' + opts.map(function(o, i){ return '<button class="opt" data-i="' + i + '">' + esc(o.t) + '</button>'; }).join("") + '</div><p class="hint" id="qHint" aria-live="polite"></p>');
+      await lab.until(function(done){ document.querySelectorAll("#side .opt").forEach(function(b){ b.onclick = function(){ var o = opts[+b.dataset.i]; if (o.ok) return done(); clean = false; b.disabled = true; beep(0); VOICES.play(VOICES.any(NO.n)); $("qHint").textContent = o.why || "Not that one. Try again."; }; }); });
       lab.score(clean); beep(1);
-      /* Junior answers come from Neepy, whose voice covers every line */
-      if (S()) await lab.say(Q.pose || (clean ? "dougie_celebrate" : "dougie_idea"), Q.ok, "", YES);
-      else await lab.say(clean ? "neepy_dance" : "neepy_talk", Q.ok, "", REACT.neepy_dance);
+      /* Neepy asks the questions and gives the answers at both levels */
+      await lab.say(clean ? "neepy_dance" : "neepy_talk", Q.ok, "", REACT.neepy_dance);
     },
     choose: function(who, text, html, sel){ lab.panel(who, text, html); return lab.until(function(done){ document.querySelectorAll("#side " + sel).forEach(function(b){ b.onclick = function(){ done(b.dataset.v); }; }); }); },
     poll: async function(q, opts, after){ await lab.choose("neepy_think", q, '<div class="opts">' + opts.map(function(o){ return '<button class="opt" data-v="1">' + esc(o) + '</button>'; }).join("") + '</div>', ".opt"); beep(2); await lab.say(S() ? "dougie_idea" : "neepy_talk", after); }

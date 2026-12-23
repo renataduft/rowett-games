@@ -28,3 +28,5 @@ Everything is in `js/data.js`:
 - `WHY` and `TALK`: the "Why does it matter?" cards and discussion questions.
 
 MET values come from the 2024 Adult Compendium of Physical Activities (pacompendium.com). After editing, open `print.html` in Chrome and choose Print > Save as PDF (A4, background graphics on) to make a new printable pack.
+
+Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute.
