@@ -24,18 +24,19 @@
     <div class="home">
       <div class="home-art" aria-hidden="true">
         <img class="h-dougie" src="img/dougie_think.svg" alt="">
+        <img class="h-neepy" src="img/neepy_wave.svg" alt="">
         <div class="lens"><div class="lens-glass" id="lensGlass"></div><div class="lens-handle"></div></div>
       </div>
       <div class="home-side">
         <h1>Sugar Sleuth</h1>
-        <p class="lead">Sugar is hiding in our food and drinks! Help Dougie the seagull scientist track it down. Guess the <b>sugar cubes</b>, then read the clues on the <b>traffic light label</b>.</p>
+        <p class="lead">Sugar is hiding in our food and drinks! Help Dougie the seagull scientist track it down. Neepy the neep has the clues. Guess the <b>sugar cubes</b>, then read the clues on the <b>traffic light label</b>.</p>
         <button class="big-btn" id="bPlay">Start sleuthing</button>
         <div class="home-links">
           <button class="big-btn alt" id="bLearn">How to read a label</button>
           <button class="big-btn alt" id="bWhy">Why does it matter?</button>
           <button class="big-btn alt" id="bTalk">Talk guide for grown-ups</button>
         </div>
-        <p class="small">From the Rowett Institute, University of Aberdeen.</p>
+        <p class="small">From the Rowett Institute, University of Aberdeen.<br><span class="credit">Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute</span></p>
       </div>
     </div>
   </section>
@@ -79,10 +80,10 @@
           <div class="pile" id="pile"></div>
           <div class="stepper">
             <button class="round-btn" id="minus" aria-label="Take a cube away">−</button>
-            <div class="count" id="count" aria-live="polite">0</div>
+            <div class="count" id="count" aria-live="polite">?</div>
             <button class="round-btn" id="plus" aria-label="Add a cube">+</button>
           </div>
-          <p class="clue" id="clue" hidden></p>
+          <div class="says" id="clueBox" hidden><img src="img/neepy_talk.svg" alt="Neepy"><p class="clue" id="clue" aria-live="polite"></p></div>
           <div class="row-btns"><button class="big-btn alt" id="clueBtn">Get a clue</button><button class="big-btn" id="check">Check my guess</button></div>
         </div>
         <div class="step" id="step2" hidden>
@@ -90,6 +91,7 @@
           <div class="pile answer" id="ansPile"></div>
           <p class="limit" id="limitLine"></p>
           <p class="fact" id="fact"></p>
+          <div class="lesson"><div class="says" id="lesson" hidden><img src="img/neepy_talk.svg" alt="Neepy"><p class="clue" id="lessonText"></p></div><div class="lkey" id="lkey"></div></div>
           <h3 class="ask" id="askLight">What colour is the sugars light?</h3>
           <div id="label"></div>
           <div class="lights" id="lights">
@@ -122,7 +124,7 @@
 
   <section class="screen" id="sEnd">
     <div class="panel end">
-      <img src="img/dougie_celebrate.svg" alt="Dougie the seagull celebrating" class="end-dougie">
+      <div class="end-duo"><img src="img/dougie_celebrate.svg" alt="Dougie the seagull celebrating" class="end-dougie"><img src="img/neepy_dance.svg" alt="Neepy the neep dancing" class="end-neepy"></div>
       <h2 id="endTitle"></h2>
       <div class="stars" id="endStars"></div>
       <p id="endText"></p>

@@ -369,7 +369,7 @@ function startLevel(i){
   round = pickRound(L); queue = round.slice();
   sorted = 0; mistakes = 0; score = 0; elapsed = 0;
   pos.set(0,0,4); facing = 0; vel.set(0,0,0);
-  spawnNext();
+  walkTo = null; spawnNext(); buildEdges();
   state = "play"; startTime = performance.now();
   $("intro").hidden = true; $("end").hidden = true; $("pause").hidden = true;
   hideFact(); hideHint();
@@ -395,7 +395,8 @@ function updateHud(){
   $("hSorted").textContent = sorted + "/" + round.length;
   $("hLevel").textContent = levelIdx+1;
   $("hScore").textContent = score;
-  var s = Math.floor(elapsed/1000); $("hTime").textContent = Math.floor(s/60) + ":" + ("0"+(s%60)).slice(-2);
+  $("carry").hidden = !carrying || state !== "play";
+  if (carrying && $("cName").textContent !== carrying.food.name){ $("cName").textContent = carrying.food.name; $("cPic").innerHTML = svgDoc(picSvg(carrying.food), 44); }
 }
 
 /* ---------- input ---------- */
@@ -415,7 +416,7 @@ var JOY_R = 50;
 canvas.addEventListener("pointerdown", function(e){
   if (state!=="play") return;
   canvas.focus({preventScroll:true});
-  joy.active = true; joy.id = e.pointerId; joy.dx = joy.dy = 0;
+  joy.active = true; joy.id = e.pointerId; joy.dx = joy.dy = 0; joy.tap = performance.now(); walkTo = null;
   var r = stage.getBoundingClientRect();
   joy.ox = e.clientX; joy.oy = e.clientY;
   joyEl.style.left = (e.clientX - r.left) + "px"; joyEl.style.top = (e.clientY - r.top) + "px";
@@ -427,18 +428,72 @@ canvas.addEventListener("pointerdown", function(e){
 canvas.addEventListener("pointermove", function(e){
   if (!joy.active || e.pointerId!==joy.id) return;
   var dx = e.clientX-joy.ox, dy = e.clientY-joy.oy, d = Math.hypot(dx,dy);
+  if (d > 14) joy.tap = 0;   // a drag, not a tap
   if (d > JOY_R){ dx*=JOY_R/d; dy*=JOY_R/d; }
   joy.dx = dx/JOY_R; joy.dy = dy/JOY_R;
   knob.style.transform = "translate(calc(-50% + "+dx+"px), calc(-50% + "+dy+"px))";
 });
 function endJoy(e){ if (e.pointerId!==joy.id) return; joy.active=false; joy.dx=joy.dy=0; joyEl.hidden = true; }
-canvas.addEventListener("pointerup", endJoy); canvas.addEventListener("pointercancel", endJoy);
+canvas.addEventListener("pointerup", function(e){ var tap = e.pointerId===joy.id && joy.tap && performance.now()-joy.tap < 450; endJoy(e); if (tap) tapWalk(e); }); canvas.addEventListener("pointercancel", endJoy);
+
+/* ---------- tap to walk: Dougie goes to the food, the stall or the spot that was tapped ---------- */
+var walkTo = null, pt = new T.Vector3();
+function onScreen(x, y, z){ pt.set(x, y, z).project(camera); return {x:(pt.x+1)/2*stage.clientWidth, y:(1-pt.y)/2*stage.clientHeight, behind:pt.z > 1}; }
+function goTo(x, z){ walkTo = {x:x, z:z, best:1e9, t:performance.now()}; }
+function tapWalk(e){
+  if (state!=="play") return;
+  var r = canvas.getBoundingClientRect(), px = e.clientX-r.left, py = e.clientY-r.top, near = 70, hit = null;
+  if (!carrying) onField.forEach(function(o){ var q = o.obj.position, s = onScreen(q.x, 1.1, q.z), d = Math.hypot(s.x-px, s.y-py); if (d < near){ near = d; hit = q; } });
+  if (!hit){ near = 130; stalls.forEach(function(s){ var c = s.group.position, q = onScreen(c.x, 2, c.z), d = Math.hypot(q.x-px, q.y-py); if (d < near){ near = d; hit = s.mat; } }); }
+  if (!hit){   // where the line from the camera through the tap meets the ground
+    pt.set(px/r.width*2-1, 1-py/r.height*2, 0.5).unproject(camera).sub(camera.position);
+    if (pt.y < 0){ var k = -camera.position.y/pt.y; hit = {x:camera.position.x + pt.x*k, z:camera.position.z + pt.z*k}; }
+  }
+  if (hit) goTo(hit.x, hit.z);
+}
+function walkDir(){
+  var x = walkTo.x-pos.x, z = walkTo.z-pos.z, d = Math.hypot(x, z), now = performance.now();
+  if (d < walkTo.best - 0.1){ walkTo.best = d; walkTo.t = now; }
+  if (d < 0.35 || now - walkTo.t > 2500){ walkTo = null; return {x:0, z:0}; }
+  x /= d; z /= d;
+  allObstacles().forEach(function(o){   // steer around things in the way
+    var ox = o.x-pos.x, oz = o.z-pos.z, od = Math.hypot(ox, oz), ahead = (ox*x + oz*z)/od;
+    if (od < o.r+1.5 && od < d && ahead > 0.2){ var side = ox*z - oz*x < 0 ? -1.4 : 1.4; x -= side*oz/od*ahead; z += side*ox/od*ahead; }
+  });
+  var l = Math.hypot(x, z) || 1; return {x:x/l, z:z/l};
+}
+/* ---------- a picture at the edge of the screen for every stall that is out of view; tap it to go there ---------- */
+var edges = [];
+function buildEdges(){
+  $("edges").innerHTML = "";
+  edges = stalls.map(function(s){
+    var b = document.createElement("button"); b.hidden = true; b.style.setProperty("--c", s.g.colour);
+    b.setAttribute("aria-label", "Go to " + (s.g.say||s.g.name)); b.innerHTML = "<u></u>" + stallBadge(s.g.id);
+    b.addEventListener("click", function(){ if (state==="play"){ goTo(s.mat.x, s.mat.z); canvas.focus({preventScroll:true}); } });
+    $("edges").appendChild(b); return {b:b, s:s};
+  });
+}
+function placeEdges(){
+  var w = stage.clientWidth, h = stage.clientHeight, L = 66, T0 = $("carry").hidden ? 110 : 175, B = 62, shown = [];
+  edges.forEach(function(e){
+    var c = e.s.group.position, q = onScreen(c.x, 2.2, c.z), off = state==="play" && (q.behind || q.x < 20 || q.x > w-20 || q.y < 80 || q.y > h-10);
+    e.b.hidden = !off; if (!off) return;
+    if (q.behind){ q.x = w-q.x; q.y = h+200; }
+    e.ang = Math.atan2(q.y-h/2, q.x-w/2);
+    e.x = Math.max(L, Math.min(w-L, q.x)); e.y = Math.max(T0, Math.min(h-B, q.y));
+    shown.forEach(function(o){ if (Math.abs(o.x-e.x) < 104 && Math.abs(o.y-e.y) < 56) e.y = o.y + (o.y > h/2 ? -58 : 58); });
+    shown.push(e);
+    e.b.style.transform = "translate(" + e.x + "px," + e.y + "px) translate(-50%,-50%)";
+    e.b.firstChild.style.transform = "rotate(" + e.ang + "rad)";
+  });
+}
 
 function inputVector(){
   var x = 0, z = 0;
   if (keys.arrowleft||keys.a) x-=1; if (keys.arrowright||keys.d) x+=1;
   if (keys.arrowup||keys.w) z-=1; if (keys.arrowdown||keys.s) z+=1;
   if (joy.active){ x += joy.dx; z += joy.dy; }
+  if (x || z) walkTo = null; else if (walkTo){ var g = walkDir(); x = g.x; z = g.z; }
   var l = Math.hypot(x,z); if (l>1){ x/=l; z/=l; }
   return {x:x, z:z, l:Math.min(1,l)};
 }
@@ -485,8 +540,9 @@ function tryPickUp(){
       onField.splice(i,1);
       carrying = o;
       o.obj.userData.halo.visible = false;
+      walkTo = null; updateHud();
       audio.play("pick");
-      showHint(picTag(o.food)+'<span class="ht"><b>'+esc(o.food.name)+'</b><br>Which stall?</span><span class="q">?</span>');
+      hideHint();
       say(o.food.name + ". Which stall?", ["n_pick_" + o.food.id]);
       return;
     }
@@ -526,6 +582,7 @@ function tryDrop(now){
           showHint(picTag(f)+'<span class="no">✗</span><span class="ht">Not this stall.<br>Try another one!</span>', "#ff5a36");
           say("Not this one. Try another stall!", ["n_stall"]);
         }
+        walkTo = null;
         // gentle bounce back toward the centre
         var away = new T.Vector3(-s.mat.x, 0, -s.mat.z).normalize().multiplyScalar(9);
         vel.x = away.x; vel.z = away.z;
@@ -544,7 +601,7 @@ function flyToStall(o, s){
 }
 
 function endGame(){
-  state = "end";
+  state = "end"; updateHud();
   var secs = Math.round(elapsed/1000);
   var stars = mistakes<=1 ? 3 : mistakes<=4 ? 2 : 1;
   $("eStars").innerHTML = "★★★".slice(0,stars) + '<s>' + "★★★".slice(0,3-stars) + '</s>';
@@ -640,7 +697,7 @@ function showMenu(){
   say();
   clearField(); buildStalls(GROUPS.map(function(g){ return g.id; }));
   state = "intro"; $("end").hidden = true; $("pause").hidden = true; $("intro").hidden = false;
-  hideFact(); hideHint(); renderLevels();
+  updateHud(); hideFact(); hideHint(); renderLevels();
 }
 function renderLevels(){
   $("levels").innerHTML = LEVELS.map(function(L,i){
@@ -810,7 +867,7 @@ function frame(now){
   // camera follows the player from above and behind
   var aspect = camera.aspect;
   var dist = aspect < 0.8 ? 1.45 : aspect < 1.2 ? 1.15 : 1;
-  var camTarget = tmp.set(pos.x*0.75, 15.5*dist, pos.z*0.75 + 15*dist);
+  var camTarget = tmp.set(pos.x*0.75, 17*dist, pos.z*0.75 + 16.5*dist);
   if (state==="intro" || state==="end"){
     var a = t*0.12;
     camTarget.set(Math.sin(a)*24, 17, Math.cos(a)*24);
@@ -825,6 +882,7 @@ function frame(now){
   stalls.forEach(function(s){ s.sign.rotation.y = Math.atan2(camera.position.x-s.sign.position.x, camera.position.z-s.sign.position.z); });
 
   renderer.render(scene, camera);
+  placeEdges();
 }
 document.fonts && document.fonts.ready.then(function(){
   // redraw signs once the font is loaded

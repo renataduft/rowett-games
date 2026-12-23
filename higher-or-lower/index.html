@@ -31,7 +31,7 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0}
 .seg{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px}
 .seg button{border:0;background:transparent;color:#fff;font:700 16px Nunito,sans-serif;padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
 .seg button[aria-pressed=true]{background:#fff;color:#1d2b26}
-.vb{width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#1f4fa8;cursor:pointer;padding:10px}.vb svg{width:28px;height:28px;display:block;fill:currentColor}.vb[aria-pressed=false]{opacity:.55}.vb[aria-pressed=false] .waves{display:none}
+.vb{height:48px;border:0;border-radius:999px;background:#fff;color:#1f4fa8;cursor:pointer;padding:0 16px 0 10px;display:flex;align-items:center;gap:6px;font:700 16px Nunito,sans-serif;white-space:nowrap}.vb::after{content:"Voices on"}.vb[aria-pressed=false]::after{content:"Voices off"}.vb svg{width:28px;height:28px;display:block;fill:currentColor}.vb[aria-pressed=false] .waves{display:none}
 .host{cursor:pointer}
 .score{display:flex;gap:8px}
 .chip{background:rgba(0,0,0,.22);border-radius:14px;padding:6px 14px;text-align:center;min-width:76px}
@@ -56,8 +56,7 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0}
 .big small{font-size:.42em;font-weight:600;margin-left:2px}
 .oth{font-size:13px;color:#5b6b64;white-space:nowrap}
 .cubes{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:14px;max-width:96%}
-.cube{width:11px;height:11px;border-radius:2px;background:#fff;border:1.5px solid #d9a800;box-shadow:inset -2px -2px 0 #ffe9a3}
-.cube.h{width:6px}
+.cube{width:17px;height:18px;display:block}.cu{display:block;overflow:hidden}.cu.h{width:9px}.key .cube{width:30px;height:32px}
 .back.ok{border-color:#7be0a5}.back.no{border-color:var(--tom)}
 .guess{position:relative;margin-top:22px;display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:14px 20px;align-items:center;background:rgba(0,0,0,.2);border-radius:18px;padding:10px 18px 10px 10px}
 .host{width:112px;height:112px;display:block}
@@ -149,7 +148,7 @@ footer{border-top:1.5px solid var(--line)}
   </div>
   <div>
    <h2>For grown-ups</h2>
-   <div class="key"><span class="cube"></span><span>One sugar cube is about 4g of sugar. Half cubes are rounded.</span></div>
+   <div class="key"><svg class="cube" viewBox="0 0 40 42" aria-hidden="true"><path d="M20 2l17 9-17 9L3 11z" fill="#fff"/><path d="M3 11l17 9v20L3 31z" fill="#f3e6c8"/><path d="M37 11l-17 9v20l17-9z" fill="#dcc48a"/><path d="M20 2l17 9v20l-17 9L3 31V11z" fill="none" stroke="#7a5a12" stroke-width="2" stroke-linejoin="round"/></svg><span>One sugar cube is about 4g of sugar. Half cubes are rounded.</span></div>
    <p><b>Not all sugar is the same.</b> Sugar inside whole fruit, vegetables and milk is fine for most people. <b>Free sugars</b> are the ones added to food and drinks, plus the sugar in juice, honey and syrups. These are the ones to cut down on.</p>
    <h3>Most free sugar per day (NHS guidance)</h3>
    <div class="lim">
@@ -170,7 +169,7 @@ footer{border-top:1.5px solid var(--line)}
 </section>
 
 <footer class="band">
- <div class="wrap muted">Based on the Higher or Lower Calorie Game from the Rowett Institute, University of Aberdeen. Works for ages 5 to 11 (CfE First and Second level). <a href="Higher_or_Lower_printable_pack.pdf" download>Download the printable card set (PDF)</a>.</div>
+ <div class="wrap muted">Based on the Higher or Lower Calorie Game from the Rowett Institute, University of Aberdeen. Works for ages 5 to 11 (CfE First and Second level). <a href="Higher_or_Lower_printable_pack.pdf" download>Download the printable card set (PDF)</a>.<br><span class="credit">Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute</span></div>
 </footer>
 
 <script>
@@ -251,11 +250,24 @@ var VOICES = (function(){
   function has(k){ return CLIPS.hasOwnProperty(k); }
   function stop(){ queue = []; if (player) player.pause(); }
   /* play the lines that exist, one after another. Returns false if there is nothing to play. */
-  function play(keys){ keys = [].concat(keys).filter(has); if (!keys.length) return false; stop(); if (on){ queue = keys; next(); } return true; }
+  function play(keys){ keys = [].concat(keys).filter(has); if (!keys.length) return false; if (window.speechSynthesis) speechSynthesis.cancel(); stop(); if (on){ queue = keys; next(); } return true; }
   /* Phones only allow sound that starts with a tap. A silent sound on the first tap lets later lines play. */
   document.addEventListener("click", function(){ if (on && sound() && !player.src){ player.src = SILENCE; var p = player.play(); if (p && p.catch) p.catch(function(){}); } }, {capture: true, once: true});
+  /* the clips that together say this text, in order: one clip for all of it, or one for each part. Empty if any part has no clip. */
+  var BY = null;
+  function plain(s){ return s.toLowerCase().replace(/[^a-z0-9%÷]+/g, " ").trim(); }
+  function said(text){
+    if (!BY){ BY = {}; Object.keys(CLIPS).forEach(function(k){ BY[plain(CLIPS[k].t)] = k; }); }
+    var parts = String(text).match(/[^.!?…:]+[.!?…:]*(?:\d+)?[”"]?/g) || [], out = [], i = 0;
+    while (i < parts.length){
+      if (!plain(parts[i])){ i++; continue; }
+      for (var j = parts.length; j > i; j--){ var k = BY[plain(parts.slice(i, j).join(""))]; if (k) break; }
+      if (!k) return []; out.push(k); i = j; k = "";
+    }
+    return out;
+  }
   return {
-    play: play, stop: stop, has: has,
+    play: play, stop: stop, has: has, said: said,
     /* play only if every line exists; otherwise return false, so the game can use another voice */
     all: function(keys){ return keys.every(has) && play(keys); },
     /* pick one of the lines that exist, not the same one twice in a row */
@@ -274,9 +286,12 @@ let S;
 const fresh=(mode)=>({mode:mode||"kcal",row:deal(),pos:0,res:[],right:0,total:0,streak:0,best:0});
 function deal(){const a=FOODS.map(f=>f.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,4)}
 const val=(f,m)=>m==="kcal"?f.kcal:f.sugar;
+/* these food names are plural: "do raisins have", "raisins have" */
+const MANY=["raisins","crisps","digestives","peanuts","carrots"],many=f=>MANY.includes(f.id);
 const unit=m=>m==="kcal"?"kcal":"g sugar";
 const fmt=(f,m)=>m==="kcal"?f.kcal+'<small>kcal</small>':f.sugar+'<small>g sugar</small>';
-function cubes(g){const n=Math.round(g/2)/2;let h="";for(let i=0;i<Math.floor(n);i++)h+='<span class="cube"></span>';if(n%1)h+='<span class="cube h"></span>';return h||'<span class="oth">less than half a cube</span>'}
+const CUBE=document.querySelector(".key .cube").outerHTML;
+function cubes(g){const n=Math.round(g/2)/2;let h="";for(let i=0;i<Math.floor(n);i++)h+='<span class="cu">'+CUBE+'</span>';if(n%1)h+='<span class="cu h">'+CUBE+'</span>';return h||'<span class="oth">less than half a cube</span>'}
 function svg(f){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+f.svg+'</svg>'}
 /* voices: Dougie and Neepy take turns to react; the lines are in the "voices" script above */
 const YES=["d_yes1","d_yes2","d_yes3","d_lovely","n_yum","n_yes1"],NO=["d_nope","n_nope"],INTRO=["d_hello","d_cards","n_facts"];
@@ -288,35 +303,42 @@ function render(){
  $("sc").textContent=S.right+"/"+S.total;$("st").textContent=S.streak;
  $("row").innerHTML=S.row.map((id,i)=>{const f=F[id],up=i<=S.pos,r=S.res[i];
   return '<div class="slot">'+(i<3?'<div class="arrow" aria-hidden="true">›</div>':'')+'<div class="card'+(up?' up':'')+'" aria-label="'+f.name+(up?', '+val(f,m)+' '+unit(m):', hidden')+'">'
-  +'<div class="face front'+(i===S.pos+1?' cur':'')+'"><div class="pic">'+svg(f)+'</div><div class="nm">'+f.name+'</div><div class="pt">'+f.portion+'</div></div>'
+  +'<div class="face front'+(i===S.pos+1&&!S.wait?' cur':'')+'"><div class="pic">'+svg(f)+'</div><div class="nm">'+f.name+'</div><div class="pt">'+f.portion+'</div></div>'
   +'<div class="face back'+(r===true?' ok':r===false?' no':'')+'"><div class="pic">'+svg(f)+'</div><div class="nm">'+f.name+'</div><div class="big">'+fmt(f,m)+'</div>'
   +(m==="sugar"?'<div class="cubes">'+cubes(f.sugar)+'</div><div class="oth">'+f.kcal+' kcal</div>':'<div class="oth">'+f.sugar+'g sugar</div><div class="cubes">'+cubes(f.sugar)+'</div>')+'</div></div></div>'}).join('');
  const done=S.pos>=3,a=F[S.row[S.pos]],b=F[S.row[S.pos+1]];
- if(done){const n=S.res.filter(x=>x===true).length;
+ if(S.wait){   /* the answer stays alone on screen until the player asks for the next question */
+  $("q").textContent=S.wait;
+  $("btns").innerHTML='<button class="b nx" id="nextQ">'+(done?'See my score':'Next question')+'</button>';
+ }else if(done){const n=S.res.filter(x=>x===true).length;
   $("q").innerHTML='Round over! You got <em>'+n+' out of 3</em>.';
   $("btns").innerHTML='<button class="b nx" id="again">Deal new cards</button>';
  }else{
-  $("q").innerHTML=m==="kcal"?'Does <em>'+b.name.toLowerCase()+'</em> have more or fewer calories than '+a.name.toLowerCase()+'?':'Does <em>'+b.name.toLowerCase()+'</em> have more or less sugar than '+a.name.toLowerCase()+'?';
+  $("q").innerHTML=(many(b)?'Do':'Does')+' <em>'+b.name.toLowerCase()+'</em> have more or '+(m==="kcal"?'fewer calories':'less sugar')+' than '+a.name.toLowerCase()+'?';
   $("btns").innerHTML='<button class="b hi" data-g="hi">▲ Higher</button><button class="b lo" data-g="lo">▼ Lower</button>';
  }
  drawBars();
 }
 function guess(g){
- if(S.pos>=3)return;const m=S.mode,a=F[S.row[S.pos]],b=F[S.row[S.pos+1]],va=val(a,m),vb=val(b,m);
+ if(S.pos>=3||S.wait)return;const m=S.mode,a=F[S.row[S.pos]],b=F[S.row[S.pos+1]],va=val(a,m),vb=val(b,m);
  const ok=va===vb||(g==="hi"?vb>va:vb<va);
  S.pos++;S.res[S.pos]=ok;S.total++;if(ok){S.right++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;
  const word=vb>va?"more":vb<va?(m==="kcal"?"fewer":"less"):"the same";
- $("fb").textContent=(ok?"Yes! ":"Not this time. ")+b.name+" has "+vb+" "+unit(m)+", "+word+" than "+a.name.toLowerCase()+" ("+va+").";
+ $("fb").textContent="";S.wait=(ok?"Yes! ":"Not this time. ")+b.name+(many(b)?" have ":" has ")+vb+" "+unit(m)+", "+word+" than "+a.name.toLowerCase()+" ("+va+").";
  const fa=$("fact");fa.innerHTML=svg(b)+'<p><b>'+b.name+':</b> '+b.fact+'</p><img src="'+CAST[ok?"neepyDance":"neepyTalk"]+'" alt="Neepy, a swede in a kilt" width="84" height="84">';fa.classList.add("on");
  host(ok?"celebrate":"oops");
- VOICES.play([VOICES.any(ok?YES:NO)].concat(S.pos>=3?"n_deal":[]));
- render();
+ VOICES.play([VOICES.any(ok?YES:NO)]);
+ render();$("nextQ").focus({preventScroll:true});
 }
 function drawBars(){const m=S.mode,mx=Math.max(...FOODS.map(f=>val(f,m)));
  $("bars").innerHTML=[...FOODS].sort((x,y)=>val(y,m)-val(x,m)).map(f=>'<div class="bar'+(m==="sugar"?' s':'')+'"><span>'+f.name+'</span><i style="width:'+Math.max(1,val(f,m)/mx*100)+'%"></i><b>'+val(f,m)+' '+(m==="kcal"?"kcal":"g")+'</b></div>').join('')}
-function setMode(m){if(m===S.mode)return;S=fresh(m);$("fb").textContent="New cards! Have a think with me.";host("think");$("fact").classList.remove("on");render()}
+/* calories and sugar are two separate games, so switching never loses a score */
+const SAVED={};
+function setMode(m){if(m===S.mode)return;SAVED[S.mode]=S;const old=S;S=SAVED[m]||fresh(m);$("fb").textContent=old.total?"Your "+(old.mode==="kcal"?"calories":"sugar")+" score is safe. Tap that button to go back to it.":"New cards! Have a think with me.";host("think");$("fact").classList.remove("on");VOICES.stop();render()}
+function nextQ(){S.wait="";$("fact").classList.remove("on");$("fb").textContent="";if(S.pos>=3)VOICES.play("n_deal");else{host("think");VOICES.stop()}render()}
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
  if(t.dataset.g)guess(t.dataset.g);
+ else if(t.id==="nextQ")nextQ();
  else if(t.id==="again"){const k={right:S.right,total:S.total,streak:S.streak,best:S.best};S=Object.assign(fresh(S.mode),k);$("fb").textContent="New cards! Have a think with me.";host("think");$("fact").classList.remove("on");VOICES.stop();render()}
  else if(t.id==="bVoice"){VOICES.set(!VOICES.isOn());t.setAttribute("aria-pressed",VOICES.isOn());VOICES.play(INTRO)}
  else if(t.id==="m-kcal")setMode("kcal");else if(t.id==="m-sugar")setMode("sugar");});

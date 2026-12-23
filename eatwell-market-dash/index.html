@@ -39,7 +39,9 @@ svg{flex:none}
 .chip span{font-size:14px;color:#d6efe1}
 .tools{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
 .ib{width:50px;height:50px;border:0;border-radius:14px;background:rgba(29,43,38,.75);color:#fff;cursor:pointer;display:grid;place-items:center;position:relative}
-.ib.off::after{content:"";position:absolute;left:10px;right:10px;top:50%;height:4px;border-radius:2px;background:#ff8a6b;transform:rotate(-40deg)}
+.ib[aria-pressed]{width:auto;min-width:62px;padding:3px 6px;font:700 12px/1.1 Andika,sans-serif}
+#bVoice::after{content:"Voices on"}#bVoice.off::after{content:"Voices off"}#bSound::after{content:"Sounds on"}#bSound.off::after{content:"Sounds off"}
+.ib.off svg{opacity:.4}
 .ib[hidden]{display:none}
 .ib:focus-visible,.btn:focus-visible,.lv:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 #joy{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.7);pointer-events:none}
@@ -62,7 +64,15 @@ svg{flex:none}
 #fName{font:700 24px/1.2 Andika,sans-serif}
 #fGroup{color:#fff;border-radius:999px;padding:2px 12px;font-weight:700;font-size:16px}
 #fText{margin:0;font-size:18px;line-height:1.4}
-#hint{position:absolute;left:50%;top:76px;transform:translate(-50%,-12px);opacity:0;max-width:calc(100% - 20px);background:#fff;border:5px solid var(--sun);border-radius:20px;padding:8px 16px;display:flex;align-items:center;gap:10px;font-size:20px;line-height:1.25;transition:opacity .2s,transform .2s;pointer-events:none;z-index:2}
+/* what Dougie is holding: stays until the food is in a stall */
+#carry{position:absolute;left:50%;top:78px;transform:translateX(-50%);background:#fff;border-radius:16px;padding:4px 16px;display:flex;align-items:center;gap:8px;font-size:18px;white-space:nowrap;pointer-events:none;z-index:2;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+@media(max-width:560px){#carry{top:134px;font-size:16px;padding:4px 10px}#carry b{font-size:18px}#carry span:last-child{display:none}#hint{top:196px!important}}
+#carry[hidden]{display:none}#carry i{display:block;height:44px}#carry b{font-size:21px}
+/* pictures at the edge of the screen for stalls you cannot see */
+#edges button{position:absolute;left:0;top:0;border:0;background:none;padding:0;cursor:pointer;z-index:1}
+#edges button[hidden]{display:none}#edges .badge{box-shadow:0 3px 0 rgba(0,0,0,.2)}
+#edges u{position:absolute;left:50%;top:50%;width:0;height:0}#edges u::after{content:"";position:absolute;left:46px;top:-11px;border:11px solid transparent;border-left:16px solid var(--c);border-right:0}
+#hint{position:absolute;left:50%;top:142px;transform:translate(-50%,-12px);opacity:0;max-width:calc(100% - 20px);background:#fff;border:5px solid var(--sun);border-radius:20px;padding:8px 16px;display:flex;align-items:center;gap:10px;font-size:20px;line-height:1.25;transition:opacity .2s,transform .2s;pointer-events:none;z-index:2}
 #hint.on{opacity:1;transform:translate(-50%,0)}
 #hint .hp svg{display:block}
 #hint .q{font:600 44px/1 Fredoka;color:var(--sun)}
@@ -160,7 +170,6 @@ h2.s{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 10px}
       <div class="chip"><b id="hLevel">1</b><span>level</span></div>
       <div class="chip"><b id="hSorted">0/6</b><span>sorted</span></div>
       <div class="chip"><b id="hScore">0</b><span>points</span></div>
-      <div class="chip ctime"><b id="hTime">0:00</b><span>time</span></div>
     </div>
     <div class="tools">
       <button class="ib" id="bVoice" aria-label="Voices on" aria-pressed="true" title="Voices"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="9" cy="8" r="4" fill="currentColor"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7z" fill="currentColor"/><path d="M17 6q2 2 0 4M19.5 4q4 4 0 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
@@ -170,6 +179,8 @@ h2.s{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 10px}
     </div>
   </div>
 
+  <div id="carry" role="status" hidden><span>You are carrying:</span><i id="cPic"></i><b id="cName"></b><span>Which stall?</span></div>
+  <div id="edges"></div>
   <div id="hint" role="status" aria-live="polite"></div>
   <div id="banner" aria-hidden="true"><img class="who" src="img/dougie_present.svg" alt="" style="margin:-6px auto 0"><div id="bNum">Level 1</div><div id="bTitle"></div><div id="bStalls"></div></div>
   <div id="joy" hidden><div id="knob"></div></div>
@@ -188,11 +199,11 @@ h2.s{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 10px}
         <div><h2>Help Dougie sort the market!</h2><p><button class="btn alt sm" id="listen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 9q2 3 0 6M18 6q4 6 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Listen</button></p></div>
         <img class="who np" src="img/neepy_wave.svg" alt="Neepy, a swede in a kilt" width="84" height="84">
       </div>
-      <p id="howSay" hidden>Help Dougie sort the market! Move Dougie by dragging on the screen, or with the arrow keys. Walk into a food to pick it up. Then take it to the stall where it belongs. Look at the pictures on the stalls to help you. If you get stuck, Neepy will point the way. Choose level 1 to start.</p>
+      <p id="howSay" hidden>Help Dougie sort the market! Tap a food, and Dougie walks to it. You can also drag on the screen, or use the arrow keys. Then tap the right stall. Look at the pictures on the stalls to help you.</p>
       <ol class="how">
-        <li><span class="pic"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#e6f2ff" stroke="#9cc3e6" stroke-width="3"/><circle cx="40" cy="26" r="11" fill="#fff" stroke="#1d2b26" stroke-width="2.5"/><path d="M14 32h-6M50 32h6M32 14V8M32 50v6" stroke="#ff5a36" stroke-width="3" stroke-linecap="round"/></svg></span>Drag or use arrow keys to move Dougie</li>
-        <li><span class="pic" id="stepFood"></span>Walk into a food</li>
-        <li><span class="pic" id="stepStall"></span>Take it to the right stall</li>
+        <li><span class="pic"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#e6f2ff" stroke="#9cc3e6" stroke-width="3"/><circle cx="40" cy="26" r="11" fill="#fff" stroke="#1d2b26" stroke-width="2.5"/><path d="M14 32h-6M50 32h6M32 14V8M32 50v6" stroke="#ff5a36" stroke-width="3" stroke-linecap="round"/></svg></span>Tap where Dougie should go. You can also drag, or use the arrow keys</li>
+        <li><span class="pic" id="stepFood"></span>Tap a food to pick it up</li>
+        <li><span class="pic" id="stepStall"></span>Tap the right stall to take it there</li>
       </ol>
       <div class="lhead"><h3>Choose a level</h3><button class="link" id="unlock">Grown-ups: open all levels</button></div>
       <div id="levels"></div>
@@ -215,7 +226,7 @@ h2.s{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 10px}
         <img class="who np" src="img/neepy_dance.svg" alt="Neepy dancing" width="84" height="84">
       </div>
       <p id="eMsg"></p>
-      <div class="stats"><div><b id="eScore">0</b>points</div><div><b id="eTime">0s</b>time</div><div><b id="eMiss">0</b>wrong stalls</div></div>
+      <div class="stats"><div><b id="eScore">0</b>points</div><div><b id="eTime">0s</b>time, just for fun</div><div><b id="eMiss">0</b>wrong stalls</div></div>
       <div class="row" style="margin:12px 0"><button class="btn" id="next">Next level ➜</button><button class="btn alt" id="again">Play again</button><button class="btn alt" id="menu">Levels</button></div>
       <div id="eGroups" class="egs"></div>
     </div>
@@ -228,7 +239,7 @@ h2.s{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 10px}
   <div class="cols">
     <div>
       <h2 class="s">For grown-ups</h2>
-      <p>Children play as Dougie the Seagull Scientist, with help from Neepy, a swede in a kilt. Each stall in the market is one food group from the UK Eatwell Guide. Children pick up foods and take them to the right stall. Every correct food shows a short fact, and a wrong stall gives a picture hint. If they are still stuck, a yellow arrow and Neepy point the way.</p>
+      <p>Children play as Dougie the Seagull Scientist, with help from Neepy, a swede in a kilt. Each stall in the market is one food group from the UK Eatwell Guide. Children pick up foods and take them to the right stall. There is no time limit, and being quick does not change the stars. Every correct food shows a short fact, and a wrong stall gives a picture hint. If they are still stuck, a yellow arrow and Neepy point the way.</p>
       <p>Young children don't need to read: stall signs show pictures, hints use pictures, and Neepy says the name of each food and its stall.</p>
       <ul class="lvtable">
         <li><b>1</b><span>Everyday or treat? Fruit &amp; veg or eat less often, with very familiar foods.</span></li>
@@ -251,7 +262,7 @@ h2.s{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 10px}
   </div>
 </section>
 </main>
-<p class="foot">Made for the Rowett Institute, University of Aberdeen. 3D graphics by three.js (MIT licence). Fonts: Andika and Fredoka (SIL Open Font Licence).</p>
+<p class="foot"><span class="credit">Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute</span>. Rowett Institute, University of Aberdeen. 3D graphics by three.js (MIT licence). Fonts: Andika and Fredoka (SIL Open Font Licence).</p>
 
 <script src="js/three.min.js"></script>
 <script src="js/foods.js"></script>
