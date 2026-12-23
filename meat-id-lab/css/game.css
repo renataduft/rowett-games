@@ -171,3 +171,17 @@ button.ref-row:hover{background:#f3faf8}
 .talk summary{cursor:pointer;font-family:Fredoka,sans-serif;font-weight:600;font-size:1.15rem;color:var(--teal-d);min-height:44px;display:flex;align-items:center}
 .talk ul{margin:.3rem 0 .2rem;padding-left:1.3rem}
 .talk li{margin:.25rem 0}
+
+/* the two sound buttons always say what they do and if they are on */
+.icon-btn[aria-pressed]{width:auto;padding:0 .8rem;display:flex;gap:.4rem;align-items:center;font-weight:700;font-size:.95rem;white-space:nowrap}
+.icon-btn[aria-pressed] svg{width:26px;height:26px;fill:currentColor;flex:none}
+.icon-btn[aria-pressed=false]{opacity:1;background:rgba(0,0,0,.35)}.icon-btn[aria-pressed=false] svg{opacity:.4}
+#bSound::after{content:"Sounds on"}#bSound[aria-pressed=false]::after{content:"Sounds off"}
+#bVoice::after{content:"Voices on"}#bVoice[aria-pressed=false]::after{content:"Voices off"}
+@media (max-width:640px){.icon-btn[aria-pressed]{flex-direction:column;justify-content:center;gap:0;padding:0 .4rem;font-size:.7rem;line-height:1.1}.icon-btn[aria-pressed] svg{width:22px;height:22px}}
+/* level 1: big beads */
+.beads.big{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.beads.big .bead{width:100%;height:auto;aspect-ratio:1;font-size:1.3rem}
+.target-box .beads.big{max-width:520px;margin:0 auto}.target-label{text-align:center}
+.feedback .beads{justify-content:center;margin:.4rem 0}
+[hidden]{display:none!important}

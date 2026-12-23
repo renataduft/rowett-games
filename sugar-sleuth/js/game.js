@@ -46,7 +46,7 @@ function pickVoice(){
 function say(text, keys){
   if (window.speechSynthesis) speechSynthesis.cancel();
   VOICES.stop();
-  if (!VOICES.isOn() || (keys && VOICES.all(keys)) || !text || !voice.ok) return;
+  if (!VOICES.isOn() || (keys && keys.length && VOICES.all(keys)) || !text || !voice.ok) return;
   try { var u = new SpeechSynthesisUtterance(text); u.voice = voice.v; u.lang = voice.v.lang; u.rate = 0.92; u.pitch = 1; speechSynthesis.speak(u); } catch(e){}
 }
 if (window.speechSynthesis){ pickVoice(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", pickVoice); }
@@ -107,24 +107,24 @@ function startLevel(id){
 }
 function startRound(){
   var f = game.items[game.i], L = levelById(game.level);
-  game.n = 0; game.f = f;
+  game.n = null; game.f = f; game.tries = 0; game.close = false; game.last = undefined;   /* n is null until the player taps + or − */
   show("sRound", L.id + ". " + L.name);
   dots("prog", game.items.length, game.i);
   $("foodPic").innerHTML = pic(f.id);
   $("foodName").textContent = f.name;
   $("foodPortion").textContent = portionText(f);
   $("step1").hidden = false; $("step2").hidden = true;
-  $("clue").hidden = true; $("clueBtn").hidden = false; $("clue").textContent = f.clue;
+  $("clueBox").hidden = true; $("clueBtn").hidden = false;
   drawGuess();
   say(f.name + ". How many sugar cubes?", ["d_food_" + f.id, "d_cubes"].filter(VOICES.has));
 }
 function drawGuess(added){
-  $("count").textContent = game.n;
-  $("pile").innerHTML = game.n ? cubePile(game.n) : '<span class="empty">Tap + to add cubes. Leave it at 0 if you think there is no sugar.</span>';
+  $("count").textContent = game.n === null ? "?" : game.n;
+  $("pile").innerHTML = game.n ? cubePile(game.n) : '<span class="empty">' + (game.n === null ? "Tap + to add cubes. Tap − if you think there is no sugar." : "No sugar at all? Tap Check, or tap + to add cubes.") + '</span>';
   if (added) $("pile").lastChild.classList.add("pop");
-  $("minus").disabled = game.n <= 0; $("plus").disabled = game.n >= MAX_GUESS;
+  $("minus").disabled = game.n === 0; $("plus").disabled = game.n >= MAX_GUESS; $("check").disabled = game.n === null || game.n === game.last;
 }
-function step(d){ var n = game.n + d; if (n < 0 || n > MAX_GUESS) return; game.n = n; drawGuess(d > 0); }
+function step(d){ var n = game.n === null ? Math.max(0, d) : game.n + d; if (n < 0 || n > MAX_GUESS) return; game.n = n; drawGuess(d > 0); }
 
 function limitText(f, n){
   if (f.sugarKind === "natural") return "Natural sugar like this does not count towards the daily limit for free sugars.";
@@ -134,25 +134,41 @@ function limitText(f, n){
   return t + (g >= CHILD.g / 2 ? "This is at least half of that." : "This uses up some of them.");
 }
 function checkGuess(){
-  var f = game.f, real = cubesIn(f), diff = Math.abs(game.n - real), pts = diff <= 0.5 ? 2 : diff <= 2 ? 1 : 0;
+  var f = game.f, real = cubesIn(f), diff = Math.abs(game.n - real), spot = diff <= 0.5;
+  if (!spot && !game.tries){   /* one more go, with a hint from Neepy */
+    game.tries = 1; game.close = diff <= 2; game.last = game.n; beep(false);
+    neepy(["Not quite!", (diff > 5 ? "There are a lot " : "There are ") + (game.n < real ? "more" : "fewer") + " cubes than that.", "Have one more guess!"].join(" "));
+    drawGuess(); return;
+  }
+  /* 2 points on the first try. 1 point on the second try, or for being close. */
+  var pts = spot ? (game.tries ? 1 : 2) : diff <= 2 || game.close ? 1 : 0;
   game.points += pts; beep(pts > 0);
   $("step1").hidden = true; $("step2").hidden = false;
-  var head = pts === 2 ? "Spot on, detective!" : pts === 1 ? "So close!" : game.n < real ? "More than you thought!" : "Less than you thought!";
+  var head = spot ? "Spot on, detective!" : diff <= 2 ? "So close!" : game.n < real ? "More than you thought!" : "Less than you thought!";
   var amount = real === 0 ? "There is almost no sugar in here." : "It has " + (Number.isInteger(real) ? "" : "about ") + cubeText(real) + " of sugar.";
   $("res").textContent = head + " " + amount + " You guessed " + game.n + ".";
-  $("dougie").src = "img/dougie_" + (pts === 2 ? "celebrate" : pts === 1 ? "idea" : "oops") + ".svg";
+  $("dougie").src = "img/dougie_" + (spot ? "celebrate" : diff <= 2 ? "idea" : "oops") + ".svg";
   $("kind").textContent = KIND[f.sugarKind]; $("kind").className = "kind " + f.sugarKind; $("kind").hidden = real === 0;
   $("ansPile").innerHTML = real ? cubePile(real, f.sugarKind) : '<span class="empty">Less than half a cube</span>';
   var lt = limitText(f, real); $("limitLine").textContent = lt; $("limitLine").hidden = !lt;
   $("fact").textContent = f.fact;
   $("askLight").textContent = "What colour is the sugars light?";
+  lightKey(f);
   $("label").innerHTML = labelHtml(f, {hide: "sugar", mark: "sugar"});
   $("lights").hidden = false;
   document.querySelectorAll(".lt").forEach(function(b){ b.disabled = false; b.classList.remove("right"); });
   $("explain").hidden = true; $("next").hidden = true;
   reveal("step2");
-  say(head + " " + (real === 0 ? "Almost no sugar." : cubeText(real).replace(/(\d)½/, "$1 and a half").replace("½ a", "half a") + "."), [pts === 2 ? VOICES.any(["d_yes1", "d_lovely"]) : pts === 1 ? "d_close" : game.n < real ? "d_more" : "d_less"]);
+  say(head + " " + (real === 0 ? "Almost no sugar." : cubeText(real).replace(/(\d)½/, "$1 and a half").replace("½ a", "half a") + "."), [spot ? VOICES.any(["d_yes1", "d_lovely"]) : diff <= 2 ? "d_close" : game.n < real ? "d_more" : "d_less"].concat(taught ? [] : VOICES.said(LESSON)));
 }
+/* the rule stays on screen for every question; Neepy explains it the first time */
+var taught = false, LESSON = "Food labels have a traffic light for sugar! Find the sugars number for every 100 grams or millilitres. Then use the key. Green is low, amber is medium and red is high.";
+function lightKey(f){
+  var t = (f.drink ? LIMIT.drink : LIMIT.food), u = unitOf(f), a = t.per100.sugar;
+  $("lkey").innerHTML = '<b>Sugars in every 100' + u + '</b><span class="k-green">' + a[0] + 'g or less</span><span class="k-amber">up to ' + a[1] + 'g</span><span class="k-red">more than ' + a[1] + 'g</span><small>Big portions: more than ' + t.portion.sugar + 'g in one portion is red too.</small>';
+  $("lesson").hidden = taught; $("lessonText").textContent = LESSON;
+}
+function neepy(text){ $("clueBox").hidden = false; $("clue").textContent = text; say(text, VOICES.said(text)); }
 function whyColour(f){
   var c = light(f, "sugar"), u = "100" + unitOf(f), L = (f.drink ? LIMIT.drink : LIMIT.food), t = L.per100.sugar, v = fmt(f.per100.sugar, "sugar");
   if (redByPortion(f, "sugar")) return "There is " + v + " in " + u + ", which would be amber. But the whole portion has " + fmt(inPortion(f, "sugar"), "sugar") + ", and more than " + L.portion.sugar + "g in one portion turns the light red.";
@@ -163,6 +179,7 @@ function whyColour(f){
 function pickLight(c){
   var f = game.f, real = light(f, "sugar"), ok = c === real;
   if (ok) game.points++; beep(ok);
+  taught = true;
   document.querySelectorAll(".lt").forEach(function(b){ b.disabled = true; b.classList.toggle("right", b.getAttribute("data-c") === real); });
   $("label").innerHTML = labelHtml(f, {mark: "sugar"});
   $("askLight").textContent = (ok ? "Yes, it is " : "Not this time. It is ") + real + "!";
@@ -254,7 +271,7 @@ $("tPrev").onclick = function(){ moveTalk(-1); };
 $("tNext").onclick = function(){ moveTalk(1); };
 $("minus").onclick = function(){ step(-1); };
 $("plus").onclick = function(){ step(1); };
-$("clueBtn").onclick = function(){ this.hidden = true; $("clue").hidden = false; say(game.f.clue); };
+$("clueBtn").onclick = function(){ this.hidden = true; neepy(game.f.clue); };
 $("check").onclick = checkGuess;
 document.querySelectorAll(".lt").forEach(function(b){ b.onclick = function(){ pickLight(b.getAttribute("data-c")); }; });
 $("eAgain").onclick = function(){ startLevel(game.level); };

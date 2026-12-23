@@ -15,8 +15,8 @@
   <div class="topbar">
     <button class="icon-btn" id="bHome" aria-label="Home" title="Home">🏠</button>
     <div class="top-title" id="topTitle">Move-o-Meter</div>
-    <button class="icon-btn" id="bSound" aria-label="Sound on" title="Sound">🔔</button>
-    <button class="icon-btn" id="bVoice" aria-label="Voices on" title="Voices">🔊</button>
+    <button class="icon-btn" id="bSound" aria-label="Sound effects" aria-pressed="true" title="Sound effects"><svg viewBox="0 0 24 24"><path d="M9 3v11.200A4 4 0 1 0 11 18V8h7V3z"/></svg></button>
+    <button class="icon-btn" id="bVoice" aria-label="Voices" aria-pressed="true" title="Voices"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
 
   <!-- HOME -->
@@ -42,7 +42,7 @@
   <section class="screen" id="sLevels">
     <h2 class="screen-h">Choose your level</h2>
     <div class="levels" id="levelList"></div>
-    <p class="note">All the numbers are for an adult who weighs 70 kg. Children use less energy because their bodies are smaller.</p>
+    <p class="note">All the numbers are for one adult who weighs 70 kg. That is as heavy as 70 one-litre bottles of water. Children use less energy because their bodies are smaller.</p>
   </section>
 
   <!-- WHY -->
@@ -66,6 +66,7 @@
         <div class="step" id="step1">
           <div class="says"><img src="img/dougie_think.svg" alt="Dougie the Seagull Scientist"><div class="ask" id="ask1">How much energy does an adult use in 1 hour?</div></div>
           <div class="choices" id="choices"></div>
+          <p class="anchor" id="anchor"></p>
         </div>
         <!-- step 1 reveal + step 2: food -->
         <div class="step" id="step2" hidden>
@@ -114,7 +115,7 @@
       <p id="endText"></p>
       <h3 class="ladder-h">⚡ Energy used in 1 hour</h3>
       <div class="ladder" id="ladder"></div>
-      <p class="note dark">Numbers for an adult who weighs 70 kg. Food is fuel for living, growing and moving, never something you have to earn.</p>
+      <p class="note dark">Numbers for an adult who weighs 70 kg (as heavy as 70 one-litre bottles of water). Food is fuel for living, growing and moving, never something you have to earn.</p>
       <button class="big-btn talk-btn" id="eTalk">💬 Talk about it with your class or family</button>
       <div class="row-btns">
         <button class="big-btn" id="eNext">Next level ▶</button>

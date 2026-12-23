@@ -40,6 +40,8 @@ function score(v){
 }
 function pickVoice(){ var bs = -1; voice = null; speechSynthesis.getVoices().forEach(function(v){ var s = score(v); if (s > bs){ bs = s; voice = v; } }); document.body.classList.toggle("can-speak", !!voice); }
 function speak(text){ if (!voice) return; VOICES.stop(); speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = .92; speechSynthesis.speak(u); }
+/* the recorded line for this text if there is one, otherwise the voice built into the device */
+function read(text){ var k = VOICES.said(text); if (k.length && VOICES.isOn()){ if (window.speechSynthesis) speechSynthesis.cancel(); VOICES.play(k); } else speak(text); }
 function hush(){ VOICES.stop(); if (window.speechSynthesis) speechSynthesis.cancel(); }
 if (window.speechSynthesis){ pickVoice(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", pickVoice); }
 
@@ -92,13 +94,13 @@ function makeLab(m){
     pic: function(html){ $("stage").innerHTML = html; },
     panel: function(who, text, html){
       $("side").innerHTML = '<div class="speech"><img src="img/' + who + '.svg" alt="' + (who[0] === "d" ? "Dougie" : "Neepy") + '"><div class="bubble"><p id="sayText">' + esc(text) + '</p><button class="ear" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>' + (html ? '<div class="controls">' + html + '</div>' : "");
-      hush(); $("side").querySelector(".ear").onclick = function(){ speak(text); };
+      hush(); var k = VOICES.said(text), ear = $("side").querySelector(".ear"); ear.classList.toggle("ready", k.length > 0); ear.onclick = function(){ read(text); }; VOICES.play(k);
       return $("side");
     },
     /* react: lines to choose from; left out, the pose decides */
     say: function(who, text, btn, react){
       lab.panel(who, text, '<div class="row-btns"><button class="big-btn" id="nextBtn">' + (btn || "Next") + '</button></div>');
-      VOICES.play(VOICES.any(react || REACT[who] || []));
+      VOICES.play([VOICES.any(react || REACT[who] || [])].concat(VOICES.said(text)));
       $("nextBtn").focus({preventScroll: true});
       return lab.until(function(done){ $("nextBtn").onclick = function(){ done(); }; });
     },
@@ -108,10 +110,12 @@ function makeLab(m){
       lab.panel(S() ? "dougie_think" : "neepy_think", Q.q, (Q.table || "") + '<div class="opts">' + opts.map(function(o, i){ return '<button class="opt" data-i="' + i + '">' + esc(o.t) + '</button>'; }).join("") + '</div><p class="hint" id="qHint" aria-live="polite"></p>');
       await lab.until(function(done){ document.querySelectorAll("#side .opt").forEach(function(b){ b.onclick = function(){ var o = opts[+b.dataset.i]; if (o.ok) return done(); clean = false; b.disabled = true; beep(0); VOICES.play(VOICES.any(NO[S() ? "d" : "n"])); $("qHint").textContent = o.why || "Not that one. Try again."; }; }); });
       lab.score(clean); beep(1);
-      await lab.say(Q.pose || (clean ? "dougie_celebrate" : "dougie_idea"), Q.ok, "", YES);
+      /* Junior answers come from Neepy, whose voice covers every line */
+      if (S()) await lab.say(Q.pose || (clean ? "dougie_celebrate" : "dougie_idea"), Q.ok, "", YES);
+      else await lab.say(clean ? "neepy_dance" : "neepy_talk", Q.ok, "", REACT.neepy_dance);
     },
     choose: function(who, text, html, sel){ lab.panel(who, text, html); return lab.until(function(done){ document.querySelectorAll("#side " + sel).forEach(function(b){ b.onclick = function(){ done(b.dataset.v); }; }); }); },
-    poll: async function(q, opts, after){ await lab.choose("neepy_think", q, '<div class="opts">' + opts.map(function(o){ return '<button class="opt" data-v="1">' + esc(o) + '</button>'; }).join("") + '</div>', ".opt"); beep(2); await lab.say("dougie_idea", after); }
+    poll: async function(q, opts, after){ await lab.choose("neepy_think", q, '<div class="opts">' + opts.map(function(o){ return '<button class="opt" data-v="1">' + esc(o) + '</button>'; }).join("") + '</div>', ".opt"); beep(2); await lab.say(S() ? "dougie_idea" : "neepy_talk", after); }
   };
   return lab;
 }

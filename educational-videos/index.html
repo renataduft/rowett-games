@@ -14,7 +14,11 @@
   .video{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:2rem}
   .video h2{margin:.2rem 0 .4rem;font-size:1.4rem}
   .meta{font-size:.9rem;color:#2f6fb3;font-weight:600;margin-bottom:1rem}
-  video{width:100%;height:auto;border-radius:10px;background:#000}
+  /* the player is taller than the film, so the buttons sit under the captions and never cover them */
+  .frame{position:relative;padding-bottom:calc(56.25% + 76px);border-radius:10px;overflow:hidden;background:#000}
+  video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top}
+  video:fullscreen{object-position:center}
+  .soon{border:2px dashed #2f6fb3;border-radius:14px;padding:1.2rem 1.5rem;text-align:center;margin-bottom:2rem}.soon h2{margin:0 0 .3rem;font-size:1.3rem}.soon p{margin:0}
   .btns{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
   a.btn{display:inline-block;padding:.6rem 1.05rem;border-radius:999px;background:#2f6fb3;color:#fff;text-decoration:none;font-weight:600}
   a.btn.alt{background:#e6eef8;color:#1f4f85}
@@ -33,15 +37,20 @@
 <main>
   <section class="video" id="insulin-resistance">
     <h2>Dougie explains: what is insulin resistance?</h2>
-    <div class="meta">2 min 34 s · Captions on screen · For everyone</div>
-    <video controls preload="metadata" playsinline poster="insulin-resistance-poster.jpg">
+    <div class="meta">2 min 34 s · Captions on screen · Ages 10 and over, families and classrooms</div>
+    <div class="frame"><video controls preload="metadata" playsinline poster="insulin-resistance-poster.jpg">
       <source src="insulin-resistance.mp4" type="video/mp4">
       Your browser can't play this video. <a href="insulin-resistance.mp4">Download it here</a>.
-    </video>
+    </video></div>
     <p>Your body works like a busy harbour. Fuel boats (glucose) need keys (insulin) to get into the warehouses (your cells). When the locks get stiff, that's insulin resistance. Find out what makes the locks stiff, and how moving, fibre and good sleep help keep the doors working.</p>
     <div class="btns">
       <a class="btn" href="insulin-resistance.mp4" download>Download video (MP4)</a>
       <a class="btn alt" href="insulin-resistance.en.vtt" download>Captions file (VTT)</a>
+    </div>
+    <p><b>Play next:</b> the video says that moving and what we eat both help. Try them in a game.</p>
+    <div class="btns">
+      <a class="btn" href="../move-o-meter/">Move-o-Meter: how much energy does moving use?</a>
+      <a class="btn" href="../sugar-sleuth/">Sugar Sleuth: find the hidden sugar</a>
     </div>
     <details>
       <summary>Read the script</summary>
@@ -86,6 +95,7 @@
     <p class="credit">This video is for general education, not medical advice. If you are worried about your blood sugar, talk to your GP or practice nurse.<br>
     Neepy's voice: synthetic, made with Piper TTS, trained on the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0).</p>
   </section>
+  <section class="soon"><h2>More videos coming soon</h2><p>Dougie and Neepy are working on the next one.</p></section>
 </main>
 <footer>From the Rowett Institute, University of Aberdeen.</footer>
 </body>

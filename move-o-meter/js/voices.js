@@ -67,11 +67,24 @@ var VOICES = (function(){
   function has(k){ return CLIPS.hasOwnProperty(k); }
   function stop(){ queue = []; if (player) player.pause(); }
   /* play the lines that exist, one after another. Returns false if there is nothing to play. */
-  function play(keys){ keys = [].concat(keys).filter(has); if (!keys.length) return false; stop(); if (on){ queue = keys; next(); } return true; }
+  function play(keys){ keys = [].concat(keys).filter(has); if (!keys.length) return false; if (window.speechSynthesis) speechSynthesis.cancel(); stop(); if (on){ queue = keys; next(); } return true; }
   /* Phones only allow sound that starts with a tap. A silent sound on the first tap lets later lines play. */
   document.addEventListener("click", function(){ if (on && sound() && !player.src){ player.src = SILENCE; var p = player.play(); if (p && p.catch) p.catch(function(){}); } }, {capture: true, once: true});
+  /* the clips that together say this text, in order: one clip for all of it, or one for each part. Empty if any part has no clip. */
+  var BY = null;
+  function plain(s){ return s.toLowerCase().replace(/[^a-z0-9%÷]+/g, " ").trim(); }
+  function said(text){
+    if (!BY){ BY = {}; Object.keys(CLIPS).forEach(function(k){ BY[plain(CLIPS[k].t)] = k; }); }
+    var parts = String(text).match(/[^.!?…:]+[.!?…:]*(?:\d+)?[”"]?/g) || [], out = [], i = 0;
+    while (i < parts.length){
+      if (!plain(parts[i])){ i++; continue; }
+      for (var j = parts.length; j > i; j--){ var k = BY[plain(parts.slice(i, j).join(""))]; if (k) break; }
+      if (!k) return []; out.push(k); i = j; k = "";
+    }
+    return out;
+  }
   return {
-    play: play, stop: stop, has: has,
+    play: play, stop: stop, has: has, said: said,
     /* play only if every line exists; otherwise return false, so the game can use another voice */
     all: function(keys){ return keys.every(has) && play(keys); },
     /* pick one of the lines that exist, not the same one twice in a row */

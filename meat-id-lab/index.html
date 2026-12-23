@@ -17,8 +17,8 @@
     <button class="icon-btn" id="bHome" aria-label="Home" title="Home">🏠</button>
     <div class="top-title" id="topTitle">Meat ID Lab</div>
     <button class="icon-btn" id="bRef" aria-label="Open the MEATiCode" title="MEATiCode" hidden>📖</button>
-    <button class="icon-btn" id="bSound" aria-label="Sound on" title="Sound">🔔</button>
-    <button class="icon-btn" id="bVoice" aria-label="Read aloud on" title="Read aloud" hidden>🔊</button>
+    <button class="icon-btn" id="bSound" aria-label="Sound effects" aria-pressed="true" title="Sound effects"><svg viewBox="0 0 24 24"><path d="M9 3v11.200A4 4 0 1 0 11 18V8h7V3z"/></svg></button>
+    <button class="icon-btn" id="bVoice" aria-label="Voices" aria-pressed="true" title="Voices"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
 
   <!-- HOME -->
@@ -67,10 +67,10 @@
     <div class="progress" id="mProg"></div>
     <div class="bubble-row">
       <img class="mini-cow" src="assets/detective.jpg" alt="">
-      <div class="bubble" id="mAsk">Which animal has the same fingerprint?</div>
+      <div class="bubble" id="mAsk">Which animal has the same colours, in the same order?</div>
     </div>
     <div class="target-box">
-      <div class="target-label">🔬 Fingerprint found in the food</div>
+      <div class="target-label">🔬 Protein fingerprint found in the food</div>
       <div id="mTarget"></div>
     </div>
     <div class="choices" id="mChoices"></div>
@@ -109,6 +109,7 @@
   </div>
 </div>
 <script src="js/data.js"></script>
+<script src="js/voices.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

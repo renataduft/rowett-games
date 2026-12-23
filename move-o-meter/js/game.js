@@ -75,7 +75,6 @@ function minutes(m){
   var h = Math.floor(m / 60), r = m % 60;
   return (h ? h + (h === 1 ? " hour" : " hours") : "") + (h && r ? " and " : "") + (r ? r + " minutes" : "");
 }
-function flames(k){ var n = Math.max(1, Math.min(6, Math.round(k / 120))); return new Array(n + 1).join("🔥"); }
 var METER_MAX = 800;
 
 /* ---------- saved stars ---------- */
@@ -133,9 +132,12 @@ function startRound(){
   $("actName").textContent = a.name;
   $("step1").hidden = false; $("step2").hidden = true; $("step3").hidden = true;
   $("ask1").textContent = "How much energy does an adult use in 1 hour of " + low(a) + "?";
+  /* a mark on every bar to compare with. Sleeping and watching TV use the same energy, so they get another one. */
+  var mark = a.met <= 1 ? {t: "walking fast", k: 336} : {t: "sleeping", k: 70};
   $("choices").innerHTML = makeChoices(k).map(function(v){
-    return '<button class="choice" data-v="' + v + '"><b>' + v + ' kcal</b><span class="flames" aria-hidden="true">' + flames(v) + '</span></button>';
+    return '<button class="choice" data-v="' + v + '"><b>' + v + ' kcal</b><span class="c-scale" aria-hidden="true"><i style="width:' + Math.min(100, v / METER_MAX * 100) + '%"></i><u style="left:' + (mark.k / METER_MAX * 100) + '%"></u></span></button>';
   }).join("");
+  $("anchor").innerHTML = '<u aria-hidden="true"></u>To compare: 1 hour of ' + mark.t + ' uses about ' + mark.k + ' kcal.';
   document.querySelectorAll(".choice").forEach(function(b){ b.onclick = function(){ pickEnergy(+b.getAttribute("data-v")); }; });
   say(a.name + ". How much energy does it use in one hour?", ["d_act_" + a.id, "d_howmuch"].filter(VOICES.has));
 }
@@ -254,8 +256,8 @@ $("next").onclick = nextRound;
 $("eAgain").onclick = function(){ startLevel(game.level); };
 $("eNext").onclick = function(){ startLevel(game.level + 1); };
 $("eLevels").onclick = openLevels;
-$("bSound").onclick = function(){ sound.on = !sound.on; this.classList.toggle("off", !sound.on); this.setAttribute("aria-label", sound.on ? "Sound on" : "Sound off"); };
-function drawVoiceBtn(){ var on = VOICES.isOn(), b = $("bVoice"); b.classList.toggle("off", !on); b.setAttribute("aria-label", on ? "Voices on" : "Voices off"); }
+$("bSound").onclick = function(){ sound.on = !sound.on; this.setAttribute("aria-pressed", sound.on); };
+function drawVoiceBtn(){ $("bVoice").setAttribute("aria-pressed", VOICES.isOn()); }
 $("bVoice").onclick = function(){ VOICES.set(!VOICES.isOn()); say("", ["n_hello"]); drawVoiceBtn(); };
 drawVoiceBtn();
 renderWhy();

@@ -192,3 +192,16 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
   .duo.big img:first-child{width:140px;height:140px}
   .duo.big img:last-child{width:105px;height:105px}
 }
+
+/* the two sound buttons always say what they do and if they are on */
+.icon-btn[aria-pressed]{width:auto;padding:0 .8rem;display:flex;gap:.4rem;align-items:center;font-weight:700;font-size:.95rem;white-space:nowrap}
+.icon-btn[aria-pressed] svg{width:26px;height:26px;fill:currentColor;flex:none}
+.icon-btn[aria-pressed=false]{opacity:1;background:rgba(0,0,0,.35)}.icon-btn[aria-pressed=false] svg{opacity:.4}
+#bSound::after{content:"Sounds on"}#bSound[aria-pressed=false]::after{content:"Sounds off"}
+#bVoice::after{content:"Voices on"}#bVoice[aria-pressed=false]::after{content:"Voices off"}
+@media (max-width:640px){.icon-btn[aria-pressed]{flex-direction:column;justify-content:center;gap:0;padding:0 .4rem;font-size:.7rem;line-height:1.1}.icon-btn[aria-pressed] svg{width:22px;height:22px}}
+/* each kcal choice has a bar on the same scale, with one mark to compare with */
+.c-scale{flex:1;position:relative;height:26px;border-radius:13px;background:#eee6d3}
+.c-scale i{display:block;height:100%;min-width:12px;border-radius:13px;background:linear-gradient(90deg,#5bc0eb,#ffd23f)}
+.c-scale u,.anchor u{position:absolute;top:-5px;bottom:-5px;width:5px;margin-left:-2px;border-radius:3px;background:#c0392b}
+.anchor{margin:.9rem 0 0;font-size:1rem;color:var(--navy);padding-left:18px;position:relative}.anchor u{left:4px;top:2px;bottom:2px}
