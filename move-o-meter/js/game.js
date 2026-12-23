@@ -23,7 +23,7 @@ function beep(ok){
 }
 
 /* ---------- read aloud: the most natural female British English voice the browser offers. Short phrases only. ---------- */
-var voice = {on: true, v: null, ok: false};
+var voice = {v: null, ok: false};
 var FEMALE = /\b(female|woman|sonia|libby|maisie|hazel|serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|allison|ava|susan|zoe|mia|zira|catherine|amy|emma|ada|bella|abbi|hollie|olivia)\b/i;
 var MALE = /\b(male|man|daniel|george|ryan|thomas|arthur|oliver|alfie|elliot|ethan|noah|guy|david|mark|james|fred|rishi)\b/i;
 var NATURAL = /(natural|neural|enhanced|premium|siri|online|wavenet|studio)/i;
@@ -42,11 +42,13 @@ function pickVoice(){
   var best = null, bs = -1;
   speechSynthesis.getVoices().forEach(function(v){ var s = score(v); if (s > bs){ bs = s; best = v; } });
   voice.v = best; voice.ok = !!best;
-  $("bVoice").hidden = !voice.ok;
 }
-function say(text){
-  if (!voice.on || !voice.ok || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.voice = voice.v; u.lang = voice.v.lang; u.rate = 0.92; u.pitch = 1; speechSynthesis.speak(u); } catch(e){}
+/* keys: Dougie's or Neepy's own lines (js/voices.js). If one is not recorded yet, the device voice reads the text instead. */
+function say(text, keys){
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  VOICES.stop();
+  if (!VOICES.isOn() || (keys && VOICES.all(keys)) || !text || !voice.ok) return;
+  try { var u = new SpeechSynthesisUtterance(text); u.voice = voice.v; u.lang = voice.v.lang; u.rate = 0.92; u.pitch = 1; speechSynthesis.speak(u); } catch(e){}
 }
 if (window.speechSynthesis){ pickVoice(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", pickVoice); }
 
@@ -85,6 +87,7 @@ function saveBest(level, stars){ if (!(best[level] >= stars)) { best[level] = st
 function show(id, title){
   document.querySelectorAll(".screen").forEach(function(s){ s.classList.toggle("active", s.id === id); });
   $("topTitle").textContent = title || "Move-o-Meter";
+  say();
   window.scrollTo(0, 0);
 }
 
@@ -134,7 +137,7 @@ function startRound(){
     return '<button class="choice" data-v="' + v + '"><b>' + v + ' kcal</b><span class="flames" aria-hidden="true">' + flames(v) + '</span></button>';
   }).join("");
   document.querySelectorAll(".choice").forEach(function(b){ b.onclick = function(){ pickEnergy(+b.getAttribute("data-v")); }; });
-  say(a.name + ". How much energy does it use in one hour?");
+  say(a.name + ". How much energy does it use in one hour?", ["d_act_" + a.id, "d_howmuch"].filter(VOICES.has));
 }
 
 function pickEnergy(v){
@@ -144,7 +147,10 @@ function pickEnergy(v){
     if (bv === c.k) b.classList.add("right"); else if (bv === v) b.classList.add("wrong");
   });
   beep(ok); if (ok) game.points++;
+  VOICES.play([ok ? VOICES.any(["d_yes1", "d_yes2", "d_yes3", "d_lovely"]) : "d_nope"]);
+  var me = game.cur;
   setTimeout(function(){
+    if (game.cur !== me || !$("sRound").classList.contains("active")) return;   // the player has left this round
     $("step1").hidden = true; $("step2").hidden = false;
     $("res1").innerHTML = (ok ? "✅ Yes! " : "Not quite. ") + "1 hour of " + esc(low(c.a)) + " uses about <span class=\"big\">" + c.k + " kcal</span>";
     $("dFact").src = ok ? "img/dougie_celebrate.svg" : "img/dougie_explain.svg";
@@ -156,8 +162,8 @@ function pickEnergy(v){
     $("portion").textContent = "One portion: " + c.f.portion;
     c.n = 0; drawPick();
     $("step2").scrollIntoView({behavior: "smooth", block: "start"});
-    say("How many " + plural(c.f, 2) + " give the same energy?");
-  }, 900);
+    say("How many " + plural(c.f, 2) + " give the same energy?", ["n_ask_" + c.f.id]);
+  }, 1400);
 }
 
 function drawPick(){
@@ -180,7 +186,7 @@ function checkFood(){
   $("bonus").innerHTML = "<b>⭐ Bonus:</b> " + esc(c.a.bonus);
   $("next").textContent = game.i + 1 < game.acts.length ? "Next ▶" : "Finish 🏁";
   $("step3").scrollIntoView({behavior: "smooth", block: "start"});
-  say(head.replace(/^\S+\s/, ""));
+  say(head.replace(/^\S+\s/, ""), [diff <= 0.5 ? "n_spot" : diff <= 1 ? "n_close" : c.n > real ? "n_fewer" : "n_more"]);
 }
 
 function nextRound(){
@@ -202,12 +208,12 @@ function endLevel(){
     return '<div class="rung"><span class="r-pic">' + ANIM(a.id, a.met) + '</span><span>' + esc(a.name) + '</span><div class="r-bar" style="width:' + Math.max(4, k / mx * 100) + '%"></div><span class="r-k">' + k + ' kcal</span></div>';
   }).join("");
   $("eNext").hidden = game.level >= LEVELS.length;
-  say(stars === 3 ? "Energy expert!" : "Level complete!");
+  say(stars === 3 ? "Energy expert!" : "Level complete!", ["n_level"]);
 }
 
 /* ---------- talk guide ---------- */
 var talk = {i: -1, from: "sHome"};
-function openTalk(from){ talk.i = -1; talk.from = from; talk.title = $("topTitle").textContent; drawTalk(); show("sTalk", "Talk guide"); }
+function openTalk(from){ talk.i = -1; talk.from = from; talk.title = $("topTitle").textContent; show("sTalk", "Talk guide"); drawTalk(); }
 function drawTalk(){
   var i = talk.i, p = "";
   for (var k = -1; k < TALK.length; k++) p += '<span class="' + (k < i ? "done" : k === i ? "now" : "") + '"></span>';
@@ -237,17 +243,20 @@ $("eTalk").onclick = function(){ openTalk("sEnd"); };
 
 /* ---------- buttons ---------- */
 $("bHome").onclick = function(){ show("sHome"); };
-$("bPlay").onclick = function(){ renderLevels(); show("sLevels", "Choose a level"); };
+function openLevels(){ renderLevels(); show("sLevels", "Choose a level"); }
+$("bPlay").onclick = function(){ openLevels(); VOICES.play(["d_hello", "n_hello", "d_move"]); };
 $("bWhy").onclick = function(){ show("sWhy", "Why does it matter?"); };
-$("whyGo").onclick = $("bPlay").onclick;
+$("whyGo").onclick = openLevels;
 $("minus").onclick = function(){ if (game.cur.n > 0){ game.cur.n--; drawPick(); } };
 $("plus").onclick = function(){ if (game.cur.n < 10){ game.cur.n++; drawPick(); } };
 $("check").onclick = checkFood;
 $("next").onclick = nextRound;
 $("eAgain").onclick = function(){ startLevel(game.level); };
 $("eNext").onclick = function(){ startLevel(game.level + 1); };
-$("eLevels").onclick = $("bPlay").onclick;
+$("eLevels").onclick = openLevels;
 $("bSound").onclick = function(){ sound.on = !sound.on; this.classList.toggle("off", !sound.on); this.setAttribute("aria-label", sound.on ? "Sound on" : "Sound off"); };
-$("bVoice").onclick = function(){ voice.on = !voice.on; if (!voice.on && window.speechSynthesis) speechSynthesis.cancel(); this.classList.toggle("off", !voice.on); this.setAttribute("aria-label", voice.on ? "Read aloud on" : "Read aloud off"); if (voice.on) say("I will read the questions for you."); };
+function drawVoiceBtn(){ var on = VOICES.isOn(), b = $("bVoice"); b.classList.toggle("off", !on); b.setAttribute("aria-label", on ? "Voices on" : "Voices off"); }
+$("bVoice").onclick = function(){ VOICES.set(!VOICES.isOn()); say("", ["n_hello"]); drawVoiceBtn(); };
+drawVoiceBtn();
 renderWhy();
 })();

@@ -382,8 +382,10 @@ function startLevel(i){
   $("bStalls").innerHTML = L.groups.map(stallBadge).join("");
   var ban = $("banner"); ban.classList.add("on");
   clearTimeout(ban._t); ban._t = setTimeout(function(){ ban.classList.remove("on"); }, 2600);
-  say("Level " + (levelIdx+1) + ". " + L.title + ". Take each food to the right stall.");
+  say("Level " + (levelIdx+1) + ". " + L.title + ". Take each food to the right stall.", (greeted ? [] : ["d_hello"]).concat("n_lev" + (levelIdx+1)));
+  greeted = true;
 }
+var greeted = false;   // Dougie says hello before the first level only
 function startGame(){ startLevel(levelIdx); }
 function stallBadge(gid){
   var g = GROUP[gid];
@@ -450,8 +452,8 @@ function showFact(f, ok){
   var tag = $("fGroup"); tag.textContent = g.short || g.name; tag.style.background = g.colour;
   $("fText").textContent = f.fact;
   $("fact").classList.add("on");
-  clearTimeout(factTimer); factTimer = setTimeout(hideFact, voice.on ? 9000 : 7000);
-  say("Yes! " + f.name + ". " + (g.say||g.name) + "!");   // the fact is shown on screen, not read aloud
+  clearTimeout(factTimer); factTimer = setTimeout(hideFact, VOICES.isOn() ? 9000 : 7000);
+  say("Yes! " + f.name + ". " + (g.say||g.name) + "!", ["n_yes_" + f.id]);   // the fact is shown on screen, not read aloud
 }
 function hideFact(){ $("fact").classList.remove("on"); }
 function showHint(html, colour, ms){
@@ -485,7 +487,7 @@ function tryPickUp(){
       o.obj.userData.halo.visible = false;
       audio.play("pick");
       showHint(picTag(o.food)+'<span class="ht"><b>'+esc(o.food.name)+'</b><br>Which stall?</span><span class="q">?</span>');
-      say(o.food.name + ". Which stall?");
+      say(o.food.name + ". Which stall?", ["n_pick_" + o.food.id]);
       return;
     }
   }
@@ -519,10 +521,10 @@ function tryDrop(now){
         if (carrying.tries >= help){
           var rs = stallById(f.group); rs.hint = true;
           showHint(picTag(f)+'<span class="arrow">➜</span>'+stallBadge(f.group)+'<span class="ht">Follow the<br>yellow arrow!</span>', right.colour, 5000);
-          say("Not this one. " + f.name + " goes to " + (right.say||right.name) + ". Follow the yellow arrow!");
+          say("Not this one. " + f.name + " goes to " + (right.say||right.name) + ". Follow the yellow arrow!", ["n_goes_" + f.group]);
         } else {
           showHint(picTag(f)+'<span class="no">✗</span><span class="ht">Not this stall.<br>Try another one!</span>', "#ff5a36");
-          say("Not this one. Try another stall!");
+          say("Not this one. Try another stall!", ["n_stall"]);
         }
         // gentle bounce back toward the centre
         var away = new T.Vector3(-s.mat.x, 0, -s.mat.z).normalize().multiplyScalar(9);
@@ -567,11 +569,11 @@ function endGame(){
   $("eGroups").innerHTML = html;
   $("end").hidden = false;
   audio.play("win");
-  say((isLast ? "You are a market master! " : "Level " + (levelIdx+1) + " done! ") + $("eMsg").textContent + " You got " + stars + (stars===1?" star.":" stars."));
+  say((isLast ? "You are a market master! " : "Level " + (levelIdx+1) + " done! ") + $("eMsg").textContent + " You got " + stars + (stars===1?" star.":" stars."), [isLast ? "n_master" : "n_end" + stars]);
   setTimeout(function(){ $(isLast ? "again" : "next").focus({preventScroll:true}); }, 50);
 }
 function togglePause(){
-  if (state==="play"){ state="paused"; $("pause").hidden=false; keys={}; joy.active=false; joyEl.hidden=true; $("resume").focus({preventScroll:true}); }
+  if (state==="play"){ say(); state="paused"; $("pause").hidden=false; keys={}; joy.active=false; joyEl.hidden=true; $("resume").focus({preventScroll:true}); }
   else if (state==="paused"){ state="play"; $("pause").hidden=true; lastFrame = performance.now(); canvas.focus({preventScroll:true}); }
 }
 
@@ -600,8 +602,10 @@ var audio = (function(){
   return {init:init, play:play, toggle:toggle};
 })();
 
-/* ---------- read aloud (uses the voices built into the device; nothing is sent anywhere) ---------- */
-var voice = {on: GAME_SETTINGS.readAloud !== false, v: null, ok: false};
+/* ---------- voices: Dougie and Neepy speak from js/voices.js. The voice built into the device is only used
+   for words with no recording, such as a food you add yourself. Nothing is sent anywhere. ---------- */
+var voice = {v: null, ok: false};
+if (GAME_SETTINGS.readAloud === false) VOICES.set(false, true);
 // names of female voices built into Apple, Windows and Android devices
 var FEMALE = /\b(female|woman|serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|allison|ava|susan|zoe|hazel|libby|maisie|sonia|mia|zira|catherine|veena|heera|amy|emma|joanna|salli|kimberly|ivy)\b/i;
 function pickVoice(){
@@ -612,19 +616,19 @@ function pickVoice(){
   var en = vs.filter(function(v){ return /^en/i.test(v.lang); });
   function female(list){ return list.filter(function(v){ return FEMALE.test(v.name) || /x-gb[acg]|x-sfg|x-tpc|x-iol/i.test(v.name+" "+v.voiceURI); }); }
   voice.v = female(gb)[0] || female(en)[0] || gb[0] || en[0] || null; voice.ok = !!voice.v;
-  $("bVoice").hidden = !voice.ok; $("listen").hidden = !voice.ok;
 }
-function syncVoiceBtn(){ var b = $("bVoice"); b.setAttribute("aria-pressed", String(voice.on)); b.classList.toggle("off", !voice.on); b.setAttribute("aria-label", voice.on ? "Read aloud on" : "Read aloud off"); }
-function say(text){
-  if (!voice.on || !voice.ok || !window.speechSynthesis) return;
+function syncVoiceBtn(){ var b = $("bVoice"); b.setAttribute("aria-pressed", String(VOICES.isOn())); b.classList.toggle("off", !VOICES.isOn()); b.setAttribute("aria-label", VOICES.isOn() ? "Voices on" : "Voices off"); }
+/* keys: Dougie's or Neepy's own lines (js/voices.js). If one is not recorded yet, the device voice reads the text instead. */
+function say(text, keys){
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  VOICES.stop();
+  if (!VOICES.isOn() || (keys && VOICES.all(keys)) || !text || !voice.ok) return;
   try {
-    speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text); u.voice = voice.v; u.lang = voice.v.lang; u.rate = 0.95; u.pitch = 1.1;
     speechSynthesis.speak(u);
   } catch(e){}
 }
 if (window.speechSynthesis){ pickVoice(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", pickVoice); }
-else { $("bVoice").hidden = true; $("listen").hidden = true; }
 syncVoiceBtn();
 
 /* ---------- buttons ---------- */
@@ -633,6 +637,7 @@ $("next").addEventListener("click", function(){ startLevel(levelIdx+1); });
 $("menu").addEventListener("click", showMenu);
 $("pmenu").addEventListener("click", showMenu);
 function showMenu(){
+  say();
   clearField(); buildStalls(GROUPS.map(function(g){ return g.id; }));
   state = "intro"; $("end").hidden = true; $("pause").hidden = true; $("intro").hidden = false;
   hideFact(); hideHint(); renderLevels();
@@ -654,8 +659,8 @@ $("bPause").addEventListener("click", function(){ if (state==="play"||state==="p
 $("resume").addEventListener("click", togglePause);
 $("restart").addEventListener("click", startGame);
 $("bSound").addEventListener("click", function(){ audio.init(); var m = audio.toggle(); this.setAttribute("aria-pressed", String(!m)); this.classList.toggle("off", m); this.setAttribute("aria-label", m ? "Sound effects off" : "Sound effects on"); });
-$("bVoice").addEventListener("click", function(){ voice.on = !voice.on; if (!voice.on && window.speechSynthesis) speechSynthesis.cancel(); syncVoiceBtn(); if (voice.on) say("I will read the words for you."); });
-$("listen").addEventListener("click", function(){ var was = voice.on; voice.on = true; say($("howSay").textContent); voice.on = was; });
+$("bVoice").addEventListener("click", function(){ VOICES.set(!VOICES.isOn()); syncVoiceBtn(); say("", ["n_hello"]); });
+$("listen").addEventListener("click", function(){ VOICES.set(true); syncVoiceBtn(); say($("howSay").textContent, ["n_how"]); });
 $("bFull").addEventListener("click", function(){
   var el = stage;
   if (document.fullscreenElement || document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }

@@ -16,6 +16,10 @@ To embed it in another page:
 <iframe src="/honey-detectives/index.html" title="Honey Detectives game" style="width:100%;height:850px;border:0" allow="autoplay"></iframe>
 ```
 
+## Voices
+Dougie and Neepy speak short lines stored in `js/voices.js`, so they sound the same on every device. The speaker button turns them off, and the game remembers the choice. If a line has no recording, the game carries on without it.
+Credit: Neepy is a synthetic voice made with Piper TTS, voice p249 of the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0). Dougie is an AI-generated voice.
+
 ## Changing the content
 Most words and numbers are in `js/data.js`:
 - `FLOWERS` and `ROUNDS`: the flowers, when they open, and which ones the bee can visit.

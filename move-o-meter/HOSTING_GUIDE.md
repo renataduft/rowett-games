@@ -16,6 +16,10 @@ Upload the folder as it is (for example to `/move-o-meter/`) and link to `index.
 <iframe src="/move-o-meter/index.html" title="Move-o-Meter game" style="width:100%;height:820px;border:0"></iframe>
 ```
 
+## Voices
+Dougie and Neepy speak short lines stored in `js/voices.js`, so they sound the same on every device. The speaker button turns them off, and the game remembers the choice. If a line has no recording, the game carries on without it.
+Credit: Neepy is a synthetic voice made with Piper TTS, voice p249 of the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0). Dougie is an AI-generated voice.
+
 ## Changing the content
 Everything is in `js/data.js`:
 - `REF_KG`: reference body weight (70 kg). kcal per hour = MET x REF_KG.
