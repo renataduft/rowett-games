@@ -16,6 +16,11 @@ function beads(seq, small){
   return '<div class="beads' + (small ? " sm" : "") + '" role="img" aria-label="Peptide ' + esc(seq.split("").join(" ")) + '">' +
     seq.split("").map(function(c){ return '<span class="bead" style="background:' + (AA_COL[c] || "#777") + '">' + esc(c) + '</span>'; }).join("") + '</div>';
 }
+/* Level 1 shows only the first beads, big enough for young eyes and fingers */
+var START = 6;
+function bigBeads(seq){ return beads(seq.slice(0, START)).replace('class="beads', 'class="beads big'); }
+/* how many of the first beads are the same in two fingerprints */
+function alike(a, b){ var n = 0; for (var i = 0; i < START; i++) if (a[i] === b[i]) n++; return n; }
 /* "Did you know?" card: shown, never read aloud */
 function factCard(info){ return info && info.fact ? '<div class="fact pop"><span class="fact-i">💡</span><div><b>Did you know?</b><br>' + esc(info.fact) + '</div></div>' : ""; }
 function face(sp, cls){ return '<img class="' + (cls || "face") + '" src="' + SPECIES[sp].img + '" alt="' + SPECIES[sp].name + '">'; }
@@ -36,8 +41,9 @@ function beep(ok){
   } catch(e){}
 }
 
-/* ---------- read aloud: the most natural female British English voice the browser offers. Short phrases only. ---------- */
-var voice = {on: true, v: null, ok: false};
+/* ---------- read aloud: Sherlocow's recorded lines (js/voices.js). A text with no recording is read by the most natural
+   female British English voice the browser offers. ---------- */
+var voice = {v: null, ok: false};
 var FEMALE = /\b(female|woman|sonia|libby|maisie|hazel|serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|allison|ava|susan|zoe|mia|zira|catherine|amy|emma|ada|bella|abbi|hollie|olivia)\b/i;
 var MALE = /\b(male|man|daniel|george|ryan|thomas|arthur|oliver|alfie|elliot|ethan|noah|guy|david|mark|james|fred|rishi)\b/i;
 var NATURAL = /(natural|neural|enhanced|premium|siri|online|wavenet|studio)/i;
@@ -56,11 +62,12 @@ function pickVoice(){
   var best = null, bs = -1;
   speechSynthesis.getVoices().forEach(function(v){ var s = score(v); if (s > bs){ bs = s; best = v; } });
   voice.v = best; voice.ok = !!best;
-  $("bVoice").hidden = !voice.ok;
 }
 function say(text){
-  if (!voice.on || !voice.ok || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.voice = voice.v; u.lang = voice.v.lang; u.rate = 0.92; u.pitch = 1; speechSynthesis.speak(u); } catch(e){}
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  VOICES.stop();
+  if (!VOICES.isOn() || VOICES.play(VOICES.said(text)) || !voice.ok) return;
+  try { var u = new SpeechSynthesisUtterance(text); u.voice = voice.v; u.lang = voice.v.lang; u.rate = 0.92; u.pitch = 1; speechSynthesis.speak(u); } catch(e){}
 }
 if (window.speechSynthesis){ pickVoice(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", pickVoice); }
 
@@ -138,16 +145,16 @@ function matchRound(){
   var pep = state.rounds[state.r], info = PEPTIDE_INDEX[pep];
   progress("mProg", state.rounds.length, state.r);
   state.missed = false;
-  $("mTarget").innerHTML = beads(pep);
+  $("mTarget").innerHTML = bigBeads(pep);
   $("mFeed").textContent = ""; $("mFeed").className = "feedback"; $("mNext").hidden = true;
-  $("mAsk").textContent = "Which animal has the same fingerprint?";
+  $("mAsk").textContent = "Which animal has the same colours, in the same order?";
   var opts = shuffle(SPECIES_ORDER).map(function(sp){
-    var shown = sp === info.species ? pep : shuffle(SPECIES[sp].markers.map(function(m){ return m.peptide; }))[0];
-    return '<button class="choice" data-sp="' + sp + '"><span class="who">' + face(sp) + SPECIES[sp].name + '</span>' + beads(shown, true) + '</button>';
+    var shown = sp === info.species ? pep : shuffle(SPECIES[sp].markers.map(function(m){ return m.peptide; })).sort(function(a, b){ return alike(a, pep) - alike(b, pep); })[0];
+    return '<button class="choice" data-sp="' + sp + '"><span class="who">' + face(sp) + SPECIES[sp].name + '</span>' + bigBeads(shown) + '</button>';
   }).join("");
   $("mChoices").innerHTML = opts;
   $("mChoices").querySelectorAll(".choice").forEach(function(b){ b.onclick = function(){ matchPick(b); }; });
-  if (state.r === 0) say("Which animal has the same fingerprint?");
+  if (state.r === 0) say("Which animal has the same colours, in the same order?");
 }
 function matchPick(b){
   if (!$("mNext").hidden || b.classList.contains("wrong")) return;
@@ -155,7 +162,7 @@ function matchPick(b){
   if (b.dataset.sp === info.species){
     b.classList.add("right", "pop"); beep(true);
     if (!state.missed) state.firstTry++;
-    $("mFeed").innerHTML = "✔ Yes! It's " + SPECIES[info.species].name.toLowerCase() + ". This fingerprint comes from <b>" + esc(info.protein) + "</b>.";
+    $("mFeed").innerHTML = "✔ Yes! It's " + SPECIES[info.species].name.toLowerCase() + ". This fingerprint comes from <b>" + esc(info.protein) + "</b>. These are the first " + START + " pieces. The whole fingerprint has " + state.rounds[state.r].length + ":" + beads(state.rounds[state.r]);
     $("mFeed").className = "feedback ok"; $("mFeed").insertAdjacentHTML("beforeend", factCard(info)); say("Yes! It's " + SPECIES[info.species].name);
     $("mNext").hidden = false; $("mNext").focus();
   } else {
@@ -366,15 +373,16 @@ $("whyGo").onclick = function(){ if (state.whyThenPlay){ state.briefed = true; s
 $("bComic").onclick = function(){ comicPage = 1; comicShow(); show("sComic", "The Great Meat Mystery"); };
 $("cPrev").onclick = function(){ if (comicPage > 1){ comicPage--; comicShow(); } };
 $("cNext").onclick = function(){ if (comicPage < COMIC_PAGES){ comicPage++; comicShow(); } };
-$("bHome").onclick = function(){ closeRef(); if (window.speechSynthesis) speechSynthesis.cancel(); show("sHome"); };
+$("bHome").onclick = function(){ closeRef(); say(""); show("sHome"); };
 $("bRef").onclick = openRef;
 $("refClose").onclick = closeRef;
 $("refModal").onclick = function(e){ if (e.target === $("refModal")) closeRef(); };
 $("mNext").onclick = matchNext;
 $("eAgain").onclick = function(){ startLevel(state.level); };
 $("eLevels").onclick = $("bPlay").onclick;
-$("bSound").onclick = function(){ sound.on = !sound.on; this.classList.toggle("off", !sound.on); this.setAttribute("aria-label", sound.on ? "Sound on" : "Sound off"); };
-$("bVoice").onclick = function(){ voice.on = !voice.on; if (!voice.on && window.speechSynthesis) speechSynthesis.cancel(); this.classList.toggle("off", !voice.on); this.setAttribute("aria-label", voice.on ? "Read aloud on" : "Read aloud off"); if (voice.on) say("I will read the words for you."); };
+$("bSound").onclick = function(){ sound.on = !sound.on; this.setAttribute("aria-pressed", sound.on); };
+$("bVoice").onclick = function(){ VOICES.set(!VOICES.isOn()); this.setAttribute("aria-pressed", VOICES.isOn()); say("I will read the words for you."); };
+$("bVoice").setAttribute("aria-pressed", VOICES.isOn());
 document.addEventListener("keydown", function(e){
   if (e.key === "Escape") closeRef();
   if ($("sComic").classList.contains("active")){ if (e.key === "ArrowRight") $("cNext").onclick(); if (e.key === "ArrowLeft") $("cPrev").onclick(); }

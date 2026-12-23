@@ -4,96 +4,134 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rowett food and nutrition games</title>
+<meta name="description" content="Free food and nutrition games for ages 5 to 16 from the Rowett Institute, with Dougie the seagull scientist and Neepy the neep. Printable packs for classrooms.">
 <style>
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f8f4;color:#1f2a1f}
-  header{background:#2e7d4f;color:#fff;padding:2.5rem 1.5rem;text-align:center}
-  header h1{margin:0 0 .5rem;font-size:2rem}
-  header p{margin:0;opacity:.9}
-  main{max-width:900px;margin:2rem auto;padding:0 1.5rem;display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-  .card{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;flex-direction:column}
-  .card h2{margin:.2rem 0 .5rem;font-size:1.3rem}
-  .card .age{font-size:.85rem;color:#2e7d4f;font-weight:600}
+  header{background:#2e7d4f;color:#fff;padding:1.6rem 1.5rem 0;display:flex;justify-content:center;align-items:flex-end;gap:1.5rem}
+  header>div{max-width:560px;padding-bottom:1.6rem}
+  header h1{margin:0 0 .5rem;font-size:2.4rem;line-height:1.1}
+  header p{margin:0;font-size:1.1rem;line-height:1.5}
+  .host{flex:none;height:auto}
+  .ages{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:center;padding:1.4rem 1rem 0}
+  .ages button{font:inherit;font-weight:600;min-height:44px;padding:.4rem 1.1rem;border-radius:999px;border:2px solid #2e7d4f;background:#fff;color:#1f5a37;cursor:pointer}
+  .ages button[aria-pressed=true]{background:#2e7d4f;color:#fff}
+  main{max-width:1080px;margin:1.4rem auto 2rem;padding:0 1.5rem;display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+  .card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;flex-direction:column}
+  .card[hidden]{display:none}
+  .card>:not(.thumb){margin-left:1.3rem;margin-right:1.3rem}
+  .thumb img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+  .card h2{margin-top:1rem;margin-bottom:.5rem;font-size:1.35rem}
+  .info{list-style:none;padding:0;margin-top:0;margin-bottom:0;font-size:.95rem;line-height:1.5}
+  .info b{color:#2e7d4f;display:inline-block;min-width:3.6em}
+  .card .btns{margin-bottom:1.3rem}
   .card p{flex:1;line-height:1.5}
   .btns{display:flex;gap:.6rem;flex-wrap:wrap}
   a.btn{display:inline-block;padding:.65rem 1.1rem;border-radius:999px;background:#2e7d4f;color:#fff;text-decoration:none;font-weight:600}
   a.btn.alt{background:#e7f1ea;color:#1f5a37}
-  a.btn:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+  a.btn:focus-visible,.ages button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+  @media (max-width:700px){header{display:grid;grid-template-columns:1fr 1fr;justify-items:center;text-align:center;gap:.4rem}header>div{grid-column:1/-1;grid-row:1;padding-bottom:0}header h1{font-size:1.9rem}.host{width:120px}}
   footer{text-align:center;font-size:.85rem;color:#555;padding:2rem 1rem}
 </style>
 </head>
 <body>
 <header>
-  <h1>Food and nutrition games</h1>
-  <p>Free activities for classrooms, families and anyone curious about food, from the Rowett Institute.</p>
+  <img class="host" src="img/dougie_wave.svg" alt="Dougie the seagull scientist" width="190" height="190">
+  <div>
+    <h1>Play with your food science!</h1>
+    <p>Free games with <b>Dougie</b> the seagull scientist and <b>Neepy</b> the neep. For classrooms, families and anyone curious about food, from the Rowett Institute.</p>
+  </div>
+  <img class="host" src="img/neepy_wave.svg" alt="Neepy, a swede in a kilt" width="150" height="150">
 </header>
+<div class="ages" role="group" aria-label="Show games by age">
+  <span>Show games for</span>
+  <button data-a="" aria-pressed="true">All ages</button><button data-a="5 7" aria-pressed="false">5 to 7</button><button data-a="8 11" aria-pressed="false">8 to 11</button><button data-a="12 16" aria-pressed="false">12 to 16</button>
+</div>
 <main>
-  <section class="card">
-    <div class="age">Online game + printable pack · Primary and secondary</div>
+  <section class="card" data-min="7" data-max="16">
+    <a class="thumb" href="day-in-the-lab/" tabindex="-1" aria-hidden="true"><img src="img/day-in-the-lab.jpg" alt="" width="640" height="400" loading="lazy"></a>
     <h2>A Day in the Lab</h2>
-    <p>Spend a day as a scientist with Dougie and Neepy: split inks, focus a microscope, titrate vinegar, test pH with cabbage and pull DNA out of a strawberry.</p>
+    <ul class="info"><li><b>Ages</b> 7 to 16</li><li><b>Time</b> 5 to 10 min per mission</li><li><b>Topic</b> How science works</li></ul>
+    <p>Spend a day as a scientist with Dougie and Neepy. Split inks, focus a microscope, titrate vinegar, test pH with cabbage and pull DNA out of a strawberry.</p>
     <div class="btns">
-      <a class="btn" href="day-in-the-lab/">Play</a>
-      <a class="btn alt" href="day-in-the-lab/Day_in_the_Lab_printable_pack.pdf">Printable pack (PDF)</a>
+      <a class="btn" href="day-in-the-lab/" aria-label="Play A Day in the Lab">Play</a>
+      <a class="btn alt" href="day-in-the-lab/Day_in_the_Lab_printable_pack.pdf" aria-label="A Day in the Lab, printable pack (PDF)">Printable pack (PDF)</a>
     </div>
   </section>
-  <section class="card">
-    <div class="age">Online game</div>
+  <section class="card" data-min="5" data-max="11">
+    <a class="thumb" href="eatwell-market-dash/" tabindex="-1" aria-hidden="true"><img src="img/eatwell-market-dash.jpg" alt="" width="640" height="400" loading="lazy"></a>
     <h2>Eatwell Market Dash</h2>
-    <p>Race around a 3D market and sort foods into the right Eatwell Guide groups before time runs out.</p>
-    <div class="btns"><a class="btn" href="eatwell-market-dash/">Play</a></div>
-  </section>
-  <section class="card">
-    <div class="age">Online game + printable pack</div>
-    <h2>Higher or Lower?</h2>
-    <p>Guess whether the next food has more or fewer calories. A quick, surprising way to learn about energy in food.</p>
+    <ul class="info"><li><b>Ages</b> 5 to 11</li><li><b>Time</b> 3 to 5 min per level</li><li><b>Topic</b> Healthy eating</li></ul>
+    <p>Run around a 3D market with Dougie and take each food to its Eatwell Guide stall. No reading needed: Neepy says every food out loud.</p>
     <div class="btns">
-      <a class="btn" href="higher-or-lower/">Play</a>
-      <a class="btn alt" href="higher-or-lower/Higher_or_Lower_printable_pack.pdf">Printable pack (PDF)</a>
+      <a class="btn" href="eatwell-market-dash/" aria-label="Play Eatwell Market Dash">Play</a>
     </div>
   </section>
-  <section class="card">
-    <div class="age">Online game + printable pack</div>
+  <section class="card" data-min="5" data-max="11">
+    <a class="thumb" href="higher-or-lower/" tabindex="-1" aria-hidden="true"><img src="img/higher-or-lower.jpg" alt="" width="640" height="400" loading="lazy"></a>
+    <h2>Higher or Lower?</h2>
+    <ul class="info"><li><b>Ages</b> 5 to 11</li><li><b>Time</b> 5 min</li><li><b>Topic</b> Energy and sugar in food</li></ul>
+    <p>Has the next food got more or less than the one before? Two quick card games, one about calories and one about sugar.</p>
+    <div class="btns">
+      <a class="btn" href="higher-or-lower/" aria-label="Play Higher or Lower?">Play</a>
+      <a class="btn alt" href="higher-or-lower/Higher_or_Lower_printable_pack.pdf" aria-label="Higher or Lower?, printable pack (PDF)">Printable pack (PDF)</a>
+    </div>
+  </section>
+  <section class="card" data-min="6" data-max="16">
+    <a class="thumb" href="sugar-sleuth/" tabindex="-1" aria-hidden="true"><img src="img/sugar-sleuth.jpg" alt="" width="640" height="400" loading="lazy"></a>
     <h2>Sugar Sleuth</h2>
+    <ul class="info"><li><b>Ages</b> 6 and over</li><li><b>Time</b> 5 to 10 min per level</li><li><b>Topic</b> Sugar and food labels</li></ul>
     <p>Guess the sugar cubes hiding in everyday food and drinks, then learn to read traffic light labels like a detective.</p>
     <div class="btns">
-      <a class="btn" href="sugar-sleuth/">Play</a>
-      <a class="btn alt" href="sugar-sleuth/Sugar_Sleuth_printable_pack.pdf">Printable pack (PDF)</a>
+      <a class="btn" href="sugar-sleuth/" aria-label="Play Sugar Sleuth">Play</a>
+      <a class="btn alt" href="sugar-sleuth/Sugar_Sleuth_printable_pack.pdf" aria-label="Sugar Sleuth, printable pack (PDF)">Printable pack (PDF)</a>
     </div>
   </section>
-  <section class="card">
-    <div class="age">Online game + printable pack</div>
+  <section class="card" data-min="6" data-max="16">
+    <a class="thumb" href="meat-id-lab/" tabindex="-1" aria-hidden="true"><img src="img/meat-id-lab.jpg" alt="" width="640" height="400" loading="lazy"></a>
     <h2>Meat ID Lab</h2>
-    <p>Join detective Sherlocow Omics: follow the clues and read protein fingerprints to find out which meats are really in our food.</p>
+    <ul class="info"><li><b>Ages</b> 6 and over</li><li><b>Time</b> 5 to 15 min per level</li><li><b>Topic</b> Food fraud and proteins</li></ul>
+    <p>Join detective Sherlocow Omics. Follow the clues and read protein fingerprints to find out which meats are really in our food.</p>
     <div class="btns">
-      <a class="btn" href="meat-id-lab/">Play</a>
-      <a class="btn alt" href="meat-id-lab/Meat_ID_Lab_printable_pack.pdf">Printable pack (PDF)</a>
+      <a class="btn" href="meat-id-lab/" aria-label="Play Meat ID Lab">Play</a>
+      <a class="btn alt" href="meat-id-lab/Meat_ID_Lab_printable_pack.pdf" aria-label="Meat ID Lab, printable pack (PDF)">Printable pack (PDF)</a>
     </div>
   </section>
-  <section class="card">
-    <div class="age">Online game + printable pack</div>
+  <section class="card" data-min="7" data-max="16">
+    <a class="thumb" href="honey-detectives/" tabindex="-1" aria-hidden="true"><img src="img/honey-detectives.jpg" alt="" width="640" height="400" loading="lazy"></a>
     <h2>Honey Detectives</h2>
+    <ul class="info"><li><b>Ages</b> 7 to 16</li><li><b>Time</b> 5 to 10 min per mission</li><li><b>Topic</b> Honest food and chemistry</li></ul>
     <p>Follow a bee, run an LC-MS and read the chemical fingerprints that flowers leave in honey. Which labels are telling the truth?</p>
     <div class="btns">
-      <a class="btn" href="honey-detectives/">Play</a>
-      <a class="btn alt" href="honey-detectives/Honey_Detectives_printable_pack.pdf">Printable pack (PDF)</a>
+      <a class="btn" href="honey-detectives/" aria-label="Play Honey Detectives">Play</a>
+      <a class="btn alt" href="honey-detectives/Honey_Detectives_printable_pack.pdf" aria-label="Honey Detectives, printable pack (PDF)">Printable pack (PDF)</a>
     </div>
   </section>
-  <section class="card">
-    <div class="age">Online game + printable pack</div>
+  <section class="card" data-min="7" data-max="16">
+    <a class="thumb" href="move-o-meter/" tabindex="-1" aria-hidden="true"><img src="img/move-o-meter.jpg" alt="" width="640" height="400" loading="lazy"></a>
     <h2>Move-o-Meter</h2>
-    <p>How much energy does an hour of washing up, walking the dog or football use? Guess, then match it with food. Some answers are a big surprise!</p>
+    <ul class="info"><li><b>Ages</b> 7 and over</li><li><b>Time</b> 5 to 10 min per level</li><li><b>Topic</b> Energy and moving</li></ul>
+    <p>How much energy does an hour of washing up, walking the dog or football use? Guess, then match it with food.</p>
     <div class="btns">
-      <a class="btn" href="move-o-meter/">Play</a>
-      <a class="btn alt" href="move-o-meter/Move_o_Meter_printable_pack.pdf">Printable pack (PDF)</a>
+      <a class="btn" href="move-o-meter/" aria-label="Play Move-o-Meter">Play</a>
+      <a class="btn alt" href="move-o-meter/Move_o_Meter_printable_pack.pdf" aria-label="Move-o-Meter, printable pack (PDF)">Printable pack (PDF)</a>
     </div>
   </section>
-  <section class="card">
-    <div class="age">Videos · For everyone</div>
+  <section class="card video" data-min="10" data-max="99">
+    <a class="thumb" href="educational-videos/" tabindex="-1" aria-hidden="true"><img src="educational-videos/insulin-resistance-poster.jpg" alt="" width="640" height="400" loading="lazy"></a>
     <h2>Educational videos</h2>
-    <p>Short, captioned explainers with Dougie the seagull scientist. First up: what is insulin resistance?</p>
+    <ul class="info"><li><b>Ages</b> 10 and over</li><li><b>Time</b> 3 min</li><li><b>Topic</b> Food and health</li></ul>
+    <p>Short, captioned explainers with Dougie. First up: what is insulin resistance? More videos are coming soon.</p>
     <div class="btns"><a class="btn" href="educational-videos/">Watch</a></div>
   </section>
 </main>
-<footer>Based on educational resources from the Rowett Institute, University of Aberdeen.</footer>
+<footer>Based on educational resources from the Rowett Institute, University of Aberdeen.<br><span class="credit">Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute</span></footer>
+<script>
+document.querySelector(".ages").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  var a = b.dataset.a.split(" ");
+  document.querySelectorAll(".ages button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); });
+  document.querySelectorAll(".card").forEach(function(c){ c.hidden = !!b.dataset.a && (+c.dataset.min >= +a[1] || +c.dataset.max < +a[0]); });
+});
+</script>
 </body>
 </html>

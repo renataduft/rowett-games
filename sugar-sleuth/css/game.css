@@ -160,3 +160,19 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 
   .line{grid-template-columns:36px 6.6em minmax(0,1fr);font-size:.9rem}.line svg:not(.cube){width:36px;height:36px}.line .cu,.line .cube{width:19px;height:20px}.line .cu.half{width:10px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* the two sound buttons always say what they do and if they are on */
+.icon-btn[aria-pressed]{width:auto;padding:0 .8rem;display:flex;gap:.4rem;align-items:center;font-weight:700;font-size:.95rem;white-space:nowrap}
+.icon-btn[aria-pressed] svg{width:26px;height:26px;fill:currentColor;flex:none}
+.icon-btn[aria-pressed=false]{opacity:1;background:rgba(0,0,0,.35)}.icon-btn[aria-pressed=false] svg{opacity:.4}
+#bSound::after{content:"Sounds on"}#bSound[aria-pressed=false]::after{content:"Sounds off"}
+#bVoice::after{content:"Voices on"}#bVoice[aria-pressed=false]::after{content:"Voices off"}
+@media (max-width:640px){.icon-btn[aria-pressed]{flex-direction:column;justify-content:center;gap:0;padding:0 .4rem;font-size:.7rem;line-height:1.1}.icon-btn[aria-pressed] svg{width:22px;height:22px}}
+/* Neepy's clues and the traffic light key */
+.says{display:grid;grid-template-columns:84px minmax(0,1fr);gap:.7rem;align-items:center;margin:.8rem 0 0}.says img{width:84px}.says .clue{margin:0}
+.lesson{margin:0 0 1rem}
+.lkey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem .4rem;margin-top:.7rem;text-align:center;font-size:.95rem}
+.lkey b,.lkey small{grid-column:1/-1}.lkey span{border-radius:10px;padding:.25rem .3rem;color:#fff;font-weight:700}
+.h-neepy{position:absolute;right:0;bottom:0;width:38%}
+.end-duo{display:flex;justify-content:center;align-items:flex-end}.end-duo img{margin:0}.end-neepy{width:130px}
+.big-btn:disabled{opacity:.45;cursor:default}

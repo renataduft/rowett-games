@@ -6,19 +6,18 @@ var RUN = {};
 /* ================= 1. Follow the bee ================= */
 RUN.meadow = async function(lab, S){
   lab.pic(meadowSvg(ROUNDS[0], {done: {}}));
-  await lab.say("neepy_talk", "Someone may be selling honey with a false label! To catch them, we must know what makes each honey special. This is Bonnie. She knows.");
-  await lab.say("bonnie", "Bzz! I visit flowers for nectar and pollen. Each kind of flower has its own chemicals, and tiny traces of them end up in my honey. Come and fly with me!");
+  await lab.say("neepy_talk", "Someone may be selling honey with a false label! To catch them, we must know what makes each honey special. This is Bonnie. She knows.", "Fly with Bonnie");
   for (var r = 0; r < ROUNDS.length; r++) await flyRound(lab, S, r);
-  lab.phase(3); lab.pic(threePrints());
-  await lab.say("dougie_present", S ? "Three honeys from one hive, three patterns. We call each pattern a chemical fingerprint. These charts are simplified, but the idea comes from a real study at the Rowett." : "Three honeys from one hive! Each has its own pattern of peaks. We call it a chemical fingerprint.");
+  lab.phase(3); lab.pic(prints(["spring", "summer", "heather"])); lab.beep(2);
+  await lab.say("dougie_present", S ? "Heather honey is the last one of the year. In the real study it had more 3-phenyllactic acid, 4-hydroxycinnamaldehyde and abscisic acid: that is C, D and F. Three honeys, three patterns. We call each pattern a chemical fingerprint. These charts are simplified." : "Wow! Heather honey has three tall purple peaks: C, D and F. Three honeys from one hive, and each has its own pattern. We call it a chemical fingerprint.");
   await lab.ask("whyDiff");
   if (S){ await lab.ask("fromWhere"); await lab.ask("sameHive"); await lab.ask("samePlant"); } else await lab.ask("bothWin");
 };
 async function flyRound(lab, S, r){
-  var R = ROUNDS[r], st = {done: {}}, ref = ["spring", "summer", "heather"][r], slip = false;
+  var R = ROUNDS[r], st = {done: {}}, ref = "spring", slip = false;
   lab.phase(r); lab.pic(meadowSvg(R, st));
   var html = '<div class="tools flowers">' + R.show.map(function(id){ var f = FLOWERS[id]; return '<button class="tool" data-f="' + id + '"><b>' + f.name + '</b>' + (S ? "Flowers " + f.when : "") + '</button>'; }).join("") + '</div><p class="hint" id="fHint" aria-live="polite"></p>';
-  var p = lab.panel("bonnie", R.month + "! " + (S ? "Use the picture and the flowering times. Which flowers can I visit now?" : "Tap the flowers that are open. Leave the green buds alone."), html);
+  var p = lab.panel("bonnie", (r ? "" : "Bzz! I am Bonnie. Each kind of flower leaves its own tiny clues in my honey. ") + ["It is May!", "Now it is July!", "Late August! We are up in the hills."][r] + " " + (S ? "Use the picture and the flowering times. Which flowers can I visit now?" : "Tap the flowers that are open. Leave the sleeping buds alone."), html);
   await lab.until(function(done){
     var busy = false;
     function go(id){
@@ -27,22 +26,26 @@ async function flyRound(lab, S, r){
       busy = true; var q = SPOTS[R.show.indexOf(id)], bee = lab.el("bee");
       bee.style.transform = "translate(" + q[0] + "px," + (q[1] - 98) + "px)";
       lab.wait(850).then(function(){
-        st.done[id] = 1; lab.beep(1); p.querySelector('[data-f="' + id + '"]').disabled = true; lab.el("fHint").textContent = "“" + FLOWERS[id].get + "”";
+        st.done[id] = 1; lab.beep(1); p.querySelector('[data-f="' + id + '"]').disabled = true; lab.el("fHint").textContent = "“" + FLOWERS[id].get + "”"; VOICES.play(VOICES.said(FLOWERS[id].get));
         var pos = bee.style.transform; lab.pic(meadowSvg(R, st)); lab.el("bee").style.transform = pos; wire(); busy = false;
-        if (R.open.every(function(x){ return st.done[x]; })) lab.later(done, 1500);
+        if (R.open.every(function(x){ return st.done[x]; })) lab.later(done, 2600);
       });
     }
     function wire(){ document.querySelectorAll("#stage .fl").forEach(function(g){ g.onclick = function(){ go(g.dataset.f); }; }); }
     p.querySelectorAll(".tool").forEach(function(b){ b.onclick = function(){ go(b.dataset.f); }; }); wire();
   });
   lab.score(!slip); lab.el("bee").style.transform = "translate(338px,340px)";
-  await lab.say("bonnie", ["Back to the hive with my load! This will be spring honey.", "The hive is filling up. This will be summer honey.", "Heather honey is the last one of the year. Beekeepers often take us up to the hills for it."][r], "See its fingerprint");
-  lab.pic(printCard(ref)); lab.beep(2);
-  await lab.say(r === 1 ? "neepy_think" : "dougie_explain", S ? ["This is a fingerprint chart. Each letter is one chemical clue, and a taller peak means more of it. In spring honey, the green season peaks E and H are short.", "Now E (tricoumaroyl spermidine) and H (sebacic acid) are tall. In the real study, summer honey had more of both, and more gluconic acid too.", "Look at C, D and F. In the real study, heather honey had more 3-phenyllactic acid, 4-hydroxycinnamaldehyde and abscisic acid."][r]
-    : ["This is its fingerprint! Each letter is one chemical clue. A tall peak means there is a lot of it. In spring, the green peaks E and H are short.", "Look! In summer, the green peaks E and H are tall. New flowers, new pattern.", "Wow! Three tall purple peaks: C, D and F. Those are the heather clues."][r]);
+  if (r === 0){
+    lab.pic(printCard(ref)); lab.beep(2);
+    await lab.say(S ? "dougie_explain" : "neepy_talk", S ? "Bonnie took her load home, and this is the spring honey. Each letter is one chemical clue, and a taller peak means more of it. The green season peaks, E and H, are short." : "Back to the hive! This is the fingerprint of spring honey. Each letter is one chemical clue. A tall peak means there is a lot of it.");
+  } else if (r === 1){
+    lab.pic(prints(["spring", "summer"], true)); lab.beep(2);
+    await lab.askRaw({q: "The hive is full of summer honey! Compare it with spring. Which peaks grew the most?", o: [["The green ones, E and H"], ["The yellow one, A", "A is about the same in both. Which peaks are short in spring and tall in summer?"], ["The blue ones, B and G", "B and G are about the same in both. Which peaks are short in spring and tall in summer?"]],
+      ok: S ? "Yes. E is tricoumaroyl spermidine and H is sebacic acid. In the real study, summer honey had more of both, and more gluconic acid too." : "Yes! New flowers were open, so the honey has a new pattern."});
+  }
 }
 function printCard(k){ return '<div class="fp-card"><h3>' + REFS[k].name + ' honey</h3>' + fpSvg(REFS[k].fp, null, "Fingerprint of " + REFS[k].name + " honey") + legend() + '</div>'; }
-function threePrints(){ return '<div class="fp-card three-fp">' + ["spring", "summer", "heather"].map(function(k){ return '<div><h3>' + REFS[k].name + '</h3>' + fpSvg(REFS[k].fp, null, "Fingerprint of " + REFS[k].name + " honey") + '</div>'; }).join("") + '</div>'; }
+function prints(keys, key){ return '<div class="fp-card three-fp">' + keys.map(function(k){ return '<div><h3>' + REFS[k].name + '</h3>' + fpSvg(REFS[k].fp, null, "Fingerprint of " + REFS[k].name + " honey") + '</div>'; }).join("") + (key ? legend() : "") + '</div>'; }
 function legend(){ return '<ul class="legend">' + Object.keys(FAMILY).map(function(f){ return '<li><i style="background:' + FAMILY[f].col + '"></i>' + FAMILY[f].name + ' ' + MARKERS.filter(function(m){ return m.fam === f; }).map(function(m){ return m.id; }).join(", ") + '</li>'; }).join("") + '</ul>'; }
 
 /* ================= 2. Ask the beekeeper ================= */
@@ -96,8 +99,8 @@ RUN.lcms = async function(lab, S){
   await lab.say("neepy_oops", S ? "The extract holds thousands of different compounds, all mixed together. How do we tell them apart? With three tests, one after another." : "There are so many molecules in that drop! How do we tell them apart? With three races!");
   await race(lab, "lc", "lcFirst", "neepy_dance", S ? "The time a compound needs to come out is its retention time. Greasier compounds stay longer on this type of column." : "Each one came out at its own time. Now they are not mixed up any more!");
   if (S) await lab.ask("ion");
-  lab.phase(1); await race(lab, "im", "imFirst", "dougie_explain", S ? "The result is called the collision cross section, or CCS. It can help to separate molecules with the same mass." : "Same weight, different shape, different time. That is a second clue!");
-  lab.phase(2); await race(lab, "ms", "msFirst", "dougie_celebrate", S ? "Flight time gives the mass-to-charge ratio, m/z. For ions with one charge, that is almost the same as the mass." : "Light ones win! The time tells us how heavy each molecule is. Third clue!");
+  lab.phase(1); await race(lab, "im", "imFirst", S ? "dougie_explain" : "neepy_talk", S ? "The result is called the collision cross section, or CCS. It can help to separate molecules with the same mass." : "Same weight, different shape, different time. That is a second clue!");
+  lab.phase(2); await race(lab, "ms", "msFirst", S ? "dougie_celebrate" : "neepy_dance", S ? "Flight time gives the mass-to-charge ratio, m/z. For ions with one charge, that is almost the same as the mass." : "Light ones win! The time tells us how heavy each molecule is. Third clue!");
   lab.phase(3); lab.pic(libraryCard(S));
   await lab.say("dougie_idea", S ? "Here is a small library with four compounds from the real study. m/z values are calculated. CCS values are the ones reported in the study." : "Here is our wanted list: four real molecules from honey. Let's find out which ones are in the jar.");
   var picks = shuffle(LIBRARY).slice(0, S ? 3 : 2);
@@ -127,7 +130,7 @@ RUN.cases = async function(lab, S){
     var c = CASES[ids[n]], prof = caseProfile(c, true), over = null, clean = true;
     lab.phase(n); lab.pic(caseSvg(c, prof, null));
     await lab.until(function(done){
-      var p = lab.panel(n % 2 ? "neepy_think" : "dougie_think", "Jar " + (n + 1) + ". The label says “" + c.label.join(" ") + "”. Which reference fits its fingerprint best?", '<div class="refs">' + keys.map(function(k){ return '<button class="lens" aria-pressed="false" data-k="' + k + '">' + REFS[k].name + '</button>'; }).join("") + '</div>' + (S ? '<details class="key"><summary>What is each peak?</summary>' + MARKERS.map(function(m){ return '<span><b>' + m.id + '</b> ' + m.name + '</span>'; }).join("") + '</details>' : legend()) + '<p class="hint" id="cHint" aria-live="polite">Pink dashes show the reference.</p><div class="row-btns"><button class="big-btn" id="cOk" disabled>This one fits best</button></div>');
+      var p = lab.panel(!S || n % 2 ? "neepy_think" : "dougie_think", "Jar " + (n + 1) + ". The label says “" + c.label.join(" ") + "”. Which reference fits its fingerprint best?", '<div class="refs">' + keys.map(function(k){ return '<button class="lens" aria-pressed="false" data-k="' + k + '">' + REFS[k].name + '</button>'; }).join("") + '</div>' + (S ? '<details class="key"><summary>What is each peak?</summary>' + MARKERS.map(function(m){ return '<span><b>' + m.id + '</b> ' + m.name + '</span>'; }).join("") + '</details>' : legend()) + '<p class="hint" id="cHint" aria-live="polite">Pink dashes show the reference.</p><div class="row-btns"><button class="big-btn" id="cOk" disabled>This one fits best</button></div>');
       p.querySelectorAll(".lens").forEach(function(b){ b.onclick = function(){ over = b.dataset.k; p.querySelectorAll(".lens").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); lab.pic(caseSvg(c, prof, REFS[over].fp)); lab.el("cHint").textContent = "Pink dashes show the reference."; lab.el("cOk").disabled = false; lab.beep(2); }; });
       lab.el("cOk").onclick = function(){ if (over === c.ref) return done(); clean = false; lab.beep(0); lab.el("cHint").textContent = "Look for peaks that stick out of the pink line, or gaps under it. Try another reference."; };
     });

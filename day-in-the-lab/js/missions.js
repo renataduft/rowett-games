@@ -2,6 +2,9 @@
    lab.phase(n) moves the progress bar, lab.pic(svg) sets the picture, lab.say() waits for Next,
    lab.ask() waits for the right answer, and lab.panel() shows controls. S is true for Senior Scientist. */
 var RUN = {};
+/* the pens are all black on purpose: the colours stay hidden until the water separates them */
+var PEN_PIC = '<svg class="pen" viewBox="0 0 60 24" aria-hidden="true"><path d="M4 12l12-7v14z" fill="#e9d9b8"/><path d="M4 12l5-3v6z" fill="#111"/><path d="M16 4h28v16H16z" fill="#1c1c22" stroke="#fff" stroke-width="1.500"/><path d="M44 3h12v18H44z" fill="#000" stroke="#fff" stroke-width="1.500"/></svg>';
+var NOTE_PIC = '<svg class="pen" viewBox="0 0 60 24" aria-hidden="true"><path d="M14 2h32v20H14z" fill="#fffdf0"/><path d="M19 8h22M19 13h22M19 18h12" stroke="#1c1c22" stroke-width="2"/></svg>';
 function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
 
 /* ================= 1. Chromatography ================= */
@@ -13,7 +16,7 @@ RUN.chroma = async function(lab, S){
   await lab.say("dougie_think", S ? "Four people in the lab have a black pen. Black ink is usually a mixture of dyes. If we separate the dyes, each pen gives its own pattern: a chromatogram." : "Four people in the lab have a black pen. Black ink can hide lots of colours. Let's split them up and find the pen that matches!");
   draw(); await lab.ask("pencil");
   /* dots */
-  var p = lab.panel("neepy_talk", "Put a dot from each pen on the pencil line. N is ink from the note.", '<div class="tools five">' + ["A", "B", "C", "D", "N"].map(function(x, i){ return '<button class="tool" data-i="' + i + '">' + (x === "N" ? "Note" : "Pen") + '<b>' + x + '</b></button>'; }).join("") + '</div>');
+  var p = lab.panel("neepy_talk", "All four pens look black. Put a dot from each one on the pencil line. N is ink from the note.", '<div class="tools five">' + ["A", "B", "C", "D", "N"].map(function(x, i){ return '<button class="tool" data-i="' + i + '">' + (x === "N" ? NOTE_PIC : PEN_PIC) + (x === "N" ? "Note" : "Black pen") + '<b>' + x + '</b></button>'; }).join("") + '</div>');
   await lab.until(function(done){ p.querySelectorAll(".tool").forEach(function(b){ b.onclick = function(){ st.spots[+b.dataset.i] = 1; b.disabled = true; lab.beep(1); draw(); if (st.spots.every(Boolean)) done(); }; }); });
   /* water level: paper ends at 392, line at 350 */
   p = lab.panel("dougie_experiment", "Now add water. It must touch the paper, but stay below the pencil line.", '<label class="slide">Water level<input type="range" id="water" min="0" max="100" value="0"></label><p class="hint" id="wHint" aria-live="polite"></p><div class="row-btns"><button class="big-btn" id="wOk">That looks right</button></div>');
@@ -90,7 +93,7 @@ RUN.micro = async function(lab, S){
     var facts = {onion: S ? "Yes, onion skin! Each box is one cell with a cell wall, and the dark spot is its nucleus. We added iodine to make them easier to see." : "Yes, onion skin! Each box is one cell. The dark spot is the control centre, called the nucleus.",
       cheek: S ? "Yes, cheek cells! There is a nucleus but no cell wall, so the shapes are uneven. A blue stain makes them easier to see." : "Yes, cheek cells, from inside someone's mouth! They are soft because they have no stiff wall.",
       yog: S ? "Yes, yoghurt bacteria! Rods are often Lactobacillus, and chains of round cells are often Streptococcus thermophilus. They turn the sugar in milk into lactic acid. At only 1 to 3 µm, they are about 30 times smaller than a cheek cell, so you needed ×400 to see their shape." : "Yes, yoghurt bacteria! These helpful microbes turn milk into yoghurt. They are much smaller than the other cells, so only the strongest lens could show their shape."};
-    await lab.say("dougie_celebrate", facts[kind]);
+    await lab.say(S ? "dougie_celebrate" : "neepy_dance", facts[kind]);
   }
 };
 
@@ -119,7 +122,7 @@ async function titraJunior(lab){
           if (n >= j.drops){ lab.el("tHint").textContent = n === j.drops ? "Pale pink, and it stays!" : ""; lab.el("d1").disabled = lab.el("d5").disabled = true; lab.later(function(){ done(n - j.drops); }, 900); }
           else lab.el("tHint").textContent = j.drops - n <= 3 ? "A flash of pink! It went away, but you are close. One drop at a time now." : ""; }
         lab.el("d1").onclick = function(){ add(1); }; lab.el("d5").onclick = function(){ add(5); }; });
-      if (!over){ lab.score(tries === 0); lab.beep(1); await lab.say("dougie_celebrate", j.name + " turned pale pink after " + j.drops + " drops. Perfect!"); return; }
+      if (!over){ lab.score(tries === 0); lab.beep(1); await lab.say("neepy_dance", j.name + " turned pale pink after " + j.drops + " drops. Perfect!"); return; }
       tries++; lab.beep(0); await lab.say("dougie_oops", "Very bright pink! We added too much, so we don't know exactly how many drops it needed. Let's do it again, with single drops near the end.", "Try again");
     }
     function draw(drip){ lab.pic(titraSvg({junior: 1, drip: drip, col: n < j.drops ? (j.drops - n <= 3 && n ? "#fbd3c4" : j.col) : n === j.drops ? PALE : DEEP, label: j.name.toLowerCase()})); }
@@ -164,7 +167,7 @@ RUN.ph = async function(lab, S){
     if (!S){
       var g = await lab.choose("neepy_think", s.name + ". What colour will the cabbage juice go? Make a prediction!", '<div class="swatches">' + sw.map(function(c){ return '<button class="sw" data-v="' + c[0] + '" style="background:' + c[1] + '">' + c[0] + '</button>'; }).join("") + '</div>', ".sw");
       await pour(id); var right = want[s.ph]; lab.beep(g === right ? 1 : 2);
-      await lab.say(g === right ? "dougie_celebrate" : "dougie_idea", (g === right ? "Just as you predicted! " : "Surprise! ") + "It went " + (right === "green" ? "blue-green" : right) + ", so " + s.name.toLowerCase() + " is " + ({Acid: "an acid", Alkali: "an alkali", Neutral: "neutral"})[kindOf(s.ph)] + ". " + s.fact);
+      await lab.say(g === right ? "neepy_dance" : "neepy_talk", (g === right ? "Just as you predicted! " : "Surprise! ") + "It went " + (right === "green" ? "blue-green" : right) + ", so " + s.name.toLowerCase() + " is " + ({Acid: "an acid", Alkali: "an alkali", Neutral: "neutral"})[kindOf(s.ph)] + ". " + s.fact);
     } else {
       await pour(id); var first = true;
       lab.panel("dougie_experiment", s.name + ". Find the closest colour on the chart.", '<div class="chart">' + Object.keys(PH_COL).map(function(p){ return '<button class="ph" data-p="' + p + '" style="background:' + PH_COL[p] + '">' + p + '</button>'; }).join("") + '</div><p class="hint" id="pHint" aria-live="polite"></p>');
@@ -189,7 +192,7 @@ RUN.dna = async function(lab, S){
   var cards = shuffle(DNA_STEPS), first = true;
   for (var n = 0; n < DNA_STEPS.length; n++){
     first = true;
-    lab.panel("dougie_think", n ? "What is the next step?" : "Dougie's recipe got wet and the steps are out of order. What should we do first?", '<div class="opts">' + cards.map(function(c){ var done = DNA_STEPS.indexOf(c) < n; return '<button class="opt" data-id="' + c.id + '"' + (done ? " disabled" : "") + '>' + (done ? (DNA_STEPS.indexOf(c) + 1) + ". " : "") + c.name + '</button>'; }).join("") + '</div><p class="hint" id="sHint" aria-live="polite"></p>');
+    lab.panel("dougie_think", n ? "What is the next step?" : "My recipe got wet and the steps are out of order. What should we do first?", '<div class="opts">' + cards.map(function(c){ var done = DNA_STEPS.indexOf(c) < n; return '<button class="opt" data-id="' + c.id + '"' + (done ? " disabled" : "") + '>' + (done ? (DNA_STEPS.indexOf(c) + 1) + ". " : "") + c.name + '</button>'; }).join("") + '</div><p class="hint" id="sHint" aria-live="polite"></p>');
     await lab.until(function(ok){ document.querySelectorAll(".opt").forEach(function(b){ b.onclick = function(){ if (b.dataset.id === DNA_STEPS[n].id) return ok(); first = false; lab.beep(0); lab.el("sHint").textContent = DNA_STEPS.filter(function(x){ return x.id === b.dataset.id; })[0].early; }; }); });
     lab.score(first); lab.beep(1); lab.pic(dnaSvg(n + 1));
     await lab.say(n === 4 ? "neepy_dance" : "dougie_experiment", DNA_STEPS[n].done);

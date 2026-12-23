@@ -28,7 +28,8 @@ var BLOOM = {
   bell: function(){ return spike("#c22f86", "#8f1f62", true); }
 };
 function flower(id, open){
-  var g = open ? BLOOM[id]() : '<path d="M0 0V-44M0-14l-15-16M0-20l15-16" stroke="#7f9a72" stroke-width="4" fill="none"/><ellipse cy="-50" rx="6" ry="10" fill="#8fae80"/><ellipse cx="-17" cy="-34" rx="5" ry="8" fill="#8fae80"/><ellipse cx="17" cy="-40" rx="5" ry="8" fill="#8fae80"/>';
+  /* not in flower yet, or already finished: a leafy green plant with one shut, nodding bud and a few Zs */
+  var g = open ? BLOOM[id]() : '<path d="M0 0C-2-24 0-46 8-58Q15-68 22-58" stroke="#4f8a45" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-1-8Q-30-10-36-32Q-10-34-1-12zM0-20Q28-20 34-40Q10-42 0-26z" fill="#6fae5c" stroke="#3f7038" stroke-width="2.500"/><g transform="translate(23 -56) rotate(8)"><path d="M-7 0h14l4 14Q9 30 0 34Q-9 30-11 14z" fill="#8cc474" stroke="#3f7038" stroke-width="2.500"/><path d="M-3 3Q-6 18 0 32M3 3Q6 18 0 32" stroke="#3f7038" stroke-width="2" fill="none"/></g><g fill="#22314f" font-family="Baloo 2,Andika,sans-serif" font-weight="700"><text x="-16" y="-62" font-size="17">z</text><text x="-30" y="-78" font-size="22">z</text></g>';
   return g;
 }
 
