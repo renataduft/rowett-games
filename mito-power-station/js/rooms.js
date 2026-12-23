@@ -304,7 +304,6 @@ RUN.s.heat = async function(lab){
   await sim.test("Test it. Open UCP1 all the way.", "ucp", function(v){ return v > .95; }); await lab.ask("s_ucp");
   lab.pic('<table class="trials">' + TRIALS.map(function(r, i){ return '<tr>' + r.map(function(c, j){ return i && j ? '<td>' + c + '</td>' : '<th>' + c + '</th>'; }).join("") + '</tr>'; }).join("") + '</table><p class="week small">Trial A: Bonfante 2022. Trial B: Martinez-Tellez 2022.</p>');
   await lab.say("dougie_present", "Can training make brown fat more active? In mice, exercise changes brown fat and can make white fat browner. Here are two trials in people.");
-  await lab.say("neepy_talk", "Renata designed this game, and she is one of the authors of Trial A. So judge both trials in the same way!");
   await lab.ask("s_why"); await lab.ask("s_next");
   await lab.say("dougie_celebrate", "Nobody has the final answer yet. That is what research is for. Maybe you will find it!");
 };
