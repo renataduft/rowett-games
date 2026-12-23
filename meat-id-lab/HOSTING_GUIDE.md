@@ -5,7 +5,8 @@
 - `css/`, `js/`, `assets/`: styles, game code, fonts and pictures. Keep them next to `index.html`.
 - `Meat_ID_Lab_printable_pack.pdf`: teacher guide, MEATiCode, cut-out cards, case files, answer key, comic and certificate.
 
-Nothing is loaded from other websites (no CDNs, no tracking, no accounts). Read-aloud uses the voices built into the player's own device.
+Nothing is loaded from other websites (no CDNs, no tracking, no accounts). Sherlocow's read-aloud lines are recorded in `js/voices.js`. A changed text with no recording uses the device's own voice.
+Credit: synthetic voice made with Piper TTS, voice p264 of the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0).
 
 ## Putting it on a website
 Upload the folder as it is (for example to `/meat-id-lab/`) and link to `index.html`.
@@ -23,3 +24,5 @@ All words, peptides, clues and answers are in `js/data.js`:
 
 A peptide in a case must be spelled exactly as in `SPECIES`, or the game cannot match it.
 After editing, open `print.html` (in the source folder) in Chrome and choose Print > Save as PDF to make a new printable pack.
+
+Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute.

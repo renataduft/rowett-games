@@ -18,7 +18,7 @@ To embed it in another page:
 
 ## Voices
 Dougie and Neepy speak short lines stored in `js/voices.js`, so they sound the same on every device. The speaker button turns them off, and the game remembers the choice. If a line has no recording, the game carries on without it.
-Credit: Neepy is a synthetic voice made with Piper TTS, voice p249 of the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0). Dougie is an AI-generated voice.
+Credit: Neepy is a synthetic voice made with Piper TTS, voice p249 of the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0). Bonnie (p265) and Morag (p262) come from the same source. Dougie is an AI-generated voice.
 
 ## Changing the content
 Most words and numbers are in `js/data.js`:
@@ -33,3 +33,7 @@ Most words and numbers are in `js/data.js`:
 What the characters say between questions is in `js/missions.js`, and the drawings are in `js/art.js`.
 "Origin marker 1" and "Origin marker 2" can be given real compound names in `MARKERS`. If you do that, check that the heights in `REFS` go the right way.
 After editing, open `print.html` in Chrome and choose Print > Save as PDF to make a new printable pack.
+
+A speech balloon finds its recording by its words, so a balloon whose text you change is silent until it is recorded again.
+
+Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute.
