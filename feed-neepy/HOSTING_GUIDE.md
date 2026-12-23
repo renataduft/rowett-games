@@ -20,6 +20,7 @@ To embed it in another page:
 - `js/foods.js`: the 20 foods, with their pictures, colours and textures.
 - `js/game.js`: the four games. `COUNT` sets how many foods are offered in each question, and `FEEL_OTHERS` sets which wrong answers are fair in the crunchy, soft and juicy game.
 - `js/voice.js`: every line Neepy says, as words (`t`) and sound (`a`, an MP3). If you change the words, the sound needs to be recorded again. Any short MP3 in base64 works, so a real voice can replace the synthetic one.
+- `js/credit.js`: the authorship line. Change it once and it changes on the start screen, the grown-ups page and the printable pack.
 
 After editing, open `print.html` in Chrome and choose Print > Save as PDF to make a new printable pack.
 

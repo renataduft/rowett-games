@@ -22,7 +22,7 @@ svg,img{display:block}.food{overflow:visible}
 .cover .from{position:absolute;left:0;right:0;top:62mm;font-size:13pt}
 .care{background:#fff3b8;border-radius:6mm;padding:3mm 6mm 4mm;margin-top:5mm}.care h3{margin-top:0}
 .steps{display:grid;grid-template-columns:1fr 1fr;gap:7mm;margin-top:5mm}
-.step{border:1.2mm solid #3a1f4d;border-radius:7mm;padding:5mm;display:flex;flex-direction:column;gap:3mm}.step svg{height:47mm;margin:auto}.step b{font-family:Fredoka;font-size:17pt}
+.step{border:1.2mm solid #3a1f4d;border-radius:7mm;padding:5mm;display:flex;flex-direction:column;gap:3mm}.step svg{height:41mm;margin:auto}.step b{font-family:Fredoka;font-size:17pt}
 .big{position:absolute;inset:0}.big svg{width:100%;height:100%}
 .cards{position:absolute;left:21mm;top:9mm;display:grid;grid-template-columns:repeat(2,84mm);grid-auto-rows:93mm}
 .card{border:.4mm dashed #7d7288;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm}
@@ -35,10 +35,12 @@ svg,img{display:block}.food{overflow:visible}
 table{border-collapse:collapse;width:100%;margin-top:4mm}td,th{border:.7mm solid #3a1f4d;text-align:center;height:29mm;padding:1mm}th{height:12mm;font-family:Fredoka;font-weight:600;font-size:14pt}td svg{width:24mm;height:24mm;margin:auto}td.b{width:33mm}
 .small{font-size:10pt}
 .cert{height:132mm;border:2mm solid #7d3aa8;border-radius:10mm;display:grid;grid-template-columns:72mm 1fr;align-items:center;gap:5mm;padding:6mm;margin-bottom:4mm}.cert h2{font-size:34pt}.cert .ln{border-bottom:.6mm solid #3a1f4d;height:16mm;margin-bottom:3mm}
+.foot{position:absolute;left:0;right:0;bottom:4.5mm;text-align:center;font-size:8pt;line-height:1;color:#5d4b6b}
 </style>
 </head>
 <body>
 <div id="pack"></div>
+<script src="js/credit.js"></script>
 <script src="js/foods.js"></script>
 <script src="js/neepy.js"></script>
 <script src="js/cues.js"></script>
@@ -75,7 +77,7 @@ function feeder(){
   '<text x="105" y="184" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="9" fill="#6b6b6b">Cut out this hole</text></svg>';
 }
 var P = [];
-P.push('<section class="page cover"><h1>Feed Neepy</h1><div class="sub">A food game to make and play, for ages 3 to 5</div><div class="from">From the Rowett Institute, University of Aberdeen</div><svg class="hill" viewBox="0 0 210 120" preserveAspectRatio="none"><path d="M0 22Q60 -10 120 14T210 8V120H0z" fill="#93d06c"/><path d="M0 74Q90 56 210 70V120H0z" fill="#7cc158"/></svg><div class="n">' + mood("open") + '</div><div class="row">' + ["strawberry", "carrot", "banana", "peas", "plum"].map(function(i){ return foodSVG(i); }).join("") + '</div></section>');
+P.push('<section class="page cover"><h1>Feed Neepy</h1><div class="sub">A food game to make and play, for ages 3 to 5</div><div class="from">' + CREDIT + '</div><svg class="hill" viewBox="0 0 210 120" preserveAspectRatio="none"><path d="M0 22Q60 -10 120 14T210 8V120H0z" fill="#93d06c"/><path d="M0 74Q90 56 210 70V120H0z" fill="#7cc158"/></svg><div class="n">' + mood("open") + '</div><div class="row">' + ["strawberry", "carrot", "banana", "peas", "plum"].map(function(i){ return foodSVG(i); }).join("") + '</div></section>');
 P.push('<section class="page"><h2>For grown-ups</h2><p>Neepy is a neep (a swede) who is always hungry. Children post food cards into Neepy’s mouth while they learn colours, food names and words for how food feels. Nobody loses, and there is nothing to read.</p>' +
  '<h3>What is in the pack</h3><ul><li>Neepy’s face to turn a box into a feeder (page 4)</li><li>20 food cards, 8 “Neepy wants” cards and 2 blank cards (pages 5 to 9)</li><li>A rainbow plate to fill (page 10)</li><li>Colouring pages, a “my plate” page and a tasting chart (pages 11 to 14)</li><li>Certificates (page 15)</li></ul>' +
  '<h3>Four ways to play</h3><ol><li><b>Colours.</b> Lay out four or five food cards. Turn over a colour card: “Neepy wants something red!” Find a match and feed it to Neepy.</li><li><b>Food names.</b> Ask for one food: “Can Neepy have the carrot, please?”</li><li><b>How it feels.</b> Use the crunchy, soft and juicy cards. Lots of foods fit more than one word, so accept any answer a child can explain.</li><li><b>Rainbow plate.</b> Find one fruit or vegetable card for each colour, then draw them on the rainbow plate (page 10).</li></ol>' +
@@ -112,6 +114,7 @@ P.push('<section class="page"><h2>I’m a food explorer!</h2><p>Pick real foods 
 var cert = '<div class="cert"><div>MOOD</div><div><h2>Neepy says thank you!</h2><div class="ln"></div><p style="font-size:16pt">helped Neepy eat a rainbow.</p></div></div>';
 P.push('<section class="page">' + cert.replace("MOOD", mood("happy")) + cert.replace("MOOD", mood("happy")) + '</section>');
 document.getElementById("pack").innerHTML = P.join("");
+document.querySelectorAll(".page:not(.cover)").forEach(function(e){ var f = document.createElement("div"); f.className = "foot"; f.textContent = CREDIT; e.appendChild(f); });
 </script>
 </body>
 </html>
