@@ -6,7 +6,8 @@ function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&
 function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 var SHORT = {fibre:"Fi", protein:"Pr", vitc:"C", vita:"A", folate:"Fo", potassium:"K", iron:"Fe", calcium:"Ca", b12:"B12"};
 var SPOT = {vitc:[50,24], vita:[36,42], folate:[64,42], fibre:[27,62], protein:[50,57], b12:[74,63], potassium:[22,81], iron:[50,79], calcium:[78,81]};
-var g = null;
+var g = null, done = {}, mode = "chef";   /* g: the plate being filled. done: the finished plates of this game. */
+var NAME = {neepy:"Neepy", dougie:"Dougie"};
 
 function speak(text){ VOICES.stop(); var k = VOICES.said(text); if (k.length) VOICES.play(k); }
 function show(id, title){
@@ -16,13 +17,15 @@ function show(id, title){
 function tip(text, mood){ $("tip").innerHTML = '<img src="img/neepy_' + (mood || "talk") + '.svg" alt="Neepy"><span>' + esc(text) + '</span>'; speak(text); }
 
 /* ---------- what is on the plate ---------- */
-function partsOf(id){ return g.swapped[id] ? SWAPS[id].parts : FOODS[id].parts; }
+/* two main dishes share the plate, so each one is a half portion */
+function share(id, parts){ return FOODS[id].step === "main" && inStep("main").length > 1 ? parts.map(function(p){ return [p[0], p[1] / 2]; }) : parts; }
+function partsOf(id){ return share(id, g.swapped[id] ? SWAPS[id].parts : FOODS[id].parts); }
 function nameOf(id){ return g.swapped[id] && SWAPS[id].name || FOODS[id].name; }
 function total(){ var all = []; g.plate.forEach(function(id){ all = all.concat(partsOf(id)); }); return sumParts(all); }
 function inStep(s){ return g.plate.filter(function(id){ return FOODS[id].step === s; }); }
 function levels(t){ var o = {}; NUTRIENTS.forEach(function(n){ o[n.id] = light(pct(n, t[n.id])); }); return o; }
 
-function drawTable(fresh){ $("table").innerHTML = ART.table(g.plate, g.swapped, fresh); }
+function drawTable(fresh){ $("table").innerHTML = ART.table(g.plate, g.swapped, fresh, g.who); }
 function drawTree(){
   var t = total(), L = levels(t), old = g.levels || {};
   NUTRIENTS.forEach(function(n){
@@ -58,10 +61,11 @@ function gauges(){
 }
 
 /* ---------- 1. fill the plate ---------- */
-function start(mode){
-  g = {mode: mode, step: 0, plate: [], swapped: {}, levels: null, made: []};
-  show("sBuild", mode === "chef" ? "Head chef" : "Little helper");
-  makeTree(); drawTable(); drawTree(); drawStep(); tip(SAY.hello, "wave");
+function start(m){ mode = m; done = {}; show("sWho", m === "chef" ? "Head chef" : "Little helper"); speak(SAY.hello); }
+function build(who){
+  g = {mode: mode, who: who, step: 0, plate: [], swapped: {}, levels: null, made: []};
+  show("sBuild", NAME[who] + "'s plate");
+  makeTree(); drawTable(); drawTree(); drawStep(); tip(who === "neepy" ? SAY.plateNeepy : SAY.plateDougie, "wave");
 }
 function drawStep(){
   var s = STEPS[g.step], chosen = inStep(s.id);
@@ -92,6 +96,7 @@ function darkTask(){   /* the bauble that a vegetable can help most: the lowest 
   NUTRIENTS.forEach(function(n){
     var p = pct(n, t[n.id]); if (light(p) === 2) return;
     var r = left.map(function(id){ return [id, pct(n, sumParts(FOODS[id].parts)[n.id])]; }).sort(function(a, b){ return b[1] - a[1]; });
+    if (r.length < 3) return;
     if (r[0][1] >= 10 && light(p + r[0][1]) > light(p) && r[0][1] >= 1.500 * r[r.length - 2][1] && (!best || p < best.p)) best = {n: n, p: p, options: [r[0][0], r[r.length - 1][0], r[r.length - 2][0]]};
   });
   return best;
@@ -126,7 +131,7 @@ function nextSwap(){
   $("keep").onclick = function(){ lock(); $("after").innerHTML = ""; tip(SAY.keep, "dance"); nextButton("Next", nextSwap); };
   function lock(){ $("stage").querySelectorAll(".opt").forEach(function(x){ x.disabled = true; }); }
   $("stage").querySelectorAll(".opt").forEach(function(b){ b.onclick = function(){
-    var i = +b.dataset.o, a = sumParts(FOODS[id].parts)[s.focus], z = sumParts(s.parts)[s.focus];
+    var i = +b.dataset.o, a = sumParts(share(id, FOODS[id].parts))[s.focus], z = sumParts(share(id, s.parts))[s.focus];
     if (i){ b.disabled = true; b.classList.add("wrong"); tip(s.options[i][1], "think"); return; }
     lock(); b.classList.add("right"); g.swapped[id] = true; g.made.push(id); drawTable(id); drawTree(); tip(s.options[0][1], "excited");
     var u = g.mode === "chef", f = FOCUS[s.focus];
@@ -141,13 +146,27 @@ function finish(){
   g.plate.forEach(function(id){ if (FOODS[id].colour) c[FOODS[id].colour] = 1; }); c = Object.keys(c);
   var on = NUTRIENTS.filter(function(n){ return L[n.id]; }), off = NUTRIENTS.filter(function(n){ return !L[n.id]; });
   li += '<li class="g"><b>' + on.length + ' of ' + NUTRIENTS.length + ' baubles are lit.</b><div class="chips">' + NUTRIENTS.map(function(n){ return '<span class="chip' + (L[n.id] ? "" : " off") + '" style="--c:' + n.col + '">' + (L[n.id] === 2 ? "★ " : "") + n.name + '</span>'; }).join("") + '</div>' + (off.length ? '<span class="small">Other meals in the day can light the rest.' + (L.b12 ? "" : " Vitamin B12 comes from animal foods. Vegans can get it from fortified foods or a supplement.") + '</span>' : "") + '</li>';
-  li += '<li><b>' + five + ' of your 5 A DAY</b> in one dinner, with ' + c.length + (c.length === 1 ? ' vegetable colour' : ' different vegetable colours') + '. Different colours bring different nutrients. Potatoes are a starchy food, so they do not count.</li>';
+  li += '<li><b>' + (five >= 5 ? "All 5 of your 5 A DAY" : five + " of your 5 A DAY") + '</b> in one dinner' + (five > 5 ? " (" + five + " portions!)" : "") + ', with ' + c.length + (c.length === 1 ? ' vegetable colour' : ' different vegetable colours') + '. Different colours bring different nutrients. Potatoes are a starchy food, so they do not count.</li>';
   if (g.made.length){
     var saved = LIMITS.map(function(l){ return [l, g.before[l.id] - t[l.id]]; }).filter(function(x){ return x[1] >= .1; });
     li += '<li class="r"><b>Your swaps:</b> ' + g.made.map(function(id){ return esc(SWAPS[id].done); }).join(", ") + '.' + (saved.length ? ' Together they cut ' + saved.map(function(x){ return (chef ? num(x[1]) + "g of " : "some ") + x[0].name.toLowerCase(); }).join(", ").replace(/, ([^,]*)$/, " and $1") + '.' : "") + '</li>';
   }
-  $("endBox").innerHTML = '<h2>Dinner is ready!</h2><div class="end-art"><img src="img/dougie_celebrate.svg" alt="Dougie the seagull celebrating"><div>' + ART.table(g.plate, g.swapped) + '</div><img src="img/neepy_dance.svg" alt="Neepy dancing"></div><p>Every food has a place at the table. It is what we eat most days that counts, so take these swaps with you into the new year.</p><ul class="facts">' + li + '</ul>' + (chef ? gauges() : "") + '<div class="row"><button class="big-btn" id="again">Build another dinner</button><button class="big-btn alt" id="eQuiz">Pull a cracker</button></div>';
-  show("sEnd", "Dinner is ready!"); $("again").onclick = function(){ start(g.mode); }; $("eQuiz").onclick = startQuiz; speak(SAY.end);
+  done[g.who] = {plate: g.plate, swapped: g.swapped, t: t, L: L};
+  var other = g.who === "neepy" ? "dougie" : "neepy", both = !!done[other];
+  $("endBox").innerHTML = '<h2>' + (both ? "Two dinners are ready!" : NAME[g.who] + "'s dinner is ready!") + '</h2><div class="end-art' + (both ? " solo" : "") + '"><img src="img/dougie_celebrate.svg" alt="Dougie the seagull celebrating"><div>' + (both ? "" : ART.table(g.plate, g.swapped, null, g.who)) + '</div><img src="img/neepy_dance.svg" alt="Neepy dancing"></div>' + (both ? compare() + "<h3>About " + NAME[g.who] + "'s plate</h3>" : "") + '<p>Every food has a place at the table. It is what we eat most days that counts, so take these swaps with you into the new year.</p><ul class="facts">' + li + '</ul>' + (chef ? gauges() : "") + '<div class="row"><button class="big-btn" id="again">' + (both ? "Start again" : "Now fill " + NAME[other] + "'s plate") + '</button><button class="big-btn alt" id="eQuiz">Pull a cracker</button></div>';
+  show("sEnd", "Dinner is ready!"); $("again").onclick = function(){ if (both) start(mode); else build(other); }; $("eQuiz").onclick = startQuiz; speak(both ? SAY.both : SAY.end);
+}
+/* the two finished plates side by side */
+function compare(){
+  var N = done.neepy, D = done.dougie, chef = mode === "chef";
+  function cell(x, n){ var l = x.L[n.id]; return '<span class="cell l' + l + '" style="--c:' + n.col + '">' + (l === 2 ? "★ shining" : l ? "lit" : "dark") + (chef ? " " + Math.round(pct(n, x.t[n.id])) + "%" : "") + '</span>'; }
+  var gap = NUTRIENTS.map(function(n){ return [n, pct(n, N.t[n.id]) - pct(n, D.t[n.id])]; }).filter(function(x){ return N.L[x[0].id] !== D.L[x[0].id]; }).sort(function(a, b){ return Math.abs(b[1]) - Math.abs(a[1]); })[0], line = "Both trees have the same lights. Different foods can do the same job!";
+  if (gap){
+    var x = gap[1] > 0 ? N : D, w = gap[1] > 0 ? "Neepy" : "Dougie", keep = g; g = {plate: x.plate, swapped: x.swapped};
+    var top = x.plate.map(function(id){ return [nameOf(id), sumParts(partsOf(id))[gap[0].id]]; }).sort(function(a, b){ return b[1] - a[1]; })[0][0]; g = keep;
+    line = "The biggest difference is " + gap[0].name.toLowerCase().replace(/vitamin (\w+)/, function(m, a){ return "vitamin " + a.toUpperCase(); }) + ". " + w + "'s plate has more. Most of it comes from: " + top + ".";
+  }
+  return '<div class="two"><div>' + ART.table(N.plate, N.swapped, null, "neepy") + '</div><div>' + ART.table(D.plate, D.swapped, null, "dougie") + '</div></div><div class="cmp"><b></b><b>Neepy</b><b>Dougie</b>' + NUTRIENTS.map(function(n){ return '<span>' + n.name + '</span>' + cell(N, n) + cell(D, n); }).join("") + '</div><p class="why">' + line + '</p>';
 }
 
 /* ---------- cracker quiz ---------- */
@@ -175,6 +194,7 @@ function talk(){
   $("talkBox").innerHTML = '<div class="talk"><h2>For grown-ups</h2><p><a href="Christmas_Dinner_printable_pack.pdf">Printable pack (PDF)</a>: a plate, food cards, swap cards, a tree to colour, cracker questions and answers.</p><h3>How the tree works</h3><p>A bauble lights up when the whole dinner gives at least a third (' + GLOW + '%) of what an adult needs in a day. It shines at ' + SHINE + '% or more. We chose these marks for the game, because one main meal is about a third of the day. Portions are typical adult ones. Children need less of most things, so use the tree to compare foods, not to plan a child\'s diet.</p><h3>Keep it kind</h3><ul>' + TALK_TIPS.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' + TALK.map(function(x, i){ return '<h3>' + (i + 1) + '. ' + esc(x.q) + '</h3><ul>' + x.ideas.map(function(y){ return '<li>' + esc(y) + '</li>'; }).join("") + '</ul><p><i>Ask next: ' + esc(x.more) + '</i></p>'; }).join("") + '<h3>Where the numbers come from</h3><ul class="small">' + SOURCES.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><p class="small">Neepy is a synthetic voice made with Piper TTS, voice p249 of the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0).</p></div>';
   show("sTalk", "For grown-ups");
 }
+document.querySelectorAll("[data-who]").forEach(function(b){ b.onclick = function(){ build(b.dataset.who); }; });
 function home(){ show("sHome"); }
 
 $("homeTable").innerHTML = ART.table(["turkey","roasties","sprouts","carrots","redcabbage","peas","pigs","gravy","water","pudding"], {});

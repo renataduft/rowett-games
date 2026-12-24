@@ -7,6 +7,8 @@ var COLS = ["kcal","sat","sugar","fibre","protein","salt","potassium","calcium",
 var TABLE = {
   turkeySkin: ["Turkey, whole, roasted, meat and skin", 190,2.3,0,0,31,.23,350,12,.9,5,0,16,1],
   turkey:     ["Turkey, meat, average, roasted", 166,1.4,0,0,31,.23,350,11,.8,0,0,17,1],
+  beefFat:    ["Beef, sirloin joint, roasted, lean and fat", 233,5.6,0,0,30,null,330,7,1.9,0,0,11,3],
+  beefLean:   ["Beef, sirloin joint, roasted, lean", 188,2.9,0,0,32,null,350,7,2,0,0,7,3],
   salmon:     ["Salmon, farmed, flesh only, baked", 232,2.8,0,0,25,.12,412,11,.45,17,0,8,2.5],
   nutroast:   ["Nut roast, homemade", 335,3.6,4.1,null,13,.39,419,76,2.1,3,0,89,0],
   roastLard:  ["Potatoes, old, roasted in lard", 161,2.3,1.2,2.7,2.6,.01,597,10,.44,0,13,8,0],
@@ -34,7 +36,13 @@ var TABLE = {
   pudding:    ["Pudding, Christmas, retail", 285,3.6,46,4,3,.25,340,35,1.2,null,0,9,0],
   cream:      ["Cream, fresh, double, including Jersey cream", 496,33,1.7,0,1.6,.06,65,49,.06,860,1,7,.6],
   custard:    ["Custard, made up with semi-skimmed milk", 95,1.2,11,0,4,.17,184,140,.11,23,1,8,.9],
-  clementine: ["Citrus fruit, soft/easy peelers, flesh only", 41,.04,9.6,1.5,.7,0,128,25,.09,18,42,19,0]
+  clementine: ["Citrus fruit, soft/easy peelers, flesh only", 41,.04,9.6,1.5,.7,0,128,25,.09,18,42,19,0],
+  mincepie:   ["Mince pies, retail", 377,6,36,2.6,3.8,.25,211,66,1.2,28,0,14,0],
+  yoghurt:    ["Yogurt, low fat, plain", 57,.66,7.5,null,4.8,.16,228,162,.08,8,1,18,.3],
+  trifle:     ["Trifle, homemade", 167,4.4,17,null,2.7,null,121,62,.3,127,5,7,.2],
+  choclog:    ["Cake, Swiss rolls, chocolate covered and filled, retail", 414,12,41,3.1,4.5,.65,331,85,2.7,49,0,13,.2],
+  raspberries:["Raspberries, raw", 25,.1,5.1,3.7,.8,0,164,16,.41,1,19,55,0],
+  fruitsalad: ["Fruit salad, homemade", 59,null,14,null,.7,0,155,12,.16,4,24,null,0]
 };
 
 /* The baubles. day = the adult daily amount: the UK nutrient reference value for vitamins and minerals, the reference intake for protein, and the NHS advice for fibre. */
@@ -54,15 +62,16 @@ var LIMITS = [ {id:"sat", name:"Saturated fat", day:20}, {id:"salt", name:"Salt"
 
 /* The menu. parts = [row of TABLE, grams]. five = counts towards 5 A DAY. say = Neepy's words (spoken: a new line needs a new recording). */
 var STEPS = [
-  {id:"main", name:"Main dish", ask:"Choose your main dish", min:1, max:1},
+  {id:"main", name:"Main dish", ask:"Choose a main dish, or half portions of two", min:1, max:2},
   {id:"potato", name:"Potatoes", ask:"Choose your potatoes", min:1, max:1},
-  {id:"veg", name:"Vegetables", ask:"Choose 3 or 4 vegetables", min:3, max:4},
+  {id:"veg", name:"Vegetables", ask:"Choose at least 3 vegetables. Add as many as you like!", min:3, max:9},
   {id:"extra", name:"Extras", ask:"Choose up to 2 extras", min:0, max:2},
   {id:"drink", name:"Drink", ask:"Choose your drink", min:1, max:1},
   {id:"pudding", name:"Pudding", ask:"Choose your pudding", min:1, max:1}
 ];
 var FOODS = {
   turkey:   {step:"main", name:"Roast turkey", portion:"100g, with skin", parts:[["turkeySkin",100]], say:"Turkey! It is full of protein."},
+  beef:     {step:"main", name:"Roast beef", portion:"100g, with fat", parts:[["beefFat",100]], say:"Roast beef! It gives you protein and lots of vitamin B12."},
   salmon:   {step:"main", name:"Baked salmon", portion:"100g", parts:[["salmon",100]], say:"Salmon! It has protein and lots of vitamin B12."},
   nutroast: {step:"main", name:"Nut roast", portion:"100g slice", parts:[["nutroast",100]], say:"Nut roast! Plants have protein and iron too."},
   roasties: {step:"potato", name:"Roast potatoes", portion:"150g, cooked in lard", parts:[["roastLard",150]], say:"Crunchy roast potatoes! They give you potassium."},
@@ -84,7 +93,11 @@ var FOODS = {
   juice:    {step:"drink", five:1, name:"Orange juice", portion:"150ml small glass", parts:[["juice",150]], say:"Orange juice! One small glass is enough for a day."},
   water:    {step:"drink", name:"Water", portion:"250ml glass", parts:[], say:"Water! The best drink for a thirsty body."},
   pudding:  {step:"pudding", name:"Christmas pudding", portion:"100g, with double cream", parts:[["pudding",100],["cream",30]], say:"Christmas pudding! It is full of dried fruit."},
-  clementine:{step:"pudding", five:1, name:"Clementines", portion:"2 small", parts:[["clementine",100]], say:"Clementines! Sweet, juicy and full of vitamin C."}
+  clementine:{step:"pudding", five:1, name:"Clementines", portion:"2 small", parts:[["clementine",100]], say:"Clementines! Sweet, juicy and full of vitamin C."},
+  mincepie: {step:"pudding", name:"Mince pie", portion:"1, with double cream", parts:[["mincepie",55],["cream",30]], say:"Mince pie! It is full of spicy dried fruit."},
+  trifle:   {step:"pudding", name:"Trifle", portion:"120g bowl", parts:[["trifle",120]], say:"Trifle! Wobbly, creamy and fruity."},
+  choclog:  {step:"pudding", name:"Chocolate log", portion:"60g slice", parts:[["choclog",60]], say:"Chocolate log! A sweet treat to share."},
+  fruitsalad:{step:"pudding", five:1, name:"Fruit salad", portion:"120g bowl", parts:[["fruitsalad",120]], say:"Fruit salad! A bowl full of different colours."}
 };
 
 /* The swaps. Each one belongs to a dish. The first option is the good one (it changes the dish to parts and portion); the game shuffles them.
@@ -94,6 +107,10 @@ var SWAPS = {
     ["Leave the skin on the side", "Good swap! The skin holds a lot of the fat. The meat keeps its protein."],
     ["Spread butter on top", "Butter adds more saturated fat. Try another one!"],
     ["Eat only the skin", "The skin is the fattiest part. Try another one!"]]},
+  beef:    {focus:"sat", done:"beef with the fat trimmed off", q:"This roast beef has a strip of fat around it. How can we cut the saturated fat?", portion:"100g, fat trimmed off", parts:[["beefLean",100]], options:[
+    ["Trim off the strip of fat", "Good swap! Less saturated fat, and the meat keeps all its iron."],
+    ["Spread butter on top", "Butter adds more saturated fat. Try another one!"],
+    ["Pour the fat over the potatoes", "Then the fat is still on your plate! Try another one!"]]},
   roasties:{focus:"sat", done:"roast potatoes in rapeseed oil", q:"These roast potatoes were cooked in lard. How can we cut the saturated fat?", portion:"150g, cooked in rapeseed oil", parts:[["roastOil",150]], options:[
     ["Roast them in rapeseed oil", "Good swap! Still crunchy, with much less saturated fat."],
     ["Roast them in butter", "Butter has lots of saturated fat too. Try another one!"],
@@ -125,10 +142,21 @@ var SWAPS = {
   pudding: {focus:"sat", done:"custard on the pudding", q:"This pudding comes with double cream. What else could go on top?", portion:"100g, with custard", parts:[["pudding",100],["custard",60]], options:[
     ["Custard made with semi-skimmed milk", "Good swap! Much less saturated fat, and more calcium."],
     ["Brandy butter", "That is butter and sugar. Try another one!"],
-    ["Even more cream", "That adds even more saturated fat. Try another one!"]]}
+    ["Even more cream", "That adds even more saturated fat. Try another one!"]]},
+  mincepie:{focus:"sat", done:"yoghurt with the mince pie", q:"This mince pie comes with double cream. What else could go on top?", portion:"1, with low fat yoghurt", parts:[["mincepie",55],["yoghurt",45]], options:[
+    ["Plain low fat yoghurt", "Good swap! Cool and creamy, with much less saturated fat."],
+    ["Brandy butter", "That is butter and sugar. Try another one!"],
+    ["Even more cream", "That adds even more saturated fat. Try another one!"]]},
+  choclog: {focus:"sat", done:"half a slice of chocolate log with raspberries", q:"Chocolate log has a lot of saturated fat. How can we cut it, and still enjoy it?", portion:"half a slice, with raspberries", parts:[["choclog",30],["raspberries",60]], options:[
+    ["Have half a slice, with raspberries", "Good swap! Still chocolate, with juicy fruit and more fibre."],
+    ["Add some ice cream", "Ice cream brings more saturated fat. Try another one!"],
+    ["Eat the icing first", "Same cake, same saturated fat! Try another one!"]]}
 };
 var SAY = {
   hello:"Merry Christmas! I'm Neepy. Let's make a dinner that lights up the tree!",
+  plateNeepy:"This plate is for me! Fill it with anything you like.",
+  plateDougie:"This plate is for Dougie. Seagulls are always hungry!",
+  both:"Two dinners, two different trees! Which foods made the difference?",
   lights:"Look at the tree! Each dish lights up different baubles.",
   dark:"One bauble needs more light. Which vegetable could help?",
   darkOk:"Yes! That vegetable makes the bauble brighter.",

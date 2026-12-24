@@ -56,7 +56,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 
 .tip img{width:70px;display:block}
 .side h2{margin:0 0 .6rem;font-size:1.350rem;color:var(--berry-d)}
 .steps{display:flex;gap:5px;margin-bottom:.6rem}.steps span{flex:1;height:8px;border-radius:4px;background:#e3d6b8}.steps .on{background:var(--berry)}
-.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:.6rem}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:.6rem}
 .food{border:3px solid #e6d9ba;background:#fff;border-radius:16px;padding:.4rem;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.150;font-weight:700;font-size:.95rem}
 .food svg{width:74px;height:74px}
 .food small{font-weight:400;font-size:.8rem;color:#5b4b3a}
@@ -114,3 +114,16 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 
   .end-art{grid-template-columns:1fr 1fr}.end-art>div{grid-column:1/-1;grid-row:1}.end-art img{max-width:130px;margin:0 auto}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* whose plate, and the two plates side by side */
+.who{max-width:760px;margin:1rem auto;display:grid;grid-template-columns:1fr 1fr;gap:1rem;text-align:center;color:#fff}
+.who h2,.who p{grid-column:1/-1;margin:.2rem 0}.who h2{font-size:1.9rem}
+.who button{background:var(--cream);color:var(--ink);border:0;border-radius:26px;padding:1rem;box-shadow:0 6px 0 var(--cream-d);font-size:1.5rem;font-family:Fredoka,sans-serif}
+.who img{display:block;width:min(100%,250px);margin:0 auto}
+.end-art.solo{grid-template-columns:1fr 1fr;max-width:300px;margin:0 auto}.end-art.solo>div{display:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.6rem}.two svg{display:block;width:100%}
+.cmp{display:grid;grid-template-columns:auto 1fr 1fr;gap:.35rem .6rem;align-items:center;text-align:left;margin-top:.8rem}
+.cell{border-radius:99px;padding:.1rem .8rem;font-weight:700;font-size:.9rem;background:#e4dcc9;color:#4d4434}.cell.l1,.cell.l2{background:var(--c);color:#fff}.cell.l2{box-shadow:0 0 0 3px var(--gold)}
+.end h3{color:var(--berry-d);margin:1.2rem 0 .2rem}
+@media (max-width:560px){.two{grid-template-columns:1fr}.cell{padding:.1rem .5rem;font-size:.82rem}}
+@media (min-width:1001px){.table,.board .tree{position:sticky;top:.8rem}}
