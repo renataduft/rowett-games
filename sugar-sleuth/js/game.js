@@ -262,7 +262,7 @@ function moveTalk(d){ talk.i += d; if (talk.i < -1 || talk.i >= TALK.length) sho
 /* ---------- buttons ---------- */
 $("bHome").onclick = function(){ show("sHome"); };
 $("learnGo").onclick = $("whyGo").onclick = $("eLevels").onclick = openLevels;
-$("bPlay").onclick = function(){ openLevels(); VOICES.play(["d_hello", "d_sugar"]); };
+$("bPlay").onclick = function(){ openLevels(); VOICES.play("d_sugar"); };
 $("bLearn").onclick = function(){ show("sLearn"); };
 $("bWhy").onclick = function(){ show("sWhy"); };
 $("bTalk").onclick = function(){ openTalk("sHome"); };
@@ -277,7 +277,7 @@ document.querySelectorAll(".lt").forEach(function(b){ b.onclick = function(){ pi
 $("eAgain").onclick = function(){ startLevel(game.level); };
 $("eNext").onclick = function(){ startLevel(game.level + 1); };
 $("bSound").onclick = function(){ sound.on = !sound.on; this.setAttribute("aria-pressed", sound.on); };
-$("bVoice").onclick = function(){ VOICES.set(!VOICES.isOn()); say("", ["d_hello"]); this.setAttribute("aria-pressed", VOICES.isOn()); };
+$("bVoice").onclick = function(){ VOICES.set(!VOICES.isOn()); say("", ["d_lovely"]); this.setAttribute("aria-pressed", VOICES.isOn()); };
 $("bVoice").setAttribute("aria-pressed", VOICES.isOn());
 renderFixed();
 })();

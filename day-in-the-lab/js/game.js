@@ -181,7 +181,7 @@ function moveTalk(d){ talk += d; if (talk < -1 || talk >= TALK.length) show("sHo
 
 /* ---------- buttons ---------- */
 $("levelBtns").innerHTML = ["j", "s"].map(function(k){ var L = LEVELS[k]; return '<button class="level-btn ' + k + '" data-k="' + k + '"><b>' + L.name + '</b><em>' + L.age + '</em><span>' + L.blurb + '</span></button>'; }).join("");
-document.querySelectorAll(".level-btn").forEach(function(b){ b.onclick = function(){ level = b.dataset.k; openLab(); if (!doneCount()) VOICES.play(["d_hello", "d_offlab", "d_lab"]); }; });
+document.querySelectorAll(".level-btn").forEach(function(b){ b.onclick = function(){ level = b.dataset.k; openLab(); if (!doneCount()) VOICES.play(["d_offlab", "d_lab"]); }; });
 ["ph", "chroma", "titra"].forEach(function(id, i){ $("hb" + (i + 1)).innerHTML = icon(id); });
 $("bHome").onclick = function(){ show("sHome"); };
 $("bLab").onclick = $("bBack").onclick = openLab;
