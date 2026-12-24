@@ -153,7 +153,7 @@ var SWAPS = {
     ["Eat the icing first", "Same cake, same saturated fat! Try another one!"]]}
 };
 var SAY = {
-  hello:"Merry Christmas! I'm Neepy. Let's make a dinner that lights up the tree!",
+  hello:"Merry Christmas! Let's make a dinner that lights up the tree!",
   plateNeepy:"This plate is for me! Fill it with anything you like.",
   plateDougie:"This plate is for Dougie. Seagulls are always hungry!",
   both:"Two dinners, two different trees! Which foods made the difference?",
@@ -165,6 +165,64 @@ var SAY = {
   end:"Dinner is ready! Every food has a place at the table.",
   yes:"Yes! That's right!", no:"Not this time!",
   cracker:"Snap! Let's see what is inside the cracker."
+};
+
+/* Dougie's words, for the plate that belongs to him. He speaks a line only if js/voices-dougie.js has its recording; until then Neepy says the matching line above.
+   foods = when a food goes on his plate. swaps = [the question, the reply to the good swap]. Neepy still explains the baubles and the wrong answers. */
+var DOUGIE = {
+  say:{
+    plateDougie:"Ooh, a plate for me! I have flown a long way, and I am hungry.",
+    lights:"Look at my tree! Each dish lights up different baubles.",
+    dark:"One of my baubles needs more light. Which vegetable could help?",
+    darkOk:"Brilliant! My bauble is brighter now.",
+    darkNo:"Tasty, but it has less of what I need. Have another look.",
+    keep:"Aye, that is fine too. It's Christmas!",
+    end:"My dinner is ready! Thank you. I will not even steal your chips."
+  },
+  foods:{
+    turkey:"Turkey! Its protein helps to keep my wings strong.",
+    beef:"Roast beef! Plenty of protein, and plenty of vitamin B12.",
+    salmon:"Salmon! Seagulls love fish. It brings protein and vitamin B12.",
+    nutroast:"Nut roast! Protein and iron, and it all comes from plants.",
+    roasties:"Roast potatoes! Crunchy outside, fluffy inside, and they bring potassium.",
+    mash:"Mash! A soft cloud of potato to give me energy.",
+    sprouts:"Sprouts! Wee green balls of vitamin C and folate.",
+    carrots:"Carrots! My body can turn their orange colour into vitamin A.",
+    parsnips:"Parsnips! Sweet and golden, with lots of fibre.",
+    redcabbage:"Red cabbage! It looks purple to me, and it brings vitamin C.",
+    kale:"Kale! Curly leaves with calcium for strong bones.",
+    peas:"Peas! I can peck them one by one. They bring me fibre.",
+    broccoli:"Broccoli! A wee forest on my plate, with vitamin C.",
+    neeps:"Neeps! They are Neepy's cousins, and they bring vitamin C.",
+    leeks:"Leeks! Lovely in soup too. They bring me some folate.",
+    pigs:"Pigs in blankets! Very tasty, and very salty.",
+    stuffing:"Stuffing! Sage and onion. It smells like Christmas.",
+    cauli:"Cauliflower cheese! There is calcium in that cheesy sauce.",
+    gravy:"Gravy! Watch out, the granules are salty.",
+    cola:"Cola! It tickles my beak, but it has a lot of sugar.",
+    juice:"Orange juice! One small glass a day is plenty.",
+    water:"Water! The best drink after a long flight.",
+    pudding:"Christmas pudding! So much dried fruit in one slice.",
+    clementine:"Clementines! Easy to peel, even with a beak. Hello, vitamin C!",
+    mincepie:"Mince pie! Spicy dried fruit in a crumbly case.",
+    trifle:"Trifle! Look at it wobble!",
+    choclog:"Chocolate log! I will share it with Neepy.",
+    fruitsalad:"Fruit salad! So many colours in one bowl."
+  },
+  swaps:{
+    turkey:["My turkey still has its skin. How can we cut the saturated fat?", "Good swap! A lot of the fat is in the skin, and I still get my protein."],
+    beef:["My roast beef has a strip of fat around it. How can we cut the saturated fat?", "Good swap! Less saturated fat, and all the iron is still there."],
+    roasties:["My roast potatoes were cooked in lard. How can we cut the saturated fat?", "Good swap! Just as crunchy, with much less saturated fat."],
+    mash:["There is butter in my mash. How can we cut the saturated fat?", "Good swap! Still a soft cloud, with less saturated fat."],
+    broccoli:["My broccoli was boiled. How can we keep more of its vitamin C?", "Good swap! Steam keeps more vitamin C in my wee forest."],
+    cauli:["My cheese sauce is made with whole milk. How can we cut the saturated fat?", "Good swap! A little less saturated fat, and the calcium stays."],
+    pigs:["Sausages and bacon are both salty. How can we cut the salt on my plate?", "Good swap! One is still a treat, with a lot less salt."],
+    gravy:["Most of the salt in my gravy comes from the granules. How can we cut it?", "Good swap! Herbs and vegetable water bring the flavour."],
+    cola:["My cola has a lot of sugar. What could I drink instead?", "Good swap! It still tickles my beak, with almost no sugar."],
+    pudding:["My pudding comes with double cream. What else could go on top?", "Good swap! Warm custard has much less saturated fat, and more calcium."],
+    mincepie:["My mince pie comes with double cream. What else could go on top?", "Good swap! Cool, creamy, and much less saturated fat."],
+    choclog:["My chocolate log has a lot of saturated fat. How can we cut it, and still enjoy it?", "Good swap! I still get my chocolate, and the raspberries bring fibre."]
+  }
 };
 
 /* Cracker quiz. The first option is the right one; the game shuffles them. */

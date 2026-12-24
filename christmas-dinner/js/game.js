@@ -14,7 +14,13 @@ function show(id, title){
   document.querySelectorAll(".screen").forEach(function(s){ s.classList.toggle("active", s.id === id); });
   $("topTitle").textContent = title || "Light Up Christmas Dinner"; VOICES.stop(); window.scrollTo(0, 0);
 }
-function tip(text, mood){ $("tip").innerHTML = '<img src="img/neepy_' + (mood || "talk") + '.svg" alt="Neepy"><span>' + esc(text) + '</span>'; speak(text); }
+/* his = Dougie's own line for his plate. He says it if it is recorded; if not, Neepy says hers. */
+var HIS_MOOD = {talk:"present", wave:"wave", think:"think", excited:"idea", dance:"celebrate"};
+function dougieHas(his){ return !!his && g && g.who === "dougie" && VOICES.said(his).length > 0; }
+function tip(text, mood, his){
+  var d = dougieHas(his); mood = mood || "talk"; if (d) text = his;
+  $("tip").innerHTML = '<img src="img/' + (d ? "dougie_" + HIS_MOOD[mood] : "neepy_" + mood) + '.svg" alt="' + (d ? "Dougie" : "Neepy") + '"><span>' + esc(text) + '</span>'; speak(text);
+}
 
 /* ---------- what is on the plate ---------- */
 /* two main dishes share the plate, so each one is a half portion */
@@ -65,7 +71,7 @@ function start(m){ mode = m; done = {}; show("sWho", m === "chef" ? "Head chef" 
 function build(who){
   g = {mode: mode, who: who, step: 0, plate: [], swapped: {}, levels: null, made: []};
   show("sBuild", NAME[who] + "'s plate");
-  makeTree(); drawTable(); drawTree(); drawStep(); tip(who === "neepy" ? SAY.plateNeepy : SAY.plateDougie, "wave");
+  makeTree(); drawTable(); drawTree(); drawStep(); tip(who === "neepy" ? SAY.plateNeepy : SAY.plateDougie, "wave", DOUGIE.say.plateDougie);
 }
 function drawStep(){
   var s = STEPS[g.step], chosen = inStep(s.id);
@@ -76,7 +82,7 @@ function drawStep(){
     }).join("") + '</div><div class="row">' + (g.step ? '<button class="big-btn alt" id="back">Back</button>' : "") + '<button class="big-btn" id="next"' + (chosen.length < s.min ? " disabled" : "") + '>' + (g.step === STEPS.length - 1 ? "Dinner is on the table!" : !chosen.length ? "No extras, thanks" : "Next") + '</button></div>' + (g.step ? gauges() : "");
   $("stage").querySelectorAll(".food").forEach(function(b){ b.onclick = function(){ pick(b.dataset.f); }; });
   if (g.step) $("back").onclick = function(){ g.step--; drawStep(); };
-  $("next").onclick = function(){ if (g.step < STEPS.length - 1){ g.step++; drawStep(); if (STEPS[g.step].id === "veg") tip(SAY.lights, "excited"); } else startSwaps(); };
+  $("next").onclick = function(){ if (g.step < STEPS.length - 1){ g.step++; drawStep(); if (STEPS[g.step].id === "veg") tip(SAY.lights, "excited", DOUGIE.say.lights); } else startSwaps(); };
 }
 function pick(id){
   var s = STEPS[g.step], i = g.plate.indexOf(id), fresh = null;
@@ -87,7 +93,7 @@ function pick(id){
   }
   drawTable(fresh); drawTree(); drawStep();
   var b = $("stage").querySelector('[data-f="' + id + '"]'); if (b) b.focus({preventScroll: true});
-  if (fresh) tip(FOODS[id].say, "talk");
+  if (fresh) tip(FOODS[id].say, "talk", DOUGIE.foods[id]);
 }
 
 /* ---------- 2. swaps ---------- */
@@ -111,12 +117,12 @@ function nextButton(label, fn){ $("after").insertAdjacentHTML("beforeend", '<div
 function askDark(d){
   var o = shuffle(g.mode === "chef" ? d.options : d.options.slice(0, 2));
   $("stage").innerHTML = '<h2>' + d.n.name + (light(d.p) ? " could shine brighter." : " is still dark.") + ' Which vegetable gives you the most?</h2><div class="opts">' + o.map(function(id){ return '<button class="opt veg" data-v="' + id + '">' + ART.pic(id) + FOODS[id].name + '</button>'; }).join("") + '</div><div id="after"></div>';
-  tip(SAY.dark, "think");
+  tip(SAY.dark, "think", DOUGIE.say.dark);
   $("stage").querySelectorAll(".opt").forEach(function(b){ b.onclick = function(){
     var id = b.dataset.v;
-    if (id !== d.options[0]){ b.disabled = true; b.classList.add("wrong"); tip(SAY.darkNo, "think"); return; }
+    if (id !== d.options[0]){ b.disabled = true; b.classList.add("wrong"); tip(SAY.darkNo, "think", DOUGIE.say.darkNo); return; }
     $("stage").querySelectorAll(".opt").forEach(function(x){ x.disabled = true; }); b.classList.add("right");
-    g.plate.push(id); g.added = id; drawTable(id); drawTree(); tip(SAY.darkOk, "excited");
+    g.plate.push(id); g.added = id; drawTable(id); drawTree(); tip(SAY.darkOk, "excited", DOUGIE.say.darkOk);
     if (g.mode === "chef") $("after").innerHTML = '<div class="bars">' + d.options.map(function(v){ var x = sumParts(FOODS[v].parts)[d.n.id]; return bar(FOODS[v].name, x, sumParts(FOODS[id].parts)[d.n.id], num(x) + d.n.unit, v === id ? "after" : ""); }).join("") + '</div>';
     nextButton("Next", nextSwap);
   }; });
@@ -127,13 +133,13 @@ function nextSwap(){
   if (g.i >= g.queue.length){ finish(); return; }
   var id = g.queue[g.i++], s = SWAPS[id], o = shuffle((g.mode === "chef" ? [0,1,2] : [0,1]));
   $("stage").innerHTML = '<div class="swap-head">' + ART.pic(id) + '<h2>Swap ' + g.i + ' of ' + g.queue.length + ': ' + FOODS[id].name + '</h2></div><div class="opts">' + o.map(function(i){ return '<button class="opt" data-o="' + i + '">' + s.options[i][0] + '</button>'; }).join("") + '</div><div id="after"><button class="link" id="keep">Keep it as it is</button></div>';
-  tip(s.q, "think");
-  $("keep").onclick = function(){ lock(); $("after").innerHTML = ""; tip(SAY.keep, "dance"); nextButton("Next", nextSwap); };
+  tip(s.q, "think", DOUGIE.swaps[id][0]);
+  $("keep").onclick = function(){ lock(); $("after").innerHTML = ""; tip(SAY.keep, "dance", DOUGIE.say.keep); nextButton("Next", nextSwap); };
   function lock(){ $("stage").querySelectorAll(".opt").forEach(function(x){ x.disabled = true; }); }
   $("stage").querySelectorAll(".opt").forEach(function(b){ b.onclick = function(){
     var i = +b.dataset.o, a = sumParts(share(id, FOODS[id].parts))[s.focus], z = sumParts(share(id, s.parts))[s.focus];
     if (i){ b.disabled = true; b.classList.add("wrong"); tip(s.options[i][1], "think"); return; }
-    lock(); b.classList.add("right"); g.swapped[id] = true; g.made.push(id); drawTable(id); drawTree(); tip(s.options[0][1], "excited");
+    lock(); b.classList.add("right"); g.swapped[id] = true; g.made.push(id); drawTable(id); drawTree(); tip(s.options[0][1], "excited", DOUGIE.swaps[id][1]);
     var u = g.mode === "chef", f = FOCUS[s.focus];
     $("after").innerHTML = '<div class="bars"><b>' + f[0] + (u ? " in this portion" : "") + '</b>' + bar("Before", a, Math.max(a, z), u ? num(a) + f[1] : "") + bar("After", z, Math.max(a, z), u ? num(z) + f[1] : "", "after") + '</div>' + gauges();
     nextButton(g.i < g.queue.length ? "Next swap" : "Serve the dinner!", nextSwap);
@@ -154,7 +160,7 @@ function finish(){
   done[g.who] = {plate: g.plate, swapped: g.swapped, t: t, L: L};
   var other = g.who === "neepy" ? "dougie" : "neepy", both = !!done[other];
   $("endBox").innerHTML = '<h2>' + (both ? "Two dinners are ready!" : NAME[g.who] + "'s dinner is ready!") + '</h2><div class="end-art' + (both ? " solo" : "") + '"><img src="img/dougie_celebrate.svg" alt="Dougie the seagull celebrating"><div>' + (both ? "" : ART.table(g.plate, g.swapped, null, g.who)) + '</div><img src="img/neepy_dance.svg" alt="Neepy dancing"></div>' + (both ? compare() + "<h3>About " + NAME[g.who] + "'s plate</h3>" : "") + '<p>Every food has a place at the table. It is what we eat most days that counts, so take these swaps with you into the new year.</p><ul class="facts">' + li + '</ul>' + (chef ? gauges() : "") + '<div class="row"><button class="big-btn" id="again">' + (both ? "Start again" : "Now fill " + NAME[other] + "'s plate") + '</button><button class="big-btn alt" id="eQuiz">Pull a cracker</button></div>';
-  show("sEnd", "Dinner is ready!"); $("again").onclick = function(){ if (both) start(mode); else build(other); }; $("eQuiz").onclick = startQuiz; speak(both ? SAY.both : SAY.end);
+  show("sEnd", "Dinner is ready!"); $("again").onclick = function(){ if (both) start(mode); else build(other); }; $("eQuiz").onclick = startQuiz; speak(both ? SAY.both : dougieHas(DOUGIE.say.end) ? DOUGIE.say.end : SAY.end);
 }
 /* the two finished plates side by side */
 function compare(){
@@ -191,7 +197,7 @@ function quizEnd(){
 
 /* ---------- grown-ups ---------- */
 function talk(){
-  $("talkBox").innerHTML = '<div class="talk"><h2>For grown-ups</h2><p><a href="Christmas_Dinner_printable_pack.pdf">Printable pack (PDF)</a>: a plate, food cards, swap cards, a tree to colour, cracker questions and answers.</p><h3>How the tree works</h3><p>A bauble lights up when the whole dinner gives at least a third (' + GLOW + '%) of what an adult needs in a day. It shines at ' + SHINE + '% or more. We chose these marks for the game, because one main meal is about a third of the day. Portions are typical adult ones. Children need less of most things, so use the tree to compare foods, not to plan a child\'s diet.</p><h3>Keep it kind</h3><ul>' + TALK_TIPS.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' + TALK.map(function(x, i){ return '<h3>' + (i + 1) + '. ' + esc(x.q) + '</h3><ul>' + x.ideas.map(function(y){ return '<li>' + esc(y) + '</li>'; }).join("") + '</ul><p><i>Ask next: ' + esc(x.more) + '</i></p>'; }).join("") + '<h3>Where the numbers come from</h3><ul class="small">' + SOURCES.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><p class="small">Neepy is a synthetic voice made with Piper TTS, voice p249 of the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0).</p></div>';
+  $("talkBox").innerHTML = '<div class="talk"><h2>For grown-ups</h2><p><a href="Christmas_Dinner_printable_pack.pdf">Printable pack (PDF)</a>: a plate, food cards, swap cards, a tree to colour, cracker questions and answers.</p><h3>How the tree works</h3><p>A bauble lights up when the whole dinner gives at least a third (' + GLOW + '%) of what an adult needs in a day. It shines at ' + SHINE + '% or more. We chose these marks for the game, because one main meal is about a third of the day. Portions are typical adult ones. Children need less of most things, so use the tree to compare foods, not to plan a child\'s diet.</p><h3>Keep it kind</h3><ul>' + TALK_TIPS.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' + TALK.map(function(x, i){ return '<h3>' + (i + 1) + '. ' + esc(x.q) + '</h3><ul>' + x.ideas.map(function(y){ return '<li>' + esc(y) + '</li>'; }).join("") + '</ul><p><i>Ask next: ' + esc(x.more) + '</i></p>'; }).join("") + '<h3>Where the numbers come from</h3><ul class="small">' + SOURCES.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><p class="small">Neepy is a synthetic voice made with Piper TTS, voice p249 of the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0).' + (VOICES.said(DOUGIE.say.end).length ? " Dougie is an AI-generated voice." : "") + '</p></div>';
   show("sTalk", "For grown-ups");
 }
 document.querySelectorAll("[data-who]").forEach(function(b){ b.onclick = function(){ build(b.dataset.who); }; });

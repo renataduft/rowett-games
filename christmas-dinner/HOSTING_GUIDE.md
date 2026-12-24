@@ -27,6 +27,7 @@ To embed it in another page:
 ## Changing the content
 All words and numbers are in `js/data.js`: `TABLE` (food values per 100g), `FOODS` (dishes and portions), `SWAPS`, `QUIZ`, `TALK` and `SOURCES`. The first option of a swap or question is always the right one; the game shuffles them. Drawings are in `js/art.js`.
 A voice clip is found by its words, so a changed line is silent until it has a new recording.
+Dougie's words for his own plate are in `DOUGIE` in `js/data.js`, and his recordings go in `js/voices-dougie.js`. While a line has no recording, Neepy says her matching line.
 After editing, open `print.html` in Chrome and choose Print > Save as PDF to make a new printable pack.
 
 ## Where the numbers come from
