@@ -2,7 +2,7 @@
 
 ## What is in the package
 - `index.html`: the game. Open it in any browser, or upload the whole folder to a website.
-- `css/`, `js/`, `img/`: styles, fonts, game code, Neepy's voice and the pictures. Keep them next to `index.html`.
+- `css/`, `js/`, `img/`: styles, fonts, game code, the voices and the pictures. Keep them next to `index.html`.
 - `Christmas_Dinner_printable_pack.pdf`: guide, two plates, 28 food cards, tree to colour, swap cards, cracker questions, answers, talk guide, sources and certificate.
 - `print.html`: the page that makes the PDF.
 
@@ -33,7 +33,8 @@ After editing, open `print.html` in Chrome and choose Print > Save as PDF to mak
 ## Where the numbers come from
 Food values: McCance and Widdowson's Composition of Foods Integrated Dataset (CoFID) 2021. Full list on the sources page of the printable pack. A bauble lights at a third of an adult's day and shines at two thirds: these marks were chosen for the game.
 
-## Voice
+## Voices
 Neepy is a synthetic voice made with Piper TTS, voice p249 of the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0).
 
 Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute.
+Dougie is an AI-generated voice, supplied by Renata Duft.
