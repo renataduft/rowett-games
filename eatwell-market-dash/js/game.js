@@ -382,10 +382,8 @@ function startLevel(i){
   $("bStalls").innerHTML = L.groups.map(stallBadge).join("");
   var ban = $("banner"); ban.classList.add("on");
   clearTimeout(ban._t); ban._t = setTimeout(function(){ ban.classList.remove("on"); }, 2600);
-  say("Level " + (levelIdx+1) + ". " + L.title + ". Take each food to the right stall.", (greeted ? [] : ["d_hello"]).concat("n_lev" + (levelIdx+1)));
-  greeted = true;
+  say("Level " + (levelIdx+1) + ". " + L.title + ". Take each food to the right stall.", ["n_lev" + (levelIdx+1)]);
 }
-var greeted = false;   // Dougie says hello before the first level only
 function startGame(){ startLevel(levelIdx); }
 function stallBadge(gid){
   var g = GROUP[gid];

@@ -246,7 +246,7 @@ $("eTalk").onclick = function(){ openTalk("sEnd"); };
 /* ---------- buttons ---------- */
 $("bHome").onclick = function(){ show("sHome"); };
 function openLevels(){ renderLevels(); show("sLevels", "Choose a level"); }
-$("bPlay").onclick = function(){ openLevels(); VOICES.play(["d_hello", "n_hello", "d_move"]); };
+$("bPlay").onclick = function(){ openLevels(); VOICES.play("d_move"); };
 $("bWhy").onclick = function(){ show("sWhy", "Why does it matter?"); };
 $("whyGo").onclick = openLevels;
 $("minus").onclick = function(){ if (game.cur.n > 0){ game.cur.n--; drawPick(); } };
