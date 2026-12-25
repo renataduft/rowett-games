@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiggly Fats</title>
+<meta name="description" content="Find out why butter is solid and oil is runny. Build fats, melt them and spot them in food. A free game with three levels, from age 7 to university, from the Rowett Institute.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div class="topbar">
+  <button class="icon-btn" id="bHome" aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button>
+  <button class="icon-btn wide" id="bHub" hidden><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rooms</span></button>
+  <div class="top-title" id="topTitle">Wiggly Fats</div>
+  <button class="icon-btn" id="bSound" aria-label="Sound effects" aria-pressed="true" title="Sound effects"><svg viewBox="0 0 24 24"><path d="M9 3v11.200A4 4 0 1 0 11 18V8h7V3z"/></svg></button>
+  <button class="icon-btn" id="bVoice" aria-label="Voices" aria-pressed="true" title="Voices"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+
+<main>
+<section class="screen active" id="sHome">
+  <div class="home">
+    <div class="home-art" aria-hidden="true"><div id="homeArt"></div><img class="h-dougie" src="img/dougie_present.svg" alt=""><img class="h-neepy" src="img/neepy_dance.svg" alt=""></div>
+    <div class="home-side">
+      <h1>Wiggly Fats</h1>
+      <p class="lead">Why is butter solid and oil runny? The secret is in the shape. Come in and meet the <b>straight</b> fats and the <b>wiggly</b> ones!</p>
+      <div class="level-btns" id="levelBtns"></div>
+      <div class="home-links">
+        <button class="big-btn alt" id="bWhy">Why does it matter?</button>
+        <button class="big-btn alt" id="bSrc">The science</button>
+        <button class="big-btn alt" id="bTalk">Talk guide for grown-ups</button>
+        <a class="big-btn alt" id="pdfLink" href="Wiggly_Fats_printable_pack.pdf">Printable pack (PDF)</a>
+      </div>
+      <p class="small">From the Rowett Institute, University of Aberdeen.<br><span class="credit">Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute</span></p>
+    </div>
+  </div>
+</section>
+<section class="screen" id="sHub"><div class="hub-top" id="hubTop"></div><div class="doors" id="doors"></div><div class="row-btns"><button class="big-btn alt" id="bWords">Words to know</button></div></section>
+<section class="screen" id="sWords"><h2 class="screen-h">Words to know</h2><div class="word-grid" id="wordList"></div></section>
+<section class="screen" id="sRoom"><div class="mission"><div class="stage" id="stage"></div><div class="side" id="side"></div></div></section>
+<section class="screen" id="sDone"><div class="panel done" id="donePanel"></div></section>
+<section class="screen" id="sBadge">
+  <div class="badge-wrap">
+    <div class="badge" id="badge"></div>
+    <div class="panel badge-side">
+      <h2 id="bTitle"></h2>
+      <p id="bText"></p>
+      <label class="name" for="bName">Your name for the badge<input id="bName" maxlength="24" autocomplete="off"></label>
+      <p class="small">Your name stays on this screen. It is not saved or sent anywhere.</p>
+      <div class="row-btns"><button class="big-btn" id="bPrint">Print my badge</button><button class="big-btn alt" id="bBack">Back to all the rooms</button></div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="sWhy"><h2 class="screen-h">Why does it matter?</h2><div class="why-grid" id="whyList"></div></section>
+<section class="screen" id="sSrc"><div class="panel"><h2>The science behind the game</h2><p id="factsNote"></p><ul class="src" id="srcList"></ul><p class="small">Neepy's voice is synthetic: Piper TTS, trained on the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0). Dougie's voice is AI-generated.</p></div></section>
+<section class="screen" id="sTalk"><div class="panel talk-card" id="talkCard"></div><div class="row-btns"><button class="big-btn alt" id="tPrev">Back</button><button class="big-btn" id="tNext">Next</button></div></section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/voices.js"></script>
+<script src="js/game.js"></script>
+<script src="js/voices-builder.js" defer></script>
+<script src="js/voices-scientist.js" defer></script>
+</body>
+</html>
