@@ -21,9 +21,9 @@ var ROOMS = [
       s: "Eating less saturated fat for two years or more lowered cardiovascular events by about 17%. No clear effect on deaths was seen."}},
   {id: "swap", topic: "In the kitchen", m: "Kitchen swaps",
     learn: {m: "Small swaps change the mix of fats. No food is bad. What you eat most often matters most."}},
-  {id: "body", topic: "Fats in your body", e: "Fat has a job", m: "Fishy cell walls", s: "The membrane lab",
+  {id: "body", topic: "Fats in your body", e: "Fat has a job", m: "Fishy membranes", s: "The membrane lab",
     learn: {e: "Your body needs some fat. It stores energy, keeps you warm, carries vitamins and builds cells.",
-      m: "Every cell has a thin wall made of fats, called a membrane. Wiggly tails keep it bendy, even in the cold.",
+      m: "Every cell has a thin membrane made of fats. Wiggly tails keep it bendy, even in the cold.",
       s: "Cells can change how unsaturated their membrane lipids are, to keep the membrane working when the temperature changes."}},
   {id: "blood", topic: "Exercise and lipids", s: "The training study",
     learn: {s: "After 16 weeks of training, the types of lipid in blood and fat tissue had changed, without a set diet. Blood and tissue did not always change in the same way."}}
@@ -85,7 +85,7 @@ var ORDERS = [   /* Builder, room 1 */
   {b: [9, 12, 15], t: "Last order: an omega-3 fat. Count from the tail. The first double bond must be three steps in.", ok: "Three bends! Omega-3 means that the first double bond is three steps from the tail. Walnuts and rapeseed oil have this one.", hint: "Keep 9 and 12, and add the one that is nearest to the tail."}
 ];
 var RACE = [   /* Builder, room 2 */
-  {t: "Mission one: make all four fats solid.", test: function(T){ return T < -11; }, ok: "Brrr! Even the wiggliest fat is solid now. That is as cold as a freezer.", hint: "Go colder! The fat with three bends is still runny."},
+  {t: "Mission one: make all four fats solid.", test: function(T){ return T < -11; }, ok: "So cold! Even the wiggliest fat is solid now. That is as cold as a freezer.", hint: "Go colder! The fat with three bends is still runny."},
   {t: "Mission two: make a warm kitchen. Only the straight fat should be solid.", test: function(T){ return T >= 14 && T < 69; }, ok: "At room temperature, the straight fat is solid and the others are runny. Think of butter and oil!", hint: "Look at the jars. Only the first one should be a solid block."},
   {t: "Mission three: melt them all.", test: function(T){ return T >= 70; }, ok: "The straight fat needed nearly 70 degrees! Its chains pack tightly, so it takes more heat to pull them apart.", hint: "The straight fat is still solid. Turn up the heat!"}
 ];
@@ -106,6 +106,63 @@ var SEAS = [   /* Builder and Scientist, membrane: a simple model */
   {name: "Warm sea", t: 28}, {name: "Cool sea", t: 14}, {name: "Icy sea", t: 2}
 ];
 
+/* words to know, shown before each room and in the word list. pic = a drawing in wordPic (js/art.js) */
+var WORDS = {
+  e: {
+    shape: [
+      {w: "Fat", pic: "fat", t: "Fat is a part of many foods. Butter and oil are nearly all fat."},
+      {w: "Molecule", pic: "molecule", t: "A molecule is a very, very tiny piece of something. Fat molecules have long chains."}],
+    melt: [
+      {w: "Solid and liquid", pic: "solid", t: "A solid keeps its shape, like a brick. A liquid flows, like water."},
+      {w: "Melt", pic: "melt", t: "When a solid gets warm and turns into a liquid, it melts. Think of an ice lolly!"}],
+    food: [
+      {w: "Oily fish", pic: "oily", t: "Oily fish have more fat than other fish. Salmon, sardines and mackerel are oily fish."},
+      {w: "Lard", pic: "lard", t: "Lard is a fat that comes from pigs. Some people cook with it."}],
+    body: [
+      {w: "Cell", pic: "cells", t: "Your body is made of cells. They are tiny living parts, much too small to see."},
+      {w: "Vitamin", pic: "vitamin", t: "Vitamins are in your food. Your body needs a tiny bit of each one to stay well."}]
+  },
+  m: {
+    shape: [
+      {w: "Atom", pic: "atom", t: "Atoms are the tiny parts that everything is made of. Fats are made of carbon, hydrogen and oxygen atoms."},
+      {w: "Double bond", pic: "bond", t: "A bond holds two atoms together. A double bond has two links. In natural oils, it makes the chain bend."},
+      {w: "Saturated and unsaturated", pic: "satunsat", t: "A saturated fat has no double bonds in its tail. An unsaturated fat has one or more."}],
+    melt: [
+      {w: "Melting point", pic: "mp", t: "The melting point is the temperature where a solid turns into a liquid. For ice, it is zero degrees."}],
+    food: [
+      {w: "Saturates", pic: "label", t: "Saturates means saturated fat. Look for this word on a food label, just under fat."}],
+    swap: [
+      {w: "Cholesterol", pic: "vessel", t: "Cholesterol is a waxy fat in your blood. Your body makes it, and your cells need some. But too much can slowly build up inside the blood vessels."},
+      {w: "Omega-3", pic: "omega", t: "Omega-3 is a family of wiggly fats. Your body needs some, and you get it from food."}],
+    body: [
+      {w: "Cell", pic: "cells", t: "All living things are made of cells. You have trillions of them, so tiny that you need a microscope to see them."},
+      {w: "Membrane", pic: "memb", t: "A membrane is the thin skin around a cell. It has two layers of fats, and it controls what goes in and out."}]
+  },
+  s: {
+    shape: [
+      {w: "Fatty acid", pic: "acid", t: "A fatty acid is a chain of carbon atoms with an acid group at the head. The tail end is called the methyl end."},
+      {w: "Enzyme", pic: "enzyme", t: "Enzymes are proteins that speed up chemical reactions. Desaturases are enzymes that add double bonds to fatty acids."},
+      {w: "Essential fatty acid", pic: "essential", t: "Essential means that the body needs it but cannot make it, so it must come from food."}],
+    melt: [
+      {w: "Cis and trans", pic: "cistrans", t: "At a double bond, the chain can go on along the same side, called cis, or on opposite sides, called trans."},
+      {w: "LDL and HDL cholesterol", pic: "ldl", t: "Cholesterol travels in the blood inside particles. High LDL cholesterol raises the risk of heart disease. HDL carries cholesterol back to the liver."},
+      {w: "Cholesterol ratio", pic: "ratio", t: "The cholesterol ratio is total cholesterol divided by HDL cholesterol. A lower ratio means a lower risk."}],
+    food: [
+      {w: "Randomised trial", pic: "trial", t: "In a randomised trial, chance decides who goes into each group. This helps to make the groups alike at the start."},
+      {w: "Cardiovascular event", pic: "heart", t: "A cardiovascular event is a sudden problem of the heart or blood vessels, such as a heart attack or a stroke."},
+      {w: "Risk ratio", pic: "rr", t: "A risk ratio compares two groups. One means the same risk. Below one means a lower risk in the group that ate less saturated fat."},
+      {w: "Confidence interval", pic: "ci", t: "A confidence interval is a range of values that fit well with the data. A narrow range means a more precise result."}],
+    body: [
+      {w: "Phospholipid", pic: "phospho", t: "A phospholipid has a head that mixes with water, and two fatty acid tails that do not. Membranes have two layers of them."},
+      {w: "Membrane fluidity", pic: "fluidity", t: "Fluidity means how easily the lipids move about in the membrane. The proteins in it need the right fluidity to work well."}],
+    blood: [
+      {w: "Lipidomics", pic: "omics", t: "Lipidomics means measuring hundreds of different lipids in the same sample."},
+      {w: "Chromatography and mass spectrometry", pic: "lcms", t: "Chromatography separates the lipids. Then mass spectrometry measures their mass, to find out which ones they are."},
+      {w: "Blood plasma", pic: "plasma", t: "Plasma is the yellow liquid part of blood, without the cells. It carries lipids around the body."},
+      {w: "Fat tissue", pic: "tissue", t: "Fat tissue is made of cells that store fat. It also sends signals to the rest of the body."}]
+  }
+};
+
 var QUESTIONS = {
   e_names: {q: "What do scientists call the straight fats?", o: [["Saturated fats"], ["Unsaturated fats", "The letters U and N come before the wiggly ones."], ["Ruler fats", "Good name, but no!"]], ok: "Yes! Straight fats are saturated. Wiggly fats are unsaturated."},
   e_why: {q: "Why is olive oil runny?", o: [["Its wiggly fats cannot stack up"], ["It has water in it", "There is no water in olive oil. Think about the shapes."], ["It is always hot", "It was runny on the table too."]], ok: "Yes! The bends get in the way, so the fats slide past each other."},
@@ -113,7 +170,7 @@ var QUESTIONS = {
   m_hyd: {q: "Each double bond changes the number of hydrogen atoms. How?", o: [["It takes two away"], ["It adds two", "Look at the counter. Did it go up or down?"], ["Nothing changes", "Watch the hydrogen counter when you add a double bond."]], ok: "Yes! With fewer hydrogens the fat is not full, so we call it unsaturated."},
   m_first: {q: "You put all four fats in the freezer, then let them warm up. Which one melts first?", o: [["The one with three bends"], ["The straight one", "The straight one was the last to melt."], ["They all melt together", "Look at the melting temperatures under the jars."]], ok: "Yes! It has the most bends, so it is the hardest to pack."},
   m_coco: {q: "Coconut oil is solid on a cool day. Why?", o: [["Most of its fat is saturated"], ["It has bits of coconut in it", "The oil has no bits. Think about the shape of its fats."], ["All plant oils are solid", "Olive and sunflower oil are runny."]], ok: "Yes! Solid at room temperature is a good clue for a lot of saturated fat."},
-  m_cold: {q: "Why do fish in icy water need more wiggly fats?", o: [["To keep their cell walls bendy in the cold"], ["To taste better", "The fish does not think so!"], ["To swim in a wiggly line", "Funny, but no. Think about butter in the fridge."]], ok: "Yes! Straight fats would go stiff in the cold, a bit like butter in the fridge. And when we eat oily fish, we get those omega-3 fats too."},
+  m_cold: {q: "Why do fish in icy water need more wiggly fats?", o: [["To keep their membranes bendy in the cold"], ["To taste better", "The fish does not think so!"], ["To swim in a wiggly line", "Funny, but no. Think about butter in the fridge."]], ok: "Yes! Straight fats would go stiff in the cold, a bit like butter in the fridge. And when we eat oily fish, we get those omega-3 fats too."},
 
   s_epa: {q: "EPA is a fat found in oily fish. Its code is 20:5 n-3. What does that tell you?", o: [["20 carbons and 5 double bonds, the first at carbon 3 from the tail end"], ["20 double bonds and 5 carbons", "The first number is always the carbons."], ["20 carbons and 3 double bonds", "The number after the colon counts the double bonds."]], ok: "Yes. EPA is a long-chain omega-3 fatty acid with five double bonds."},
   s_essential: {q: "Why must we eat linoleic acid and alpha-linolenic acid?", o: [["Human enzymes cannot add double bonds that close to the tail end"], ["They melt inside the body", "Melting is not the problem. Think about making the double bonds."], ["They are the only fats that give energy", "All fats give energy, about 9 kilocalories per gram."]], ok: "Yes. We lack the enzymes that add double bonds at n-6 and n-3, so these two are called essential fatty acids."},
@@ -140,13 +197,15 @@ var LINES = {
 
   m_sh1: ["dougie_explain", "This is a fatty acid. It has a head and a long tail made of 18 carbon atoms."],
   m_sh2: ["dougie_idea", "Tap a number to add a double bond, and watch the shape of the tail."],
+  m_try2: ["neepy_excited", "It bends! Now tap the same number again, to take the double bond away."],
+  m_try3: ["neepy_talk", "Straight again! Now you know how to build a fat."],
   m_me1: ["dougie_explain", "Four jars, four fats. They all have 18 carbons. Only the number of bends is different."],
   m_fo1: ["neepy_talk", "Real foods have a mix of straight and wiggly fats. How well can you guess the mix?"],
   m_sw1: ["neepy_wave", "Welcome to my kitchen! Help me to swap some straight fats for wiggly ones."],
   m_sw2: ["dougie_explain", "Why swap? Too much saturated fat can raise the cholesterol in your blood. Over many years, that can harm the heart."],
   m_bo1: ["dougie_explain", "Every cell has a thin wall, called a membrane. It is made of fats with two tails."],
   m_bo2: ["dougie_think", "The wall must be bendy, but not leaky. Can you keep this fish's cells just right?"],
-  m_bohint: ["neepy_talk", "Move the slider until the wall is just right."],
+  m_bohint: ["neepy_talk", "Move the slider until the membrane is just right."],
 
   s_sh1: ["dougie_explain", "Scientists use a short code for fatty acids. First the number of carbons, then the number of double bonds."],
   s_sh2: ["dougie_idea", "The n number tells you where the first double bond is, counting from the tail end. Build each code."],
@@ -215,4 +274,4 @@ var SOURCES = [
   {use: "Membranes in the cold", t: "Ernst R and others. Homeoviscous adaptation and the regulation of membrane lipids. Journal of Molecular Biology, 2016.", doi: "10.1016/j.jmb.2016.08.013"},
   {use: "The training study", t: "Duft RG and others. Moderate-intensity combined training induces lipidomic changes in individuals with obesity and type 2 diabetes. Journal of Clinical Endocrinology and Metabolism, 2024.", doi: "10.1210/clinem/dgae177"}
 ];
-if (typeof module !== "undefined") module.exports = {LEVELS: LEVELS, ROOMS: ROOMS, QUESTIONS: QUESTIONS, LINES: LINES, HUB: HUB, SORT: SORT, PLACES: PLACES, PAIRS: PAIRS, CLAIMS: CLAIMS, ORDERS: ORDERS, RACE: RACE, GUESS: GUESS, SWAPS: SWAPS};
+if (typeof module !== "undefined") module.exports = {LEVELS: LEVELS, ROOMS: ROOMS, QUESTIONS: QUESTIONS, LINES: LINES, HUB: HUB, SORT: SORT, PLACES: PLACES, PAIRS: PAIRS, CLAIMS: CLAIMS, ORDERS: ORDERS, RACE: RACE, GUESS: GUESS, SWAPS: SWAPS, WORDS: WORDS};

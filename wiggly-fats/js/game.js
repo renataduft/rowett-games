@@ -60,7 +60,7 @@ function show(id, title){
   token++; hush();
   document.querySelectorAll(".screen").forEach(function(s){ s.classList.toggle("active", s.id === id); });
   $("topTitle").textContent = title || "Wiggly Fats";
-  $("bHub").hidden = ["sRoom", "sDone", "sBadge"].indexOf(id) < 0;
+  $("bHub").hidden = ["sRoom", "sDone", "sBadge", "sWords"].indexOf(id) < 0;
   window.scrollTo(0, 0);
 }
 function openHub(){
@@ -76,8 +76,17 @@ function openHub(){
   $("doBadge").onclick = function(){ openBadge(); };
   VOICES.play(VOICES.said(line));
 }
-function speech(who, text){ return '<div class="speech' + (who ? "" : " nopic") + '">' + (who ? '<img src="img/' + who + '.svg" alt="' + (who[0] === "d" ? "Dougie" : "Neepy") + '">' : "") + '<div class="bubble"><p>' + esc(text) + '</p><button class="ear" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>'; }
+var EAR = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function speech(who, text){ return '<div class="speech' + (who ? "" : " nopic") + '">' + (who ? '<img src="img/' + who + '.svg" alt="' + (who[0] === "d" ? "Dougie" : "Neepy") + '">' : "") + '<div class="bubble"><p>' + esc(text) + '</p><button class="ear" aria-label="Read aloud">' + EAR + '</button></div></div>'; }
 function wireEar(box, text){ var e = box.querySelector(".ear"); e.classList.toggle("ready", VOICES.said(text).length > 0); e.onclick = function(){ read(text); }; }
+
+/* every word to know in this level, on one page */
+function openWords(){
+  show("sWords", "Words to know"); var seen = {}, L = [];
+  rooms().forEach(function(r){ WORDS[level][r.id].forEach(function(x){ if (!seen[x.w]){ seen[x.w] = 1; L.push(x); } }); });
+  $("wordList").innerHTML = L.map(function(x){ return '<div class="word">' + wordPic(x.pic) + '<h3>' + esc(x.w) + '</h3><p>' + esc(x.t) + '</p><button class="ear" aria-label="Read aloud: ' + esc(x.w) + '">' + EAR + '</button></div>'; }).join("");
+  [].forEach.call($("wordList").children, function(d, i){ wireEar(d, L[i].t); });
+}
 
 /* ---------- the helpers ---------- */
 function calm(){ return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
@@ -108,6 +117,16 @@ function makeLab(){
       $("nextBtn").focus({preventScroll: true});
       return lab.until(function(done){ $("nextBtn").onclick = function(){ done(); }; });
     },
+    /* the words to know before a room starts. "Skip" goes straight to the game. */
+    words: async function(list){
+      for (var i = 0; i < list.length; i++){
+        var x = list[i], last = i + 1 === list.length; lab.pic(wordPic(x.pic));
+        lab.panel("neepy_talk", x.t, '<div class="row-btns"><button class="big-btn" id="nextBtn">' + (last ? "Start the game" : "Next word") + '</button>' + (last ? "" : '<button class="big-btn alt" id="skipBtn">Skip</button>') + '</div>');
+        $("side").querySelector(".bubble").insertAdjacentHTML("afterbegin", '<span class="tagp">Words to know: ' + (i + 1) + ' of ' + list.length + '</span><h3 class="term">' + esc(x.w) + '</h3>');
+        $("nextBtn").focus({preventScroll: true});
+        if (await lab.until(function(done){ $("nextBtn").onclick = function(){ done(); }; if (!last) $("skipBtn").onclick = function(){ done("skip"); }; })) break;
+      }
+    },
     line: function(key, btn){ return lab.say(LINES[key][0], LINES[key][1], btn); },
     /* a named line together with your own buttons */
     show: function(key, html){ return lab.panel(LINES[key][0], LINES[key][1], html); },
@@ -131,7 +150,7 @@ function makeLab(){
 async function startRoom(id){
   var r = ROOMS.filter(function(x){ return x.id === id; })[0], all = doneCount() === rooms().length;
   show("sRoom", r[level]);
-  var lab = makeLab(); await RUN[level][id](lab);
+  var lab = makeLab(); await lab.words(WORDS[level][id]); await RUN[level][id](lab);
   var x = lab.result(), n = rate(x.right, x.total), before = starSum();
   if (!(stars[level][id] >= n)){ stars[level][id] = n; save(); }
   var more = starSum() - before, allNow = doneCount() === rooms().length;
@@ -175,6 +194,7 @@ document.querySelectorAll(".level-btn").forEach(function(b){ b.onclick = functio
 $("homeArt").innerHTML = homePic();
 $("bHome").onclick = function(){ show("sHome"); };
 $("bHub").onclick = $("bBack").onclick = openHub;
+$("bWords").onclick = openWords;
 $("bWhy").onclick = function(){ show("sWhy", "Why does it matter?"); };
 $("bSrc").onclick = function(){ show("sSrc", "The science"); };
 $("bTalk").onclick = function(){ talk = -1; show("sTalk", "Talk guide"); drawTalk(); };

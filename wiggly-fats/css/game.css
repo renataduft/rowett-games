@@ -213,3 +213,11 @@ input[type=range]{display:block;width:100%;height:48px;accent-color:var(--pink);
 .jig{animation:jig .5s ease-in-out infinite;animation-delay:var(--d,0s)}@keyframes jig{50%{transform:translate(1px,-1.5px)}}
 .trials caption{text-align:left;color:#fff;font:600 1.15rem Fredoka;padding-bottom:.5rem}
 @media (max-width:620px){.fbtn svg{height:96px}.grid3 .fbtn svg{height:62px}.grid3{gap:.4rem}.grid3 .fbtn{padding:.4rem;font-size:.9rem}}
+.how{margin:0 0 .5rem;font-weight:700}
+.bond-key{border:3px solid #7b8b6c;background:#fff;border-radius:18px;padding:.5rem .3rem;display:flex;flex-direction:column;align-items:center;gap:.15rem;line-height:1.15;font-weight:700;font-size:.95rem;color:var(--ink);cursor:pointer}
+.bond-key b{font:600 1.5rem Fredoka}.bond-key svg{width:80px;height:30px}.bond-key[aria-pressed=true]{border-color:#d6341f;background:#ffe9e4}.bond-key:disabled{opacity:.4;cursor:default}.bond-key:focus-visible{outline:4px solid #1f5a9c;outline-offset:2px}
+#bonds{margin-bottom:.8rem}
+.pulse circle{animation:pulse 1.1s ease-in-out infinite}@keyframes pulse{50%{stroke:#d6341f;stroke-width:10}}
+.bubble .tagp{display:block;margin:0;font-size:.9rem}.term{margin:.1rem 0 .3rem;font-size:1.5rem;line-height:1.1;color:var(--teal-d)}
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:1rem}
+.word{background:var(--paper);border-radius:22px;padding:.8rem;box-shadow:0 6px 0 var(--paper-d)}.word>svg{width:100%;border-radius:14px}.word h3{margin:.5rem 0 .2rem}.word p{margin:0 0 .4rem}

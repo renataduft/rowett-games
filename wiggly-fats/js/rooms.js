@@ -55,12 +55,28 @@ RUN.e.body = async function(lab){
 };
 
 /* ================= Wiggle Builder ================= */
+/* the three big buttons under the picture: the same bonds as the numbers in the picture */
+function bondKeys(b, only){
+  qs("#bonds").innerHTML = [9, 12, 15].map(function(k){ var on = b.indexOf(k) >= 0, dim = only && only !== k; return '<button class="bond-key" data-b="' + k + '" aria-pressed="' + on + '"' + (dim ? " disabled" : "") + '><b>' + k + '</b><svg viewBox="0 0 80 30" aria-hidden="true"><path d="M12 ' + (on ? 10 : 15) + 'h56" stroke="#22301f" stroke-width="5"/>' + (on ? '<path d="M12 20h56" stroke="#d6341f" stroke-width="5"/>' : "") + '<circle cx="10" cy="15" r="9" fill="#f3b61f" stroke="#22301f" stroke-width="3"/><circle cx="70" cy="15" r="9" fill="#f3b61f" stroke="#22301f" stroke-width="3"/></svg><span>' + (on ? "Double bond" : "Single bond") + '</span></button>'; }).join("");
+}
+var BONDS = '<p class="how">Tap a number, here or in the picture, to change that bond:</p><div class="grid3" id="bonds"></div>';
+/* try it once with no score: add any double bond, then take it away */
+async function practise(lab){
+  var b = [], step = function(key, only){
+    lab.show(key, BONDS + '<div style="margin-top:.8rem">' + factsRow() + '</div>'); lab.pic(builder(b, only ? [only] : [9, 12, 15], null, "", true)); setFacts(b); bondKeys(b, only);
+    return lab.until(function(done){ var go = function(){ lab.beep(2); done(+this.dataset.b); }; qsa(".tap-bond").forEach(function(g){ onTap(g, go.bind(g)); }); qsa(".bond-key").forEach(function(g){ g.onclick = go; }); });
+  };
+  var k = await step("m_sh2"); b = [k]; await step("m_try2", k); lab.pic(builder([], [])); await lab.line("m_try3");
+}
 /* build a chain. goal(b) is true when the order is right */
 function build(lab, start, goal, html, wrong, after){
   var b = start.slice(), clean = true;
   function draw(){
     lab.pic(builder(b, [9, 12, 15])); after(b);
-    qsa(".tap-bond").forEach(function(g){ onTap(g, function(){ var k = +g.dataset.b, i = b.indexOf(k); if (i < 0) b.push(k); else b.splice(i, 1); b.sort(function(p, q){ return p - q; }); lab.beep(2); lab.tell("", true); draw(); var n = qs('.tap-bond[data-b="' + k + '"]'); if (n) n.focus({preventScroll: true}); }); });
+    bondKeys(b);
+    var flip = function(k, again){ var i = b.indexOf(k); if (i < 0) b.push(k); else b.splice(i, 1); b.sort(function(p, q){ return p - q; }); lab.beep(2); lab.tell("", true); draw(); var n = qs(again + '[data-b="' + k + '"]'); if (n) n.focus({preventScroll: true}); };
+    qsa(".tap-bond").forEach(function(g){ onTap(g, function(){ flip(+g.dataset.b, ".tap-bond"); }); });
+    qsa(".bond-key").forEach(function(g){ g.onclick = function(){ flip(+g.dataset.b, ".bond-key"); }; });
   }
   html(); draw();
   return lab.until(function(done){ qs("#chk").onclick = function(){ if (goal(b)){ lab.score(clean); lab.beep(1); qsa(".tap-bond").forEach(function(g){ g.remove(); }); done(b); } else { clean = false; lab.beep(0); lab.tell(wrong); } }; });
@@ -69,11 +85,11 @@ var same = function(a, b){ return a.join() === b.join(); };
 function factsRow(){ return '<div class="facts"><b id="fD"></b><b id="fH"></b></div>'; }
 function setFacts(b){ qs("#fD").textContent = "Double bonds: " + b.length; qs("#fH").textContent = "Hydrogens: " + (36 - 2 * b.length); }
 RUN.m.shape = async function(lab){
-  lab.pic(builder([], [])); await lab.line("m_sh1"); lab.pic(builder([9], [9, 12, 15])); await lab.line("m_sh2");
+  lab.pic(builder([], [])); await lab.line("m_sh1"); await practise(lab);
   var starts = [[12], [], [9], [9, 12]];
   for (var i = 0; i < ORDERS.length; i++){
     var o = ORDERS[i];
-    await build(lab, starts[i], function(b){ return same(b, o.b); }, function(){ lab.panel("neepy_talk", o.t, factsRow() + '<div class="row-btns"><button class="big-btn" id="chk">Check my fat</button></div>' + HINT); }, o.hint, setFacts);
+    await build(lab, starts[i], function(b){ return same(b, o.b); }, function(){ lab.panel("neepy_talk", o.t, BONDS + factsRow() + '<div class="row-btns"><button class="big-btn" id="chk">Check my fat</button></div>' + HINT); }, o.hint, setFacts);
     await lab.say("neepy_excited", o.ok);
   }
   await lab.ask("m_hyd");
@@ -128,7 +144,7 @@ RUN.s.shape = async function(lab){
   lab.pic(builder([9, 12], [])); await lab.line("s_sh1"); await lab.line("s_sh2");
   for (var i = 0; i < FATTY.length; i++){
     var F = FATTY[i];
-    await build(lab, i ? [] : [9], function(b){ return same(b, F.bonds); }, function(){ lab.panel("neepy_think", "Build this fatty acid.", '<p class="big-val">' + F.code + '</p>' + factsRow() + '<div class="row-btns"><button class="big-btn" id="chk">Check</button></div>' + HINT); }, "Not yet. Count the double bonds, then count from the tail end.", setFacts);
+    await build(lab, i ? [] : [9], function(b){ return same(b, F.bonds); }, function(){ lab.panel("neepy_think", "Build this fatty acid.", '<p class="big-val">' + F.code + '</p>' + BONDS + factsRow() + '<div class="row-btns"><button class="big-btn" id="chk">Check</button></div>' + HINT); }, "Not yet. Count the double bonds, then count from the tail end.", setFacts);
     await lab.say("neepy_talk", F.name + ". It is " + F.kind + ".");
   }
   await lab.ask("s_epa"); await lab.ask("s_essential");

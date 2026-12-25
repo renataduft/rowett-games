@@ -3,7 +3,7 @@
 ## What is in the package
 - `index.html`: the game. Open it in any browser, or upload the whole folder to a website.
 - `css/`, `js/`, `img/`: styles, fonts, game code, voices and the Dougie and Neepy pictures. Keep them next to `index.html`.
-- `Wiggly_Fats_printable_pack.pdf`: 16 pages with a guide, worksheets for the three levels, two kitchen experiments, food cards, answers, a talk guide, the sources and badges.
+- `Wiggly_Fats_printable_pack.pdf`: 19 pages with a guide, words to know, worksheets for the three levels, two kitchen experiments, food cards, answers, a talk guide, the sources and badges.
 - `print.html`: the page that makes the PDF.
 
 Nothing is loaded from other websites (no CDNs, no tracking, no accounts). Stars are saved only on the player's own device. The name on the badge is not saved.
