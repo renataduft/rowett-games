@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light Up Christmas Dinner</title>
+<meta name="claude:search" content="A Christmas dinner food game. Players fill a plate for Neepy and one for Dougie with a main dish, vegetables, extras and pudding, and baubles for nine nutrients light up on a tree. Then they choose swaps, such as roasting potatoes in rapeseed oil, and pull quiz crackers. Similar to a build-a-meal game.">
+<meta name="description" content="Build a Christmas dinner, light up the nutrient tree and try some clever swaps with Dougie and Neepy. A free food game from the Rowett Institute.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <button class="icon-btn" id="bHome" aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button>
+    <div class="top-title" id="topTitle">Light Up Christmas Dinner</div>
+    <button class="icon-btn" id="bVoice" aria-label="Voices" aria-pressed="true" title="Voices"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <main>
+  <section class="screen active" id="sHome">
+    <div class="home">
+      <div class="home-art" aria-hidden="true"><div id="homeTable"></div><img class="h-dougie" src="img/dougie_wave.svg" alt=""><img class="h-neepy" src="img/neepy_wave.svg" alt=""></div>
+      <div>
+        <h1>Light Up Christmas Dinner</h1>
+        <p class="lead">Fill a plate for Neepy and a plate for Dougie, and light up the tree. Every bauble is something our bodies need. Then try some clever swaps!</p>
+        <div class="stack">
+          <button class="big-btn" data-start="helper">Little helper<small>Ages 5 to 7</small></button>
+          <button class="big-btn" data-start="chef">Head chef<small>Ages 8 and over, with numbers</small></button>
+          <button class="big-btn alt" id="bQuiz">Pull a cracker<small>5 quick questions and some terrible jokes</small></button>
+          <button class="big-btn alt" id="bTalk">For grown-ups</button>
+        </div>
+        <p class="small">From the Rowett Institute, University of Aberdeen.<br><span class="credit">Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="sWho">
+    <div class="who">
+      <h2>Whose plate will you fill first?</h2>
+      <button data-who="neepy"><img src="img/neepy_wave.svg" alt=""><b>Neepy</b></button>
+      <button data-who="dougie"><img src="img/dougie_wave.svg" alt=""><b>Dougie</b></button>
+      <p>You can fill the other plate afterwards, and compare the two trees.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="sBuild">
+    <div class="board">
+      <div class="table" id="table"></div>
+      <div class="tree"><div class="tree-bg" id="treeBg"></div><div class="tree-star" id="treeStar"></div><div class="baubles" id="baubles"></div></div>
+      <div class="side">
+        <div class="tip" id="tip" role="status"></div>
+        <div id="stage"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="sEnd"><div class="panel end" id="endBox"></div></section>
+  <section class="screen" id="sQuiz"><div class="panel" id="quizBox"></div></section>
+  <section class="screen" id="sTalk"><div class="panel" id="talkBox"></div></section>
+  </main>
+</div>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/voices.js"></script>
+<script src="js/voices-dougie.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

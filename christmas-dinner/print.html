@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light Up Christmas Dinner: printable pack</title>
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+@page{size:A4;margin:12mm;@bottom-center{content:"Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute";font:7.5pt sans-serif;color:#555}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Andika,sans-serif;font-size:11pt;line-height:1.35;color:#2a1d14;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3{font-family:Fredoka,Andika,sans-serif;font-weight:600;color:#861320;line-height:1.15}
+.page{break-after:page}.page:last-child{break-after:auto}
+h2{font-size:21pt;margin:0 0 3mm}h3{font-size:13.5pt;margin:4mm 0 1.5mm}p{margin:1.5mm 0}ul,ol{margin:1mm 0 2mm;padding-left:6mm}li{margin:.8mm 0}
+.muted{color:#5b4b3a;font-size:9.5pt}
+.cover{background:#123f2b;color:#fff;border-radius:8mm;height:266mm;padding:12mm;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.cover h1{color:#fff;font-size:44pt;margin:0}.cover svg{width:150mm;display:block}.duo{display:flex;justify-content:space-between;width:140mm;margin-bottom:-24mm}.duo img{width:58mm}
+.box{border:1.2pt solid #b98d17;background:#ffeebc;border-radius:4mm;padding:3mm 4mm;margin:3mm 0;break-inside:avoid;text-align:left;color:#2a1d14}
+.plate{width:184mm;height:184mm;border:2.5pt solid #b98d17;border-radius:50%;margin:3mm auto;position:relative}
+.plate::after{content:"";position:absolute;inset:18mm;border:1pt dashed #b9a980;border-radius:50%}
+.cards{display:grid;grid-template-columns:repeat(3,60mm);grid-auto-rows:84mm;gap:3mm;justify-content:center}
+.card{border:1pt dashed #777;border-radius:4mm;padding:2.5mm;display:flex;flex-direction:column;align-items:center;text-align:center}
+.card svg{width:31mm;height:31mm}.card b.t{font:600 14pt Fredoka;line-height:1.1}.card .po{font-size:9pt}
+.lights{display:flex;flex-wrap:wrap;gap:1mm;justify-content:center;margin-top:1.5mm}
+.l{border-radius:9mm;padding:0 2.2mm;color:#fff;font-size:9pt;font-weight:700;background:var(--c)}
+.card .d{margin-top:auto;font-size:9pt;border-top:1pt dashed #999;padding-top:1.2mm;width:100%}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:2mm}.sw>div{font-size:10pt;line-height:1.25;border:1pt dashed #777;border-radius:4mm;padding:2mm 3mm;break-inside:avoid;display:grid;grid-template-columns:18mm 1fr;gap:2.5mm}.sw svg{width:18mm}
+.sw ul{list-style:none;padding:0;margin:1.5mm 0 0}.sw li::before{content:"☐ "}
+.tree{position:relative;width:170mm;height:205mm;margin:0 auto}
+.tree svg{position:absolute;inset:0;width:100%;height:100%}
+.ball{position:absolute;transform:translate(-50%,-50%);width:27mm;height:27mm;border-radius:50%;border:1.5pt solid #333;background:#fff;display:grid;place-content:center;text-align:center;font-size:9.5pt;font-weight:700;line-height:1.1}
+table{border-collapse:collapse;width:100%;font-size:10pt}td,th{border:.8pt solid #cdbf9f;padding:1.3mm 2mm;text-align:left;vertical-align:top}th{background:#ffeebc}
+.q{border:1pt dashed #777;border-radius:4mm;padding:2.5mm 4mm;margin-bottom:2.5mm;break-inside:avoid}
+.write{border-bottom:.8pt solid #999;height:9mm}
+.cert{border:3mm solid #c4202f;border-radius:8mm;padding:12mm;text-align:center;height:185mm;margin-top:32mm}.cert h1{font-size:32pt;margin:2mm 0}.cert img{width:55mm}.line{border-bottom:1pt solid #333;width:120mm;margin:12mm auto 4mm}
+</style>
+</head>
+<body>
+<div id="pack"></div>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script>
+(function(){
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function page(h, c){ return '<section class="page' + (c ? " " + c : "") + '">' + h + '</section>'; }
+function li(a){ return a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join(""); }
+var CARD = 10;   /* a card names a nutrient when one portion gives at least 10% of an adult's day */
+function lights(id){ var t = sumParts(FOODS[id].parts); return NUTRIENTS.map(function(n){ return [n, Math.round(pct(n, t[n.id]))]; }).filter(function(x){ return x[1] >= CARD; }).sort(function(a, b){ return b[1] - a[1]; }); }
+var ids = Object.keys(FOODS), sw = Object.keys(SWAPS), h = "";
+var SPOT = {vitc:[50,22], vita:[37,39], folate:[63,39], fibre:[28,59], protein:[50,57], b12:[72,59], potassium:[20,79], iron:[50,77], calcium:[80,79]};
+
+h += page('<div><h1>Light Up Christmas Dinner</h1><p style="font-size:16pt">Fill two plates. Light the tree. Try a clever swap.</p></div><div><div class="duo"><img src="img/dougie_wave.svg" alt=""><img src="img/neepy_wave.svg" alt=""></div>' + ART.table(["turkey","roasties","sprouts","carrots","redcabbage","peas","pigs","gravy","water","pudding"], {}).replace("<svg", '<svg style="position:relative"') + '</div><div class="box"><b>For families, classrooms and clubs. Ages 5 and over.</b><br>In this pack: a guide, a plate for Neepy and one for Dougie, ' + ids.length + ' food cards, a nutrient tree to colour, swap cards, cracker questions, answers, a talk guide and a certificate. It goes with the online game.</div><p>From the Rowett Institute, University of Aberdeen.</p>', "cover");
+
+h += page('<h2>Guide for grown-ups</h2><h3>What children learn</h3><ul><li>Different vegetables and dishes bring different nutrients, so variety matters.</li><li>What each nutrient does in the body.</li><li>How small changes in cooking or portion cut saturated fat, salt or sugar, and keep the food we love.</li></ul>' +
+ '<h3>Game 1: Fill the plate (15 minutes)</h3><ol><li>Cut out the food cards. One player or team fills Neepy\'s plate, the other fills Dougie\'s. Give each one a tree. Print the food cards twice if both want the same food.</li><li>Choose 1 main dish (or 2 half portions: halve their numbers), 1 potato dish, at least 3 vegetables (as many as you like), up to 2 extras, 1 drink and 1 pudding.</li><li>For each nutrient, add up the numbers on your cards. If the total is <b>' + GLOW + ' or more</b>, colour that bauble. If it is <b>' + SHINE + ' or more</b>, draw rays around it too.</li><li>Which baubles are still white? Add or change a vegetable and add up again.</li><li>Compare the two trees. Which foods made the difference?</li></ol><p><b>For ages 5 to 7:</b> leave out the numbers. Colour a bauble if two of your cards have its name, or if one card has it as the first name.</p>' +
+ '<h3>Game 2: Swap shop (10 minutes)</h3><p>Find the swap cards that match your plate. Tick the best swap and say why. You can also decide to keep the dish as it is. It is Christmas!</p>' +
+ '<h3>Game 3: Cracker questions (10 minutes)</h3><p>Cut out the questions, roll them up and hide them in home-made crackers or cups. The jokes are free.</p>' +
+ '<div class="box"><b>Keep it kind</b><ul style="margin-bottom:0">' + li(TALK_TIPS) + '</ul></div><p class="muted">The numbers on the cards are the share (%) of what an adult needs in a day, in a typical adult portion. Children need less of most things, so use the numbers to compare foods, not to plan a child\'s diet. A third of a day is a mark chosen for this game, because a main meal is about a third of the day.</p>');
+
+[["Neepy", "neepy_wave"], ["Dougie", "dougie_wave"]].forEach(function(w){ h += page('<img src="img/' + w[1] + '.svg" alt="" style="float:right;width:26mm;margin:0 0 -26mm"><h2>' + w[0] + '\'s Christmas plate</h2><p>Chef: ______________________________ &nbsp; Use the food cards, or draw.</p><div class="plate"></div><p><b>The best thing on this plate is:</b></p><div class="write"></div><p><b>It is good for ' + w[0] + ' because:</b></p><div class="write"></div>'); });
+
+var cards = ids.map(function(id){ var f = FOODS[id], L = lights(id);
+ return '<div class="card">' + ART.pic(id) + '<b class="t">' + esc(f.name) + '</b><span class="po">' + byId(STEPS, f.step).name + ', ' + esc(f.portion) + '</span><div class="lights">' + (L.map(function(x){ return '<span class="l" style="--c:' + x[0].col + '">' + x[0].name + ' ' + x[1] + '</span>'; }).join("") || '<span class="po">No nutrient reaches ' + CARD + '</span>') + '</div><div class="d">' + esc(f.say) + '</div></div>'; });
+while (cards.length % 9) cards.push('<div class="card"><b class="t" style="margin-top:52mm">________________</b><div class="d">Draw a food from your own festive table.</div></div>');
+for (var i = 0; i < cards.length; i += 9) h += page('<div class="cards">' + cards.slice(i, i + 9).join("") + '</div>');
+
+h += page('<h2>Light up the tree</h2><p>Name: ______________________________ &nbsp; Colour a bauble when your cards add up to ' + GLOW + ' or more.</p><div class="tree">' + ART.treeBg.replace(/#1f7a45/g, "#e6f2e8").replace(/#6d3d14/g, "#e9dccb").replace(/#f3c94b/g, "#b98d17") + NUTRIENTS.map(function(n){ return '<div class="ball" style="left:' + SPOT[n.id][0] + '%;top:' + SPOT[n.id][1] + '%">' + n.name + '<br>____</div>'; }).join("") + '</div>');
+h += page('<h2>What does each bauble do?</h2><table><tr><th>Bauble</th><th>What it does for you</th><th>Best on our table</th></tr>' + NUTRIENTS.map(function(n){ var b = ids.map(function(id){ return [id, pct(n, sumParts(FOODS[id].parts)[n.id])]; }).sort(function(a, z){ return z[1] - a[1]; }).slice(0, 3); return '<tr><td><span class="l" style="--c:' + n.col + '">' + n.name + '</span></td><td>' + esc(n.job) + '</td><td>' + b.map(function(x){ return FOODS[x[0]].name + ' (' + Math.round(x[1]) + ')'; }).join(", ") + '</td></tr>'; }).join("") + '</table><h3>Go easy on these three</h3><p>We only need a little <b>saturated fat</b>, <b>salt</b> and <b>sugar</b>. An adult should have no more than about ' + LIMITS.map(function(l){ return l.day + 'g of ' + (l.id === "sugar" ? "total sugars" : l.name.toLowerCase()); }).join(", ") + ' in a day.</p><h3>Boxing Day recipe</h3><p>Write or draw a dish made from three leftovers. Remember: in the fridge within 2 hours, eaten within 2 days.</p><div class="write"></div><div class="write"></div><div class="write"></div><div class="write"></div>');
+
+h += page('<h2>Swap shop</h2><p>Tick the best swap. Can you say why?</p><div class="sw">' + sw.map(function(id, n){ var s = SWAPS[id], o = [[1,0,2],[2,1,0],[0,2,1]][n % 3]; return '<div>' + ART.pic(id) + '<div><b>' + (n + 1) + '. ' + esc(s.q) + '</b><ul>' + o.map(function(k){ return '<li>' + esc(s.options[k][0]) + '</li>'; }).join("") + '</ul></div></div>'; }).join("") + '</div>');
+h += page('<h2>Cracker questions</h2>' + QUIZ.map(function(x, n){ var o = [[1,0,2],[2,1,0],[0,2,1]][n % 3]; return '<div class="q"><b>' + (n + 1) + '. ' + esc(x.q) + '</b><br>' + o.map(function(k, j){ return "ABC"[j] + ') ' + esc(x.o[k]); }).join(" &nbsp; ") + '<br><span class="muted">Joke: ' + esc(x.joke[0]) + ' <i>' + esc(x.joke[1]) + '</i></span></div>'; }).join(""));
+
+h += page('<h2>Answers</h2><h3>Swap shop</h3><table style="font-size:9pt"><tr><th>Dish</th><th>Best swap</th><th>In one portion</th><th>Why</th></tr>' + sw.map(function(id, n){ var s = SWAPS[id], F = {sat:["saturated fat","g"], salt:["salt","g"], sugar:["sugars","g"], vitc:["vitamin C","mg"]}[s.focus]; return '<tr><td>' + (n + 1) + '. ' + FOODS[id].name + '</td><td>' + esc(s.options[0][0]) + '</td><td>' + num(sumParts(FOODS[id].parts)[s.focus]) + F[1] + ' to ' + num(sumParts(s.parts)[s.focus]) + F[1] + ' ' + F[0] + '</td><td>' + esc(s.options[0][1].replace("Good swap! ", "")) + '</td></tr>'; }).join("") + '</table><h3>Cracker questions</h3><table style="font-size:9pt">' + QUIZ.map(function(x, n){ return '<tr><td>' + (n + 1) + '</td><td><b>' + esc(x.o[0]) + '</b></td><td>' + esc(x.why) + '</td></tr>'; }).join("") + '</table>');
+
+h += page('<h2>Talk guide</h2><p>Ask the question first and let everyone share. Then bring in the ideas.</p>' + TALK.map(function(t, n){ return '<div style="break-inside:avoid"><h3>' + (n + 1) + '. ' + esc(t.q) + '</h3><ul>' + li(t.ideas) + '</ul><i>Ask next: ' + esc(t.more) + '</i></div>'; }).join(""));
+
+h += page('<h2>Where the numbers come from</h2><p class="muted">Per 100g. Averages for typical UK foods, not for one brand. Trace is shown as 0; a dash means the tables give no number, so the game counts it as 0 and the real total may be higher. Drinks are treated as 100ml = 100g. The gravy swap assumes half the granules gives half the salt.</p><table style="font-size:6.8pt;line-height:1.05"><tr><th>CoFID food</th><th>kcal</th><th>Satu-rates g</th><th>Sugars g</th><th>Fibre g</th><th>Protein g</th><th>Salt g</th><th>K mg</th><th>Ca mg</th><th>Fe mg</th><th>Vit A µg</th><th>Vit C mg</th><th>Folate µg</th><th>B12 µg</th></tr>'.replace(/<th>/g, '<th style="padding:.7mm 1mm">') + Object.keys(TABLE).map(function(k){ return '<tr>' + TABLE[k].map(function(v){ return '<td style="padding:.35mm 1mm">' + (v === null ? "–" : v) + '</td>'; }).join("") + '</tr>'; }).join("") + '</table><h3>Sources</h3><ul style="font-size:7.8pt">' + li(SOURCES) + '</ul>');
+h += page('<div class="cert"><img src="img/dougie_celebrate.svg" alt=""><img src="img/neepy_dance.svg" alt=""><h1>Christmas Dinner Star</h1><p style="font-size:14pt">This certificate is awarded to</p><div class="line"></div><p style="font-size:13pt">for lighting up the tree and finding clever swaps.</p><p class="muted" style="margin-top:8mm">Rowett Institute, University of Aberdeen</p></div>');
+document.getElementById("pack").innerHTML = h;
+})();
+</script>
+</body>
+</html>
