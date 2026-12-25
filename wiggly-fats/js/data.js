@@ -106,12 +106,12 @@ var SEAS = [   /* Builder and Scientist, membrane: a simple model */
   {name: "Warm sea", t: 28}, {name: "Cool sea", t: 14}, {name: "Icy sea", t: 2}
 ];
 
-/* words to know, shown before each room and in the word list. pic = a drawing in wordPic (js/art.js) */
+/* words to know, shown before each room and in the word list. pic = a drawing in wordPic (js/art.js); who = the speaker, Neepy if left out */
 var WORDS = {
   e: {
     shape: [
       {w: "Fat", pic: "fat", t: "Fat is a part of many foods. Butter and oil are nearly all fat."},
-      {w: "Molecule", pic: "molecule", t: "A molecule is a very, very tiny piece of something. Fat molecules have long chains."}],
+      {w: "Molecule", pic: "molecule", who: "dougie_explain", t: "A molecule is a very, very tiny piece of something. Fat molecules have long chains."}],
     melt: [
       {w: "Solid and liquid", pic: "solid", t: "A solid keeps its shape, like a brick. A liquid flows, like water."},
       {w: "Melt", pic: "melt", t: "When a solid gets warm and turns into a liquid, it melts. Think of an ice lolly!"}],
@@ -119,47 +119,47 @@ var WORDS = {
       {w: "Oily fish", pic: "oily", t: "Oily fish have more fat than other fish. Salmon, sardines and mackerel are oily fish."},
       {w: "Lard", pic: "lard", t: "Lard is a fat that comes from pigs. Some people cook with it."}],
     body: [
-      {w: "Cell", pic: "cells", t: "Your body is made of cells. They are tiny living parts, much too small to see."},
+      {w: "Cell", pic: "cells", who: "dougie_wave", t: "Your body is made of cells. They are tiny living parts, much too small to see."},
       {w: "Vitamin", pic: "vitamin", t: "Vitamins are in your food. Your body needs a tiny bit of each one to stay well."}]
   },
   m: {
     shape: [
-      {w: "Atom", pic: "atom", t: "Atoms are the tiny parts that everything is made of. Fats are made of carbon, hydrogen and oxygen atoms."},
-      {w: "Double bond", pic: "bond", t: "A bond holds two atoms together. A double bond has two links. In natural oils, it makes the chain bend."},
+      {w: "Atom", pic: "atom", who: "dougie_explain", t: "Atoms are the tiny parts that everything is made of. Fats are made of carbon, hydrogen and oxygen atoms."},
+      {w: "Double bond", pic: "bond", who: "dougie_idea", t: "A bond holds two atoms together. A double bond has two links. In natural oils, it makes the chain bend."},
       {w: "Saturated and unsaturated", pic: "satunsat", t: "A saturated fat has no double bonds in its tail. An unsaturated fat has one or more."}],
     melt: [
-      {w: "Melting point", pic: "mp", t: "The melting point is the temperature where a solid turns into a liquid. For ice, it is zero degrees."}],
+      {w: "Melting point", pic: "mp", who: "dougie_think", t: "The melting point is the temperature where a solid turns into a liquid. For ice, it is zero degrees."}],
     food: [
       {w: "Saturates", pic: "label", t: "Saturates means saturated fat. Look for this word on a food label, just under fat."}],
     swap: [
-      {w: "Cholesterol", pic: "vessel", t: "Cholesterol is a waxy fat in your blood. Your body makes it, and your cells need some. But too much can slowly build up inside the blood vessels."},
+      {w: "Cholesterol", pic: "vessel", who: "dougie_explain", t: "Cholesterol is a waxy fat in your blood. Your body makes it, and your cells need some. But too much can slowly build up inside the blood vessels."},
       {w: "Omega-3", pic: "omega", t: "Omega-3 is a family of wiggly fats. Your body needs some, and you get it from food."}],
     body: [
-      {w: "Cell", pic: "cells", t: "All living things are made of cells. You have trillions of them, so tiny that you need a microscope to see them."},
-      {w: "Membrane", pic: "memb", t: "A membrane is the thin skin around a cell. It has two layers of fats, and it controls what goes in and out."}]
+      {w: "Cell", pic: "cells", who: "dougie_wave", t: "All living things are made of cells. You have trillions of them, so tiny that you need a microscope to see them."},
+      {w: "Membrane", pic: "memb", who: "dougie_present", t: "A membrane is the thin skin around a cell. It has two layers of fats, and it controls what goes in and out."}]
   },
   s: {
     shape: [
-      {w: "Fatty acid", pic: "acid", t: "A fatty acid is a chain of carbon atoms with an acid group at the head. The tail end is called the methyl end."},
-      {w: "Enzyme", pic: "enzyme", t: "Enzymes are proteins that speed up chemical reactions. Desaturases are enzymes that add double bonds to fatty acids."},
+      {w: "Fatty acid", pic: "acid", who: "dougie_explain", t: "A fatty acid is a chain of carbon atoms with an acid group at the head. The tail end is called the methyl end."},
+      {w: "Enzyme", pic: "enzyme", who: "dougie_idea", t: "Enzymes are proteins that speed up chemical reactions. Desaturases are enzymes that add double bonds to fatty acids."},
       {w: "Essential fatty acid", pic: "essential", t: "Essential means that the body needs it but cannot make it, so it must come from food."}],
     melt: [
       {w: "Cis and trans", pic: "cistrans", t: "At a double bond, the chain can go on along the same side, called cis, or on opposite sides, called trans."},
-      {w: "LDL and HDL cholesterol", pic: "ldl", t: "Cholesterol travels in the blood inside particles. High LDL cholesterol raises the risk of heart disease. HDL carries cholesterol back to the liver."},
-      {w: "Cholesterol ratio", pic: "ratio", t: "The cholesterol ratio is total cholesterol divided by HDL cholesterol. A lower ratio means a lower risk."}],
+      {w: "LDL and HDL cholesterol", pic: "ldl", who: "dougie_explain", t: "Cholesterol travels in the blood inside particles. High LDL cholesterol raises the risk of heart disease. HDL carries cholesterol back to the liver."},
+      {w: "Cholesterol ratio", pic: "ratio", who: "dougie_think", t: "The cholesterol ratio is total cholesterol divided by HDL cholesterol. A lower ratio means a lower risk."}],
     food: [
-      {w: "Randomised trial", pic: "trial", t: "In a randomised trial, chance decides who goes into each group. This helps to make the groups alike at the start."},
-      {w: "Cardiovascular event", pic: "heart", t: "A cardiovascular event is a sudden problem of the heart or blood vessels, such as a heart attack or a stroke."},
+      {w: "Randomised trial", pic: "trial", who: "dougie_explain", t: "In a randomised trial, chance decides who goes into each group. This helps to make the groups alike at the start."},
+      {w: "Cardiovascular event", pic: "heart", who: "dougie_think", t: "A cardiovascular event is a sudden problem of the heart or blood vessels, such as a heart attack or a stroke."},
       {w: "Risk ratio", pic: "rr", t: "A risk ratio compares two groups. One means the same risk. Below one means a lower risk in the group that ate less saturated fat."},
-      {w: "Confidence interval", pic: "ci", t: "A confidence interval is a range of values that fit well with the data. A narrow range means a more precise result."}],
+      {w: "Confidence interval", pic: "ci", who: "dougie_idea", t: "A confidence interval is a range of values that fit well with the data. A narrow range means a more precise result."}],
     body: [
-      {w: "Phospholipid", pic: "phospho", t: "A phospholipid has a head that mixes with water, and two fatty acid tails that do not. Membranes have two layers of them."},
-      {w: "Membrane fluidity", pic: "fluidity", t: "Fluidity means how easily the lipids move about in the membrane. The proteins in it need the right fluidity to work well."}],
+      {w: "Phospholipid", pic: "phospho", who: "dougie_explain", t: "A phospholipid has a head that mixes with water, and two fatty acid tails that do not. Membranes have two layers of them."},
+      {w: "Membrane fluidity", pic: "fluidity", who: "dougie_idea", t: "Fluidity means how easily the lipids move about in the membrane. The proteins in it need the right fluidity to work well."}],
     blood: [
-      {w: "Lipidomics", pic: "omics", t: "Lipidomics means measuring hundreds of different lipids in the same sample."},
-      {w: "Chromatography and mass spectrometry", pic: "lcms", t: "Chromatography separates the lipids. Then mass spectrometry measures their mass, to find out which ones they are."},
-      {w: "Blood plasma", pic: "plasma", t: "Plasma is the yellow liquid part of blood, without the cells. It carries lipids around the body."},
-      {w: "Fat tissue", pic: "tissue", t: "Fat tissue is made of cells that store fat. It also sends signals to the rest of the body."}]
+      {w: "Lipidomics", pic: "omics", who: "dougie_present", t: "Lipidomics means measuring hundreds of different lipids in the same sample."},
+      {w: "Chromatography and mass spectrometry", pic: "lcms", who: "dougie_explain", t: "Chromatography separates the lipids. Then mass spectrometry measures their mass, to find out which ones they are."},
+      {w: "Blood plasma", pic: "plasma", who: "dougie_think", t: "Plasma is the yellow liquid part of blood, without the cells. It carries lipids around the body."},
+      {w: "Fat tissue", pic: "tissue", who: "dougie_explain", t: "Fat tissue is made of cells that store fat. It also sends signals to the rest of the body."}]
   }
 };
 

@@ -121,7 +121,7 @@ function makeLab(){
     words: async function(list){
       for (var i = 0; i < list.length; i++){
         var x = list[i], last = i + 1 === list.length; lab.pic(wordPic(x.pic));
-        lab.panel("neepy_talk", x.t, '<div class="row-btns"><button class="big-btn" id="nextBtn">' + (last ? "Start the game" : "Next word") + '</button>' + (last ? "" : '<button class="big-btn alt" id="skipBtn">Skip</button>') + '</div>');
+        lab.panel(x.who || "neepy_talk", x.t, '<div class="row-btns"><button class="big-btn" id="nextBtn">' + (last ? "Start the game" : "Next word") + '</button>' + (last ? "" : '<button class="big-btn alt" id="skipBtn">Skip</button>') + '</div>');
         $("side").querySelector(".bubble").insertAdjacentHTML("afterbegin", '<span class="tagp">Words to know: ' + (i + 1) + ' of ' + list.length + '</span><h3 class="term">' + esc(x.w) + '</h3>');
         $("nextBtn").focus({preventScroll: true});
         if (await lab.until(function(done){ $("nextBtn").onclick = function(){ done(); }; if (!last) $("skipBtn").onclick = function(){ done("skip"); }; })) break;
