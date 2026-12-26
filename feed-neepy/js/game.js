@@ -9,10 +9,10 @@ var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").m
 function bands(on){ return RB.map(function(c, i){ var r = 142 - i * 16; return '<path class="band' + (on ? " on" : "") + '" id="' + (on ? "" : "band_") + (on ? "" : c) + '" d="M' + (160 - r) + ' 170a' + r + ' ' + r + ' 0 0 1 ' + 2 * r + ' 0"' + (on ? ' style="stroke:' + COLOURS[c] + '"' : "") + '/>'; }).join("").replace(/ id=""/g, ""); }
 function mini(id, x, y, s, r){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (r || 0) + ' ' + s / 2 + ' ' + s / 2 + ') scale(' + s / 120 + ')" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' + FOODS[id].art + '</g>'; }
 var CARDS = {
-  colour:["Colours", '<svg viewBox="0 0 200 120" aria-hidden="true">' + [["red", 0, 4], ["yellow", 64, 0], ["green", 128, 6], ["purple", 32, 56], ["orange", 96, 56]].map(function(a){ return '<g transform="translate(' + a[1] + ' ' + a[2] + ') scale(.56)">' + splat(a[0]).replace(/<\/?svg[^>]*>/g, "") + '</g>'; }).join("") + '</svg>'],
-  food:["Foods", '<svg viewBox="0 0 200 120" aria-hidden="true">' + mini("carrot", 0, 22, 82) + mini("bread", 62, 0, 78) + mini("strawberry", 116, 32, 84) + '</svg>'],
-  feel:["Crunchy, soft, juicy", '<svg viewBox="0 0 200 120" aria-hidden="true">' + [["crunchy", 0, 0, .72], ["soft", 110, 0, .7], ["juicy", 66, 50, .6]].map(function(a){ return '<g transform="translate(' + a[1] + ' ' + a[2] + ') scale(' + a[3] + ')" stroke="#3a1f4d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">' + FEEL[a[0]].replace(/<\/?svg[^>]*>/g, "") + '</g>'; }).join("") + '</svg>'],
-  plate:["Rainbow plate", '<svg viewBox="0 0 320 192" aria-hidden="true">' + bands(true) + '<ellipse cx="160" cy="164" rx="104" ry="24" fill="#fff" stroke="#3a1f4d" stroke-width="6"/></svg>']
+  colour:["Colours", '<svg viewBox="0 0 200 120" aria-hidden="true">' + [["red", 0, 4], ["yellow", 64, 0], ["green", 128, 6], ["purple", 32, 56], ["orange", 96, 56]].map(function(a){ return '<g transform="translate(' + a[1] + ' ' + a[2] + ') scale(.56)">' + splat(a[0]).replace(/<\/?svg[^>]*>/g, "") + '</g>'; }).join("") + '</svg>', "Find red, green, yellow and more"],
+  food:["Foods", '<svg viewBox="0 0 200 120" aria-hidden="true">' + mini("carrot", 0, 22, 82) + mini("bread", 62, 0, 78) + mini("strawberry", 116, 32, 84) + '</svg>', "Find a food by its name"],
+  feel:["Crunchy, soft, juicy", '<svg viewBox="0 0 200 120" aria-hidden="true">' + [["crunchy", 0, 0, .72], ["soft", 110, 0, .7], ["juicy", 66, 50, .6]].map(function(a){ return '<g transform="translate(' + a[1] + ' ' + a[2] + ') scale(' + a[3] + ')" stroke="#3a1f4d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">' + FEEL[a[0]].replace(/<\/?svg[^>]*>/g, "") + '</g>'; }).join("") + '</svg>', "How does the food feel?"],
+  plate:["Rainbow plate", '<svg viewBox="0 0 320 192" aria-hidden="true">' + bands(true) + '<ellipse cx="160" cy="164" rx="104" ry="24" fill="#fff" stroke="#3a1f4d" stroke-width="6"/></svg>', "One food of each colour"]
 };
 
 /* ---------- sound: recorded words, plus crunches and a little jig made in the browser ---------- */
@@ -88,6 +88,8 @@ var COUNT = {colour:[2, 2, 3, 3, 4], food:[2, 3, 3, 4, 4], feel:[2, 2, 3, 3, 3],
 /* Foods that could be argued about are never offered as the wrong answer: a strawberry is soft too, and a cucumber is juicy too. */
 var FEEL_OTHERS = {crunchy:["banana", "bread", "porridge", "orange", "tomato", "plum", "strawberry"], soft:["carrot", "oatcake", "pepper", "cucumber"], juicy:["carrot", "oatcake", "bread", "porridge", "banana"]};
 function byColour(c){ return IDS.filter(function(i){ return FOODS[i].colour === c; }); }
+/* five textures; the same one never comes twice in a row */
+function feels(){ var a = mix(["crunchy", "soft", "juicy"]), b; do b = mix(a); while (b[0] === a[2]); return a.concat(b.slice(0, 2)); }
 function makeQuestions(game){
   if (game === "food") return mix(IDS).slice(0, 5).map(function(id, i){
     var easy = IDS.filter(function(o){ return o !== id && FOODS[o].colour !== FOODS[id].colour; });
@@ -95,7 +97,7 @@ function makeQuestions(game){
   });
   if (game === "feel"){
     var used = [];
-    return mix(["crunchy", "soft", "juicy"]).concat(mix(["crunchy", "soft", "juicy"]).slice(0, 2)).map(function(f, i){
+    return feels().map(function(f, i){
       var id = mix(IDS.filter(function(o){ return FOODS[o].feel === f && used.indexOf(o) < 0; }))[0]; used.push(id);
       return {ask:"ask_" + f, feel:f, right:id, cue:FEEL[f], others:mix(FEEL_OTHERS[f]).slice(0, COUNT.feel[i] - 1)};
     });
@@ -111,7 +113,7 @@ var G = null, idleTimer = 0, finished = {};
 function show(id){ document.querySelectorAll(".screen").forEach(function(s){ s.classList.toggle("on", s.id === id); }); }
 function goHome(){ turn++; hush(); stopJig(); clearTimeout(idleTimer); G = null; paintPicks(); show("home"); }
 function paintPicks(){
-  $("picks").innerHTML = ORDER.map(function(g){ return '<button class="pick' + (finished[g] ? " done" : "") + '" data-g="' + g + '">' + CARDS[g][1] + '<b>' + CARDS[g][0] + '</b></button>'; }).join("");
+  $("picks").innerHTML = ORDER.map(function(g){ return '<button class="pick' + (finished[g] ? " done" : "") + '" data-g="' + g + '">' + CARDS[g][1] + '<b>' + CARDS[g][0] + '</b><small>' + CARDS[g][2] + '</small></button>'; }).join("");
   document.querySelectorAll(".pick").forEach(function(b){ b.onclick = function(){ start(b.dataset.g); }; });
 }
 var met = false;
@@ -228,7 +230,11 @@ $("pNext").onclick = function(){ start(ORDER[(ORDER.indexOf(G.game) + 1) % ORDER
 $("pAgain").onclick = function(){ start(G.game); };
 $("pHome").onclick = $("bHome").onclick = goHome;
 $("bubble").onclick = $("neepyBox").onclick = function(){ if (G) G.nudges = 0; repeat(); };
-$("bSound").onclick = function(){ soundOn = !soundOn; this.setAttribute("aria-pressed", soundOn); if (!soundOn){ hush(); } else repeat(); };
+/* the sound button is on the menu, in the game and at the dance; all three do the same thing */
+var SOUND = document.querySelectorAll(".b-sound");
+SOUND.forEach(function(b){ b.onclick = function(){ soundOn = !soundOn; SOUND.forEach(function(x){ x.setAttribute("aria-pressed", soundOn); }); if (!soundOn){ hush(); stopJig(); } else { wake(); repeat(); } }; });
+/* the link to the other games only makes sense on the site that has them */
+$("allGames").hidden = !/\/rowett-games\//.test(location.pathname);
 $("bAdults").onclick = function(){ show("adults"); $("adults").scrollTop = 0; };
 $("bBack").onclick = function(){ show("home"); };
 document.addEventListener("visibilitychange", function(){ if (document.hidden){ clearTimeout(idleTimer); stopJig(); if (AC) AC.suspend(); } else if (AC){ AC.resume(); if (G && !G.busy) later(); } });

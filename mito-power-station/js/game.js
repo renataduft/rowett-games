@@ -21,6 +21,13 @@ function beep(kind){
 }
 
 
+/* one bar of a little jig, for the dancing room */
+function tune(k){
+  if (!sound.on || !sound.ctx) return;
+  var c = sound.ctx, B = [[0, 4, 7, 12], [7, 4, 2, 4], [0, 4, 7, 12], [14, 12, 9, 7], [0, 4, 7, 12], [7, 4, 2, 4], [9, 7, 4, 2], [0, 7, 12, 12]][k % 8];
+  B.forEach(function(n, i){ var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * .29; o.type = "triangle"; o.frequency.value = 392 * Math.pow(2, n / 12); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.09, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .26); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .28); });
+}
+
 /* ---------- read aloud: only when the player taps the speaker button ---------- */
 var voice = null;
 var FEMALE = /\b(female|woman|sonia|libby|maisie|hazel|serena|kate|stephanie|martha|fiona|moira|tessa|karen|samantha|victoria|susan|catherine|amy|emma|bella|abbi|hollie|olivia)\b/i;
@@ -49,7 +56,7 @@ try { var saved = JSON.parse(localStorage.getItem("mitoPowerStation") || "{}"); 
 function save(){ try { localStorage.setItem("mitoPowerStation", JSON.stringify(stars)); } catch(e){} }
 var STAR = '<path d="M12 2l3 6.600 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/>';
 function starRow(n){ var h = ""; for (var i = 0; i < 3; i++) h += '<svg class="star' + (i < n ? " on" : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + STAR + '</svg>'; return '<span class="stars" role="img" aria-label="' + n + ' of 3 stars">' + h + '</span>'; }
-function rate(r, n){ var f = n ? r / n : 1; return f >= .8 ? 3 : f >= .5 ? 2 : 1; }
+function rate(r, n){ var f = n ? r / n : 1; return f >= .9 ? 3 : f >= .6 ? 2 : 1; }
 function rooms(k){ return ROOMS.filter(function(r){ return r[k || level]; }); }
 function doneCount(){ return rooms().filter(function(r){ return stars[level][r.id]; }).length; }
 function starSum(){ var n = 0; rooms().forEach(function(r){ n += stars[level][r.id] || 0; }); return n; }
@@ -66,6 +73,7 @@ function show(id, title){
 var HUB = {e: ["Tap a door to play!", "Let's play again! Choose a door.", "Hooray! All the doors are done!"],
   m: ["Welcome, Coach! This is your own cell. Every star you win adds more Mitos.", "Good work! Your cell is growing. Choose the next room.", "All the rooms are running! Your badge is ready."],
   s: ["Five rooms, real studies and a few surprises. Predict first, then test.", "Good work. Choose the next room.", "Every room is complete. Your badge is ready."]};
+var heard = {};
 function openHub(){
   var R = rooms(), n = doneCount(), next = R.filter(function(r){ return !stars[level][r.id]; })[0], all = n === R.length, mitos = 3 + starSum() * 2;
   show("sHub", LEVELS[level].name);
@@ -77,7 +85,8 @@ function openHub(){
     '<button class="door badge-door' + (all ? " next" : "") + '" id="doBadge"' + (all ? "" : " disabled") + '><svg viewBox="0 -6 120 106" aria-hidden="true"><path d="M44 54L30 98l18-8 12 14 8-40zM76 54l14 44-18-8-12 14-8-40z" fill="#e0427a"/><circle cx="60" cy="42" r="34" fill="#ffcf33" stroke="#a87b00" stroke-width="5"/>' + at(60, 42, bolt(1.1)) + '</svg><b>My badge</b><span>' + (all ? "Ready!" : R.length - n + " more to open") + '</span></button>';
   document.querySelectorAll(".door[data-r]").forEach(function(b){ b.onclick = function(){ startRoom(b.dataset.r); }; });
   $("doBadge").onclick = function(){ openBadge(); };
-  if (level === "e" || VOICES.said(line).length) VOICES.play(VOICES.said(line));
+  /* the same line is spoken once a visit; the speaker button says it again */
+  if (!heard[line]) VOICES.play(VOICES.said(line)); heard[line] = 1;
 }
 function speech(who, text){ return '<div class="speech' + (who ? "" : " nopic") + '">' + (who ? '<img src="img/' + who + '.svg" alt="' + (who[0] === "d" ? "Dougie" : "Neepy") + '">' : "") + '<div class="bubble"><p>' + esc(text) + '</p><button class="ear" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>'; }
 function wireEar(box, text){ var e = box.querySelector(".ear"); e.classList.toggle("ready", VOICES.said(text).length > 0); e.onclick = function(){ read(text); }; }
@@ -87,7 +96,7 @@ function calm(){ return window.matchMedia && matchMedia("(prefers-reduced-motion
 function makeLab(){
   var me = token, right = 0, total = 0;
   var lab = {
-    beep: beep, calm: calm,
+    beep: beep, tune: tune, calm: calm,
     alive: function(){ return token === me; },
     /* until(fn): run fn with a done() callback. If the player has left, the script simply never continues. */
     until: function(fn){ return new Promise(function(ok){ fn(function(v){ if (token === me) ok(v instanceof Event ? undefined : v); }); }); },

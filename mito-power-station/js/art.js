@@ -74,14 +74,16 @@ function icon(id){
     heat: at(60, 62, mito({c: BROWN, mood: "power", band: "#ff8a3c"}), .78) + '<g fill="none" stroke="#ff8a3c" stroke-width="6" stroke-linecap="round"><path d="M36 24q-7-7 0-13t0-11M60 20q-7-7 0-13t0-11M84 24q-7-7 0-13t0-11"/></g>'}[id];
   return '<svg viewBox="0 -6 120 106" aria-hidden="true">' + s + '</svg>';
 }
-/* horizontal bars with 95% intervals. rows: {id, sub, v, lo, hi, txt}; o: min, max, zero, unit, title */
-function barChart(rows, o){
-  var W = 560, x0 = 20, x1 = 510, H = 74 + rows.length * 104, f = function(v){ return x0 + (v - o.min) / (o.max - o.min) * (x1 - x0); }, z = f(0), s = '<rect width="' + W + '" height="' + (H + 20) + '" rx="24" fill="#fffaf2"/>' + txt(20, 40, o.title, 22, INK, "start");
-  rows.forEach(function(r, i){ var y = 74 + i * 104, a = f(r.v);
-    s += txt(o.min < 0 ? 20 : 32, y + 14, r.id + (r.sub ? ' <tspan font-size="16" font-weight="400" font-family="Andika">' + r.sub + '</tspan>' : ''), 20, INK, "start") + '<rect class="grow' + (r.v < 0 ? " neg" : "") + '" x="' + Math.min(z, a) + '" y="' + (y + 24) + '" width="' + Math.abs(a - z) + '" height="40" rx="6" fill="' + (r.col || "#f39a2b") + '"/>';
-    if (r.lo !== undefined) s += '<path d="M' + f(r.lo) + ' ' + (y + 44) + 'H' + f(r.hi) + 'M' + f(r.lo) + ' ' + (y + 34) + 'v20M' + f(r.hi) + ' ' + (y + 34) + 'v20" stroke="' + INK + '" stroke-width="3.500"/>';
-    var end = r.v < 0 ? Math.max(z, f(r.hi === undefined ? 0 : r.hi)) + 10 : Math.max(a, r.hi === undefined ? a : f(r.hi)) + 10;
-    s += txt(end, y + 51, r.txt, 20, INK, "start"); });
-  return pic(W, H + 20, s + '<path d="M' + z + ' 62V' + (H + 4) + '" stroke="' + INK + '" stroke-width="3"/>', o.title, "chart");
+/* a forest plot: a dot for the average and a line for the 95% interval, on an axis with numbers. rows: {id, sub, v, lo, hi, txt}; o: min, max, step, title */
+function dotChart(rows, o){
+  var W = 560, x0 = 34, x1 = 526, H = 66 + rows.length * 88, f = function(v){ return x0 + (v - o.min) / (o.max - o.min) * (x1 - x0); }, s = '<rect width="' + W + '" height="' + (H + 44) + '" rx="24" fill="#fffaf2"/>' + txt(20, 38, o.title, 21, INK, "start");
+  for (var t = Math.ceil(o.min / o.step) * o.step; t <= o.max; t += o.step) s += '<path d="M' + f(t) + ' 58V' + H + '" stroke="' + (t ? "#e3d3c4" : INK) + '" stroke-width="' + (t ? 2 : 3) + '"/>' + txt(f(t), H + 24, String(t).replace("-", "−"), 17);
+  rows.forEach(function(r, i){ var y = 66 + i * 88, a = f(r.v), ci = r.lo !== undefined, name = r.id + (r.sub ? ' <tspan font-size="16" font-weight="400" font-family="Andika">' + r.sub + '</tspan>' : "");
+    s += '<g stroke="#fffaf2" stroke-width="6" paint-order="stroke" stroke-linejoin="round">' + txt(o.min < 0 ? x0 : x0 + 10, y + 20, name, 20, INK, "start") + '</g>';
+    if (ci) s += '<path d="M' + f(r.lo) + ' ' + (y + 50) + 'H' + f(r.hi) + 'M' + f(r.lo) + ' ' + (y + 40) + 'v20M' + f(r.hi) + ' ' + (y + 40) + 'v20" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>';
+    s += '<circle cx="' + a + '" cy="' + (y + 50) + '" r="13" fill="' + (r.col || "#f39a2b") + '" stroke="' + INK + '" stroke-width="3"/>';
+    var end = (ci ? f(r.hi) : a) + 24, zero = f(0), room = end < x1 - 50; if (zero > x0 && end < zero + 8 && end + 60 > zero) end = zero + 12;   /* keep the number off the zero line */
+    s += '<g stroke="#fffaf2" stroke-width="6" paint-order="stroke" stroke-linejoin="round">' + txt(room ? end : (ci ? f(r.lo) : a) - 24, y + 57, r.txt, 20, INK, room ? "start" : "end") + '</g>'; });
+  return pic(W, H + 44, s, o.title + ". " + rows.map(function(r){ return r.id + " " + r.txt; }).join(", "), "chart");
 }
 if (typeof module !== "undefined") module.exports = {};

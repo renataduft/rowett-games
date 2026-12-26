@@ -32,16 +32,17 @@ RUN.e.engine = async function(lab){
   await lab.until(function(done){ var n = 0; qsa("#stage svg > g").forEach(function(g, k){ if (k < 6){ g.classList.add("tap"); g.setAttribute("tabindex", 0); g.setAttribute("role", "button"); g.setAttribute("aria-label", cols[k].id + " Mito"); onTap(g, function(){ if (n >= 12) return; n++; lab.beep(2); addSvg("#stage svg", sparks(at6[k][0], at6[k][1], 6)); var m = document.getElementById("mt"); if (m) m.style.width = n / 12 * 100 + "%"; if (n === 12) setTimeout(done, 700); }); } }); });
 };
 RUN.e.train = async function(lab){
-  var n = 3, used = [];
+  var n = 3;
   lab.pic(cellPic(n)); await lab.say("neepy_wave", "Look! Only a few Mitos. Let's move and make more!");
   for (var r = 0; r < 4; r++){
-    lab.panel("neepy_talk", r ? "Choose another move!" : "Choose a move! You can do it sitting down too.", '<div class="moves">' + MOVES.map(function(m){ return '<button class="move" data-v="' + m.id + '"' + (used.indexOf(m.id) >= 0 ? " disabled" : "") + '><span class="' + m.anim + '"><img src="img/' + m.img + '.svg" alt=""></span><b>' + m.name + '</b></button>'; }).join("") + '</div>');
+    lab.panel("neepy_talk", r ? "Choose another move, or do your favourite again!" : "Choose a move! You can do it sitting down too.", '<div class="moves">' + MOVES.map(function(m){ return '<button class="move" data-v="' + m.id + '"><span class="' + m.anim + '"><img src="img/' + m.img + '.svg" alt=""></span><b>' + m.name + '</b></button>'; }).join("") + '</div>');
     var id = await lab.until(function(done){ qsa(".move").forEach(function(b){ b.onclick = function(){ done(b.dataset.v); }; }); });
-    var m = MOVES.filter(function(x){ return x.id === id; })[0]; used.push(id);
-    lab.panel("", m.say, '<div class="big-move"><span class="' + m.anim + '"><img src="img/' + m.img + '.svg" alt=""></span></div><div class="dots">' + '<i></i>'.repeat(8) + '</div>');
-    await lab.wait(1700, true);
-    for (var k = 0; k < 8; k++){ lab.beep(2); qsa(".dots i")[k].classList.add("on"); if (k % 2){ n++; lab.pic(cellPic(n, "", n - 1)); } await lab.wait(800, true); }
-    lab.beep(1); lab.voice(["n_yes1", "n_yes2"]); await lab.wait(1300);
+    var m = MOVES.filter(function(x){ return x.id === id; })[0];
+    /* the player moves until the music stops: eight counts, about ten seconds */
+    lab.panel("", m.say, '<p class="count" id="cnt" aria-live="off">Ready?</p><div class="big-move"><span class="' + m.anim + '"><img src="img/' + m.img + '.svg" alt=""></span></div><div class="dots">' + '<i></i>'.repeat(8) + '</div>');
+    await lab.wait(1700, true); lab.voice(VOICES.said("Keep going until the music stops!"));
+    for (var k = 0; k < 8; k++){ lab.tune(k); qs("#cnt").textContent = 8 - k; qsa(".dots i")[k].classList.add("on"); if (k % 2){ n++; lab.pic(cellPic(n, "", n - 1)); } await lab.wait(1200, true); }
+    qs("#cnt").textContent = "Stop!"; lab.beep(1); lab.voice(["n_yes1", "n_yes2"]); await lab.wait(1300);
   }
   await lab.say("neepy_dance", "Wow! So many Mitos! In real life, it takes lots of days of moving.");
   await lab.askRaw({q: "What helps you grow more Mitos?", o: [['Playing and moving', "", ANIM("football", 6)], ['Sitting all day', "Sitting is good for a rest. What did we do to grow Mitos?", ANIM("tv", 1)]], ok: "Yes! Play, dance and run every day!"});
@@ -78,33 +79,36 @@ RUN.e.heat = async function(lab){
 /* ================= Mito Coach ================= */
 var ITEM = {fuel: ["#ffcf33", "#a87b00", "Fuel"], oxygen: ["#6db8f2", "#1f5f94", "O₂"], co2: ["#b9b3bd", "#6a6270", "CO₂"], water: ["#c4ecf5", "#3f8fa6", "H₂O"]};
 RUN.m.engine = async function(lab){
-  var slots = {fuel: 0, oxygen: 0}, items = [], raf = 0, on = true;
+  var slots = {fuel: 0, oxygen: 0}, on = true, still = false;
   function ball(k, r){ var c = ITEM[k]; return '<circle r="' + (r || 34) + '" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="4"/>' + txt(0, 7, c[2], 20); }
   function base(mood){ return fibre(600, 460) + '<g id="big" transform="translate(300 232) scale(1.65)">' + mito({mood: mood || "happy"}) + '</g>' + ["fuel", "oxygen"].map(function(k, i){ var x = i ? 482 : 118; return '<g transform="translate(' + x + ' 232)"><circle r="42" fill="#fff" fill-opacity=".75" stroke="' + ITEM[k][1] + '" stroke-width="4" stroke-dasharray="9 7"/>' + (slots[k] ? ball(k) : txt(0, 7, i ? "Oxygen" : "Fuel", 18)) + '</g>'; }).join(""); }
   lab.pic(pic(600, 460, base()));
   await lab.say("dougie_wave", "Welcome to the power station! It is a mitochondrion, or Mito for short. It lives in nearly all of your cells.");
   await lab.say("neepy_talk", "Fuel comes from your food. Oxygen comes from the air you breathe. The Mito needs both!");
   for (var s = 0; s < SPEEDS.length; s++){
-    var S0 = SPEEDS[s], made = 0, sp = [.7, 1.1, 1.6][s] * (lab.calm() ? .4 : 1);
+    var S0 = SPEEDS[s], made = 0, period = [9, 7.5, 6][s];   /* seconds for one slow swing from side to side */
     lab.pic(pic(600, 460, '<g id="base">' + base() + '</g><g id="items"></g><g id="fx"></g>', "A Mito with fuel, oxygen and waste floating past"));
-    lab.panel("neepy_talk", S0.say, '<div class="speed"><span>' + ANIM(S0.anim, S0.met) + '</span><div><b>' + S0.name + '</b><div class="bolts" id="bolts"></div></div></div><p class="hint" id="qHint" aria-live="polite"></p>');
+    lab.panel("neepy_talk", S0.say, '<div class="speed"><span>' + ANIM(S0.anim, S0.met) + '</span><div><b>' + S0.name + '</b><div class="bolts" id="bolts"></div></div></div><button class="opt still" id="still" aria-pressed="' + still + '">Hold the bubbles still</button><p class="hint" id="qHint" aria-live="polite"></p>');
     var bolts = function(){ var b = document.getElementById("bolts"); if (b) b.innerHTML = Array.from({length: S0.need}, function(_, i){ return '<svg viewBox="-16 -24 32 48" class="' + (i < made ? "on" : "") + '">' + bolt() + '</svg>'; }).join(""); };
     bolts();
     await lab.until(function(done){
-      items = ["fuel", "oxygen", "co2", "fuel", "oxygen", "water"].map(function(k, i){ return {k: k, x: 60 + i * 110, row: i % 2, gone: 0}; }); on = true;
-      var g = document.getElementById("items"), busy = false;
-      g.innerHTML = items.map(function(t, i){ return '<g class="item" data-i="' + i + '" tabindex="0" role="button" aria-label="' + (t.k === "co2" ? "carbon dioxide" : t.k) + '">' + ball(t.k) + '</g>'; }).join("");
+      /* fuel and oxygen swing above the Mito, waste swings below it. They never overlap and never leave the cell. */
+      var items = ["fuel", "oxygen", "fuel", "oxygen"].map(function(k, i){ return {k: k, x: 126 + i * 116, y: 78, dir: 1, gone: 0}; }).concat(["co2", "water"].map(function(k, i){ return {k: k, x: 230 + i * 140, y: 392, dir: -1, gone: 0}; })); on = true;
+      var g = document.getElementById("items"), busy = false, t0 = 0, swing = 0;
+      g.innerHTML = items.map(function(t, i){ return '<g class="item" data-i="' + i + '" tabindex="0" role="button" aria-label="' + (t.k === "co2" ? "carbon dioxide" : t.k) + '"><circle r="56" fill="transparent"/>' + ball(t.k, t.dir > 0 ? 42 : 30) + '</g>'; }).join("");
+      qs("#still").onclick = function(){ still = !still; this.setAttribute("aria-pressed", still); };
       var els = qsa("#items .item");
       els.forEach(function(el, i){ onTap(el, function(){ var t = items[i]; if (busy || t.gone) return;
         if (t.k === "co2" || t.k === "water"){ lab.beep(0); lab.tell("That is waste. The Mito throws it out."); return; }
         if (slots[t.k]){ lab.beep(0); lab.tell(t.k === "fuel" ? "It has fuel. Now it needs oxygen." : "It has oxygen. Now it needs fuel."); return; }
         lab.tell(""); slots[t.k] = 1; t.gone = 1; el.style.display = "none"; lab.beep(2); document.getElementById("base").innerHTML = base();
-        setTimeout(function(){ t.x = -60; t.gone = 0; el.style.display = ""; }, 900);
+        setTimeout(function(){ t.gone = 0; el.style.display = ""; }, 900);
         if (slots.fuel && slots.oxygen){ busy = true; setTimeout(function(){ if (!lab.alive()) return; slots = {fuel: 0, oxygen: 0}; made++; lab.beep(1); bolts(); document.getElementById("base").innerHTML = base("power");
           document.getElementById("fx").innerHTML = sparks(300, 232, 10) + ["co2", "water"].map(function(k, i){ return '<g transform="translate(' + (i ? 380 : 220) + ' 170)"><g class="puff">' + ball(k, 26) + '</g></g>'; }).join("");
           setTimeout(function(){ if (!lab.alive()) return; busy = false; if (made >= S0.need){ on = false; done(); } else document.getElementById("base").innerHTML = base(); }, 1100); }, 350); }
       }); });
-      (function tick(){ if (!on || !lab.alive()) return; items.forEach(function(t, i){ t.x += sp * (t.row ? 1 : 1.15); if (t.x > 660) t.x = -60; els[i].setAttribute("transform", "translate(" + t.x.toFixed(1) + " " + (t.row ? 392 : 72) + ")"); }); raf = requestAnimationFrame(tick); })();
+      (function tick(now){ if (!on || !lab.alive()) return; var dt = Math.min(50, now - t0 || 0) / 1000; t0 = now; if (!still && !lab.calm()) swing += dt / period * 6.283;
+        items.forEach(function(t, i){ els[i].setAttribute("transform", "translate(" + (t.x + t.dir * 62 * Math.sin(swing)).toFixed(1) + " " + t.y + ")"); }); requestAnimationFrame(tick); })(0);
     });
   }
   await lab.say("dougie_present", "Those sparks are ATP. It is the energy that your cells can spend. Your body makes it all day and all night.");
@@ -121,7 +125,7 @@ RUN.m.train = async function(lab){
     await lab.until(function(done){ qsa("#side .opt").forEach(function(b){ b.onclick = function(){ if (b.dataset.v === c.lane) return done(); clean = false; b.disabled = true; lab.beep(0); lab.voice(["n_no1", "n_no2"]); lab.tell("Not that one. Imagine doing it. Could you sing or chat?", true); }; }); });
     lab.score(clean); lab.beep(1); await lab.say("neepy_excited", c.why, "", ["n_yes1", "n_yes2"]);
   }
-  var type = "steady", days = 2, runs = [], tried = {};
+  var type = "steady", days = 2, runs = [], tried = {}, MODEL = '<p class="week small">A simple model to show the idea, not exact numbers. Everyone is different.</p>';
   lab.pic(cellPic(START));
   await lab.say("dougie_present", "Now you are the coach. Here is a muscle cell with twenty Mitos. Choose a plan and see what eight weeks can do.");
   while (true){
@@ -135,9 +139,12 @@ RUN.m.train = async function(lab){
       qs("#go").onclick = function(){ done("go"); }; if (enough) qs("#enough").onclick = function(){ done("end"); }; });
     if (act === "end") break;
     qsa("#side button").forEach(function(b){ b.disabled = true; });
-    for (var w = 0, prev = START; w <= 8; w++){ var n = START + Math.round(GAIN[days] * w / 8); lab.pic(cellPic(n, "", n > prev ? prev : undefined) + '<p class="week">Week ' + w + ' of 8: <b>' + n + ' Mitos</b></p>'); if (n > prev) lab.beep(2); prev = n; await lab.wait(420); }
+    for (var w = 0, prev = START; w <= 8; w++){ var n = START + Math.round(GAIN[days] * w / 8); lab.pic(cellPic(n, "", n > prev ? prev : undefined) + '<p class="week">Week ' + w + ' of 8: <b>' + n + ' Mitos</b></p>' + MODEL); if (n > prev) lab.beep(2); prev = n; await lab.wait(420); }
     tried[type + days] = 1; runs = runs.concat({n: days ? PLANS[type].name + ", " + days + " days" : "No training", min: days * PLANS[type].min, end: START + GAIN[days]}).slice(-4);
   }
+  /* a fair comparison, whatever the player tried: first the same days, then the same type */
+  var fair = function(k, d){ return '<tr><td>' + PLANS[k].name + '</td><td>' + d + '</td><td>' + START + ' → <b>' + (START + GAIN[d]) + '</b></td></tr>'; }, head = '<tr><th>Plan</th><th>Days a week</th><th>Mitos</th></tr>';
+  lab.pic('<div class="fair"><b>Same days, different types</b><table class="rf">' + head + Object.keys(PLANS).map(function(k){ return fair(k, 4); }).join("") + '</table><b>Same type, more days</b><table class="rf">' + head + [2, 4, 6].map(function(d){ return fair(type, d); }).join("") + '</table></div>' + MODEL);
   await lab.say("dougie_idea", "Did you see it? All three types gave the same number of Mitos. The number of days made the bigger difference.");
   for (var z = 26; z >= 21; z--){ lab.pic(cellPic(z) + '<p class="week">Resting: <b>' + z + ' Mitos</b></p>'); await lab.wait(330); }
   await lab.say("neepy_worried", "Oh no! We stopped training, and the extra Mitos went away again.", "", []);
@@ -160,8 +167,8 @@ RUN.m.time = async function(lab){
   function n(a, f){ return Math.round((f ? 31 : 22) * Math.pow(.92, (a - 20) / 10)); }
   function draw(){ var k = n(age, fit); lab.pic(pic(600, 460, '<rect width="600" height="460" rx="30" fill="#fff1e2"/><g transform="translate(92 215) scale(1.25)">' + agePic(age, fit) + '</g><g transform="translate(176 62) scale(.7)">' + fibre(600, 460) + crowd(k) + '</g>' + txt(92, 60, age + " years", 26) + txt(386, 44, k + " Mitos", 26) + txt(386, 428, fit ? "Trains every week" : "Does not train", 20), k + " Mitos at age " + age) + '<p class="week small">A simple picture, not exact numbers. Everyone is different.</p>'); }
   draw(); await lab.say("dougie_wave", "Step into the time machine! Let us see what happens to Mitos as we get older.");
-  var ui = function(tog){ return '<label class="slide">Age: <b id="ageB">' + age + '</b><input type="range" id="age" min="20" max="80" step="10" value="' + age + '"></label>' + (tog ? '<button class="opt" id="fit" aria-pressed="' + fit + '"><b>Train every week</b><span>Walks, swims, dances or lifts weights</span></button>' : "") + '<p class="hint" id="qHint"></p>'; };
-  var bind = function(){ qs("#age").oninput = function(){ age = +this.value; qs("#ageB").textContent = age; draw(); }; };
+  var ui = function(tog){ return '<label class="slide">Age: <b id="ageB">' + age + '</b><input type="range" id="age" min="20" max="80" step="10" value="' + age + '" style="--v:' + (age - 20) / .6 + '%"></label>' + (tog ? '<button class="opt" id="fit" aria-pressed="' + fit + '"><b>Train every week</b><span>Walks, swims, dances or lifts weights</span></button>' : "") + '<p class="hint" id="qHint"></p>'; };
+  var bind = function(){ qs("#age").oninput = function(){ age = +this.value; this.style.setProperty("--v", (age - 20) / .6 + "%"); qs("#ageB").textContent = age; draw(); }; };
   lab.panel("neepy_talk", "Slide the age up to 80. Watch the Mitos!", ui());
   await lab.until(function(done){ bind(); var f = qs("#age").oninput; qs("#age").oninput = function(){ f.call(this); if (age === 80){ this.disabled = true; lab.beep(2); setTimeout(done, 1200); } }; });
   await lab.say("dougie_think", "There are fewer Mitos now, and they do not work as well. This is one reason why older people can get tired sooner.");
@@ -174,8 +181,8 @@ RUN.m.time = async function(lab){
 };
 RUN.m.heat = async function(lab){
   function two(hit){ return pic(600, 460, '<rect width="600" height="460" rx="30" fill="#fff1e2"/><rect x="18" y="18" width="274" height="424" rx="28" fill="#ffc9b8"/><rect x="308" y="18" width="274" height="424" rx="28" fill="#f6dcb4"/>' + at(155, 215, mito({mood: hit === "spark" ? "power" : "happy"}), 1.75, "bob") + at(445, 215, mito({c: BROWN, band: "#ff8a3c", mood: hit === "heat" ? "power" : "happy"}), 1.75, "bob") +
-    txt(155, 72, "Muscle Mito", 26) + txt(445, 72, "Brown fat Mito", 26) + at(155, 352, bolt(1.5)) + '<g transform="translate(445 356)" fill="none" stroke="#ff6a1a" stroke-width="9" stroke-linecap="round"><path d="M-30 28q-12-14 0-28t0-28M0 28q-12-14 0-28t0-28M30 28q-12-14 0-28t0-28"/></g>' + txt(155, 422, "makes ATP", 22) + txt(445, 422, "makes heat", 22) + (hit ? sparks(hit === "spark" ? 155 : 445, 215, 8) : ""), "A muscle Mito makes ATP. A brown fat Mito makes heat."); }
-  lab.pic(two()); await lab.say("dougie_explain", "Meet the brown fat Mito. It uses fuel and oxygen too, but it makes heat instead of ATP.");
+    txt(155, 72, "Muscle Mito", 26) + txt(445, 72, "Brown fat Mito", 26) + at(155, 352, bolt(1.5)) + '<g transform="translate(445 356)" fill="none" stroke="#ff6a1a" stroke-width="9" stroke-linecap="round"><path d="M-30 28q-12-14 0-28t0-28M0 28q-12-14 0-28t0-28M30 28q-12-14 0-28t0-28"/></g>' + txt(155, 422, "makes lots of ATP", 22) + txt(445, 422, "makes lots of heat", 22) + (hit ? sparks(hit === "spark" ? 155 : 445, 215, 8) : ""), "A muscle Mito makes lots of ATP. A brown fat Mito makes lots of heat and a little ATP."); }
+  lab.pic(two()); await lab.say("neepy_talk", "Meet the brown fat Mito. It uses fuel and oxygen too, but it makes lots of heat and only a little ATP.");
   var jobs = shuffle(JOBS);
   for (var i = 0; i < jobs.length; i++){
     var j = jobs[i], clean = true; lab.pic(two());
@@ -209,7 +216,7 @@ function makeSim(lab, s, ucp){
       cx(X.c1, "I", "#5b7fc7") + cx(X.c3, "III", "#4c9a8f") + cx(X.c4, "IV", "#8e5bb5") +
       '<rect x="' + (X.syn - 26) + '" y="180" width="52" height="84" rx="12" fill="#f39a2b" stroke="' + INK + '" stroke-width="4"/><path d="M' + X.syn + ' 262v26" stroke="' + INK + '" stroke-width="10"/><g transform="translate(' + X.syn + ' 312)"><g id="rotor"><path d="M0-36a18 18 0 0 1 31 18 18 18 0 0 1 0 36 18 18 0 0 1-31 18 18 18 0 0 1-31-18 18 18 0 0 1 0-36 18 18 0 0 1 31-18z" fill="#f2c400" stroke="' + INK + '" stroke-width="4"/><circle r="8" fill="' + INK + '"/><circle cx="0" cy="-26" r="5" fill="' + INK + '"/></g></g>' +
       (ucp ? '<rect x="' + (X.u - 30) + '" y="180" width="60" height="92" rx="14" fill="#a4623a" stroke="' + INK + '" stroke-width="4"/>' + txt(X.u, 302, "UCP1", 20) : "") +
-      txt(20, 36, "Outside the inner membrane", 18, INK, "start") + txt(20, 440, "Inside: the matrix", 18, INK, "start") + txt(X.syn, 382, "ATP synthase", 18) + txt(X.c1, 322, "NADH", 17) + txt(X.c4, 322, "O₂ → H₂O", 17) + '<g id="dots"></g><g id="flash"></g>', "The inner membrane with complexes I, III and IV, and ATP synthase"));
+      txt(20, 36, "Outside the inner membrane", 18, INK, "start") + txt(20, 440, "Inside: the matrix. Complex II is not drawn.", 18, INK, "start") + txt(X.syn, 382, "ATP synthase", 18) + txt(X.c1, 322, "NADH", 17) + txt(X.c4, 322, "O₂ → H₂O", 17) + '<g id="dots"></g><g id="flash"></g>', "The inner membrane with complexes I, III and IV, and ATP synthase"));
     for (var i = 0; i < 26; i++) dots.push({x: 20 + Math.random() * 560, y: 60 + Math.random() * 90, st: "up", vx: Math.random() - .5, vy: Math.random() - .5});
     if (!running){ running = true; requestAnimationFrame(tick); }
   }
@@ -232,14 +239,15 @@ function makeSim(lab, s, ucp){
   }
   function go(list, x, dir){ if (!list.length) return; var d = list[Math.floor(Math.random() * list.length)]; d.st = "go"; d.p = 0; d.tx = x; d.dir = dir; }
   function bars(before){ var e = document.getElementById("outs"); if (!e) return; e.innerHTML = OUT.filter(function(o){ return ucp || o[0] !== "heat"; }).map(function(o){ return '<div class="outb"><span>' + o[1] + '</span><div><i style="width:' + Math.min(100, R[o[0]] * 100 / (o[0] === "grad" ? 1 : 1.15)) + '%;background:' + o[2] + '"></i>' + (before ? '<u style="left:' + Math.min(99, before[o[0]] * 100 / (o[0] === "grad" ? 1 : 1.15)) + '%"></u>' : "") + '</div></div>'; }).join(""); }
-  function sliders(only){ return Object.keys(SLIDES).filter(function(k){ return k !== "ucp" || ucp; }).map(function(k){ return '<label class="slide' + (only && k !== only ? " off" : "") + '">' + SLIDES[k] + '<input type="range" min="0" max="100" value="' + s[k] * 100 + '" data-k="' + k + '"' + (only && k !== only ? " disabled" : "") + '></label>'; }).join("") + '<div id="outs"></div>'; }
+  function move(i){ s[i.dataset.k] = i.value / 100; i.style.setProperty("--v", i.value + "%"); i.parentNode.querySelector("b").textContent = i.value + "%"; }
+  function sliders(only){ return Object.keys(SLIDES).filter(function(k){ return k !== "ucp" || ucp; }).map(function(k){ return '<label class="slide' + (only && k !== only ? " off" : "") + '">' + SLIDES[k] + ' <b>' + Math.round(s[k] * 100) + '%</b><input type="range" min="0" max="100" value="' + s[k] * 100 + '" style="--v:' + s[k] * 100 + '%" data-k="' + k + '"' + (only && k !== only ? " disabled" : "") + '></label>'; }).join("") + '<div id="outs"></div>'; }
   return {draw: draw, s: s, out: function(){ return R; },
     /* ask the player to move one slider past a point, and show the change against a mark at the old value */
     test: async function(text, k, reached){
       var before = R = model(s); lab.panel("neepy_talk", text, sliders(k) + '<p class="small">The black mark shows the value before your change.</p><div class="row-btns"><button class="big-btn" id="nx" disabled>Next</button></div>'); bars(before);
-      await lab.until(function(done){ qsa("#side input").forEach(function(i){ i.oninput = function(){ s[i.dataset.k] = i.value / 100; R = model(s); bars(before); if (reached(s[k])) qs("#nx").disabled = false; }; }); qs("#nx").onclick = function(){ done(); }; });
+      await lab.until(function(done){ qsa("#side input").forEach(function(i){ i.oninput = function(){ move(i); R = model(s); bars(before); if (reached(s[k])) qs("#nx").disabled = false; }; }); qs("#nx").onclick = function(){ done(); }; });
     },
-    free: async function(text){ R = model(s); lab.panel("neepy_talk", text, sliders() + '<div class="row-btns"><button class="big-btn" id="nx">I am done</button></div>'); bars(); await lab.until(function(done){ qsa("#side input").forEach(function(i){ i.oninput = function(){ s[i.dataset.k] = i.value / 100; R = model(s); bars(); }; }); qs("#nx").onclick = function(){ done(); }; }); }
+    free: async function(text){ R = model(s); lab.panel("neepy_talk", text, sliders() + '<div class="row-btns"><button class="big-btn" id="nx">I am done</button></div>'); bars(); await lab.until(function(done){ qsa("#side input").forEach(function(i){ i.oninput = function(){ move(i); R = model(s); bars(); }; }); qs("#nx").onclick = function(){ done(); }; }); }
   };
 }
 RUN.s.engine = async function(lab){
@@ -260,10 +268,10 @@ RUN.s.train = async function(lab){
   lab.pic('<div class="act">' + ANIM("bike", 8) + '</div>');
   await lab.say("dougie_present", "A review in 2025 put together 353 studies with almost six thousand people. It compared three types of training.");
   await lab.predict("Which type raised mitochondrial content the most?", ["Steady endurance", "High-intensity intervals", "All-out sprints", "They were about the same"]);
-  lab.pic(barChart(rows, {min: 0, max: 42, title: "Rise in mitochondrial content"}) + '<p class="week small">Average with 95% confidence interval, adjusted for sessions, weeks and fitness. Mølmen 2025.</p>');
+  lab.pic(dotChart(rows, {min: 0, max: 40, step: 10, title: "Rise in mitochondrial content (%)"}) + '<p class="week small">The dot is the average and the line is the 95% confidence interval, adjusted for sessions, weeks and fitness. Mølmen 2025.</p>');
   await lab.say("dougie_idea", "The bars are close and the intervals overlap. The differences were not significant. Training more often gave bigger gains, at any age.");
   await lab.predict("What about the gain for each hour of exercise?", ["Endurance gives the most per hour", "Sprints give the most per hour", "They are the same per hour"]);
-  lab.pic(barChart(TRAINING.map(function(t){ return {id: t.id, sub: t.sub, v: t.hour, txt: "× " + t.hour.toFixed(1), col: "#e0427a"}; }), {min: 0, max: 5, title: "Gain per hour of exercise"}) + '<p class="week small">Endurance = 1. Mølmen 2025.</p>');
+  lab.pic(dotChart(TRAINING.map(function(t){ return {id: t.id, sub: t.sub, v: t.hour, txt: "× " + t.hour.toFixed(1), col: "#e0427a"}; }), {min: 0, max: 5, step: 1, title: "Gain per hour of exercise"}) + '<p class="week small">Endurance = 1. Mølmen 2025.</p>');
   await lab.say("dougie_explain", "Sprints save time, but they are very hard work. Steady training is easier to do often. The best plan is one that a person can keep doing.");
   await lab.ask("s_content");
   /* put the signals in order */
@@ -281,7 +289,7 @@ RUN.s.body = async function(lab){
   await lab.say("dougie_explain", "Blood pressure has two numbers. Systolic is the pressure when the heart squeezes. Diastolic is the pressure when it rests.");
   await lab.say("dougie_present", "A review from 2013 joined 93 randomised trials with more than five thousand adults. We will look at endurance training.");
   await lab.predict("Whose systolic pressure fell the most?", ["People with high blood pressure", "People with slightly raised pressure", "People with normal pressure"]);
-  lab.pic(barChart(PRESSURE.map(function(p){ return {id: p.id, sub: p.n + " groups", v: p.v, lo: p.lo, hi: p.hi, txt: String(p.v).replace("-", "−"), col: "#e0427a"}; }), {min: -11.5, max: 4, title: "Change in systolic pressure (mmHg)"}) + '<p class="week small">Average with 95% confidence interval. Cornelissen and Smart 2013.</p>');
+  lab.pic(dotChart(PRESSURE.map(function(p){ return {id: p.id, sub: p.n + " groups", v: p.v, lo: p.lo, hi: p.hi, txt: String(p.v).replace("-", "−")}; }), {min: -12, max: 4, step: 4, title: "Change in systolic pressure (mmHg)"}) + '<p class="week small">The dot is the average and the line is the 95% confidence interval. Cornelissen and Smart 2013.</p>');
   await lab.say("dougie_idea", "The higher the starting point, the bigger the fall. In people with high blood pressure, the drop was about 8 millimetres of mercury.");
   await lab.ask("s_ci"); await lab.ask("s_iso");
   await lab.say("dougie_present", "Exercise does not replace medicine. People who take tablets for blood pressure should talk to their doctor and keep taking them.");
@@ -293,7 +301,7 @@ RUN.s.time = async function(lab){
   await lab.say("dougie_present", "A Dutch team compared young and older adults who took the same number of steps, and older adults who trained at least three times a week.");
   await lab.ask("s_steps");
   await lab.predict("Which group had the highest mitochondrial capacity?", ["Young, normally active", "Older, normally active", "Older, trained"]);
-  lab.pic(barChart(AGEING.map(function(a, i){ return {id: a.id, sub: a.sub, v: a.v, txt: String(a.v), col: ["#4a9bd8", "#b9b3bd", "#f39a2b"][i]}; }), {min: 0, max: 165, title: "Maximal respiration (older, normally active = 100)"}) + '<p class="week small">Worked out from the differences reported by Grevendonk 2021. Muscle samples, 17 to 19 people in each group. A small fourth group is not shown.</p>');
+  lab.pic(dotChart(AGEING.map(function(a, i){ return {id: a.id, sub: a.sub, v: a.v, txt: String(a.v), col: ["#4a9bd8", "#b9b3bd", "#f39a2b"][i]}; }), {min: 0, max: 160, step: 40, title: "Maximal respiration (older, normally active = 100)"}) + '<p class="week small">Worked out from the differences reported by Grevendonk 2021. Muscle samples, 17 to 19 people in each group. A small fourth group is not shown. The paper gives no confidence intervals for these averages, so the chart has none.</p>');
   await lab.say("dougie_idea", "Trained older adults did best on this measure. The team also measured recovery inside the muscle, and there the trained group was not clearly different.");
   await lab.ask("s_cross");
 };

@@ -199,3 +199,15 @@ input[type=range]{display:block;width:100%;height:48px;accent-color:var(--pink);
   .top-title{order:9;flex:0 0 100%;text-align:center}.top-title:empty{display:none}
   .slide.off{display:none}
 }
+
+/* sliders: the filled part shows the value, also when a slider is locked */
+.slide input[type=range]{-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,var(--pink) var(--v,50%),#eccbd6 var(--v,50%)) center/100% 12px no-repeat;border-radius:6px}
+.slide input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--pink);border:4px solid #fff;box-shadow:0 0 0 2px var(--navy)}
+.slide input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--pink);border:4px solid #fff;box-shadow:0 0 0 2px var(--navy)}
+.slide.off{opacity:.7}.slide.off input{filter:grayscale(1);cursor:default}
+.still{width:100%;text-align:center;margin-top:.8rem}
+.count{margin:0;text-align:center;font-size:2.600rem;line-height:1;color:#a8135c;min-height:1em}
+.fair{width:100%;background:var(--paper);border-radius:18px;padding:1rem 1.2rem}.fair b{font-weight:700}.fair .rf{margin:.2rem 0 1rem}.fair .rf:last-child{margin-bottom:0}
+/* big screens: everything grows, so the game fills the board or the TV */
+@media (min-width:1500px) and (min-height:820px){main,.topbar{zoom:1.25}.stage>svg{max-height:52vh}.stage>svg.body{max-height:58vh}}
+@media (min-width:1850px) and (min-height:950px){main,.topbar{zoom:1.45}.stage>svg{max-height:47vh}.stage>svg.body{max-height:52vh}}

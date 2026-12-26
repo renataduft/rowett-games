@@ -120,10 +120,32 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 
 .who h2,.who p{grid-column:1/-1;margin:.2rem 0}.who h2{font-size:1.9rem}
 .who button{background:var(--cream);color:var(--ink);border:0;border-radius:26px;padding:1rem;box-shadow:0 6px 0 var(--cream-d);font-size:1.5rem;font-family:Fredoka,sans-serif}
 .who img{display:block;width:min(100%,250px);margin:0 auto}
-.end-art.solo{grid-template-columns:1fr 1fr;max-width:300px;margin:0 auto}.end-art.solo>div{display:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.6rem}.two svg{display:block;width:100%}
 .cmp{display:grid;grid-template-columns:auto 1fr 1fr;gap:.35rem .6rem;align-items:center;text-align:left;margin-top:.8rem}
 .cell{border-radius:99px;padding:.1rem .8rem;font-weight:700;font-size:.9rem;background:#e4dcc9;color:#4d4434}.cell.l1,.cell.l2{background:var(--c);color:#fff}.cell.l2{box-shadow:0 0 0 3px var(--gold)}
 .end h3{color:var(--berry-d);margin:1.2rem 0 .2rem}
 @media (max-width:560px){.two{grid-template-columns:1fr}.cell{padding:.1rem .5rem;font-size:.82rem}}
 @media (min-width:1001px){.table,.board .tree{position:sticky;top:.8rem}}
+
+
+/* the sound button shows a cross when the voice is off */
+#bVoice .x{display:none}#bVoice[aria-pressed=false] .x{display:block}#bVoice[aria-pressed=false] .w{display:none}
+.tip{cursor:pointer}
+/* a dark bauble fills up from the bottom */
+.bauble.l0 .ball{background:linear-gradient(to top,color-mix(in srgb,var(--c) 75%,#33493d) var(--fill,0%),#33493d var(--fill,0%))}
+/* cracker: read-aloud button and pictures */
+.q-head{display:grid;grid-template-columns:1fr auto;gap:.8rem;align-items:center;margin-bottom:.7rem}.q-head h2{margin:0}
+.ear{border:0;background:#ffeebc;border-radius:14px;width:54px;height:54px;display:grid;place-items:center}.ear svg{width:30px;fill:currentColor}
+.opts.pics{grid-template-columns:repeat(3,minmax(0,1fr))}.pics .opt{text-align:center;padding:.6rem .4rem}.pics .opt svg{display:block;width:min(100%,110px);margin:0 auto .3rem}
+/* the end: the lit tree takes the middle */
+.end-art{grid-template-columns:.8fr 1.200fr 1.500fr .8fr}.end-art .tree{width:100%;max-width:300px;margin:0 auto}
+.end-art.both{grid-template-columns:.7fr 1fr 1fr .7fr}.end-art.both b{font:600 1.2rem Fredoka,sans-serif}
+.end-art.duo{grid-template-columns:1fr 1fr;max-width:380px;margin:0 auto}
+.tree.done{position:relative;aspect-ratio:3/4.200;background:none;padding:0;border-radius:0}.tree.done .tree-bg,.tree.done .tree-star{display:block}.tree.done .baubles{display:block}
+.tree.done .bauble{position:absolute;transform:translate(-50%,-50%);width:30%;font-size:.68rem}.tree.done .ball{width:36px;height:36px;font-size:.72rem}
+.tree.done .bauble.l2 .ball{animation:twinkle 1.800s var(--d) ease-in-out infinite}
+@keyframes twinkle{50%{box-shadow:0 0 0 7px rgba(255,224,102,.5),0 0 30px 14px #ffe066;transform:scale(1.100)}}
+@media (max-width:760px){.end-art,.end-art.both{grid-template-columns:1fr 1fr}.end-art>div{grid-column:auto;grid-row:auto}.end-art>.tree,.end-art:not(.both)>div{grid-column:1/-1}.end-art .tree{max-width:250px}.end-art.both .ball{width:28px;height:28px}.end-art.both .bauble{font-size:.55rem}}
+/* the comparison: every bar has the same scale */
+.cell{display:block;background:none!important;color:inherit!important;box-shadow:none!important;padding:0;border-radius:0}
+.cell i{display:block;height:16px;border-radius:8px;background:#e4dcc9;overflow:hidden}.cell i b{display:block;height:100%;background:var(--c);border-radius:8px}.cell.l0 i b{opacity:.45}.cell.l2 i{box-shadow:0 0 0 3px var(--gold)}
