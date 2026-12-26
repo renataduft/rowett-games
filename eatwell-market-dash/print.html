@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eatwell Market Dash: printable pack</title>
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+@page{size:A4;margin:12mm;@bottom-center{content:"Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute";font:7.5pt sans-serif;color:#555}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Andika,sans-serif;font-size:11.5pt;line-height:1.4;color:#1f2a1f;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3{font-family:Fredoka,Andika,sans-serif;font-weight:600;color:#1f5a37;line-height:1.15}
+.page{break-after:page}.page:last-child{break-after:auto}
+h2{font-size:22pt;margin:0 0 3mm}h3{font-size:14pt;margin:5mm 0 1.5mm}p{margin:1.5mm 0}ul,ol{margin:1mm 0 2mm;padding-left:6mm}li{margin:1mm 0}
+.muted{color:#4b574b;font-size:9.5pt}
+.cover{background:#2e7d4f;color:#fff;border-radius:8mm;height:266mm;padding:12mm;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.cover h1{color:#fff;font-size:44pt;margin:0}.duo{display:flex;justify-content:center;gap:8mm}.duo img{width:62mm}
+.row{display:grid;grid-template-columns:repeat(6,1fr);gap:3mm;width:100%}.row div{background:#fff;border-radius:4mm;padding:2mm;border-top:3mm solid var(--c)}.row svg{display:block;width:100%}
+.box{border:1.2pt solid #2e7d4f;background:#e7f1ea;border-radius:4mm;padding:3mm 4mm;margin:4mm 0;break-inside:avoid;text-align:left;color:#1f2a1f}
+.stall{height:85mm;margin-bottom:4mm;border:1.6mm solid var(--c);border-radius:6mm;overflow:hidden;display:flex;flex-direction:column}
+.stall:last-child{margin-bottom:0}
+.awn{height:9mm;background:repeating-linear-gradient(90deg,var(--c) 0 12mm,#fff 12mm 24mm);border-bottom:.6mm solid var(--c)}
+.sign{display:flex;align-items:center;gap:4mm;padding:2mm 5mm}.sign svg{width:17mm;height:17mm}.sign b{font:600 18pt Fredoka;display:block;line-height:1.1}.sign span{font-size:11pt}
+.put{flex:1;margin:0 5mm 4mm;border:1pt dashed #777;border-radius:4mm;display:grid;place-content:center;color:#6b766b;font-size:10.5pt}
+.cards{display:grid;grid-template-columns:repeat(3,60mm);grid-auto-rows:84mm;gap:3mm;justify-content:center}
+.card{border:1pt dashed #777;border-radius:4mm;padding:3mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4mm;text-align:center}
+.card svg{width:46mm;height:46mm}.card b{font:600 18pt Fredoka;line-height:1.1}
+.blank{width:46mm;height:46mm}.line{border-bottom:1pt solid #333}
+.g{break-inside:avoid;margin-bottom:3mm;border-left:3mm solid var(--c);padding-left:4mm}.g h3{margin:0 0 1mm;color:#1f2a1f;font-size:13pt}
+.g ul{list-style:none;padding:0;margin:0}.g li{font-size:10pt;line-height:1.3;margin:.7mm 0}
+.cert{border:3mm solid #2e7d4f;border-radius:8mm;padding:12mm;text-align:center;height:185mm;margin-top:32mm}.cert h1{font-size:32pt;margin:2mm 0}.cert img{width:55mm}.cert .line{width:120mm;margin:12mm auto 4mm}
+</style>
+</head>
+<body>
+<div id="pack"></div>
+<script src="js/foods.js"></script>
+<script>
+(function(){
+function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function pic(id){ return '<svg viewBox="0 0 100 100" aria-hidden="true">' + PICTURES[id] + '</svg>'; }
+function food(id){ return FOODS.filter(function(f){ return f.id === id; })[0] || {}; }
+function page(h, c){ return '<section class="page ' + (c || "") + '">' + h + '</section>'; }
+var h = "";
+
+h += page('<div><h1>Eatwell Market Dash</h1><p style="font-size:16pt">Take every food to the right stall!</p></div><div class="duo"><img src="img/dougie_wave.svg" alt=""><img src="img/neepy_wave.svg" alt=""></div><div class="row">' +
+  GROUPS.map(function(g){ return '<div style="--c:' + g.colour + '">' + pic(g.signPics[0]) + '</div>'; }).join("") +
+  '</div><div class="box"><b>For classrooms, families and clubs. Ages 5 to 11.</b><br>In this pack: a guide for grown-ups, a market with ' + GROUPS.length + ' stalls, ' + FOODS.length + ' food cards, answers with a fact for every food, and a certificate. It goes with the online game.</div><p>From the Rowett Institute, University of Aberdeen.</p>', "cover");
+
+h += page('<h2>Guide for grown-ups</h2><p>The market has one stall for each part of the UK Eatwell Guide, plus one stall for foods to eat less often. Children carry each food to its stall and find out why it belongs there.</p>' +
+  '<h3>Get ready</h3><ol><li>Print the two market pages and put them side by side.</li><li>Print and cut out the food cards. Card or laminated paper lasts longer.</li><li>Keep the answers page with you.</li></ol>' +
+  '<h3>Game 1: Everyday or treat? (ages 5 and over, 5 minutes)</h3><p>Use only the Fruit &amp; veg stall and the Eat less often stall, with their cards. Mix the cards, turn one over and say its name together. Where does it go?</p>' +
+  '<h3>Game 2: Fill the market (ages 6 and over, 10 minutes)</h3><p>Use all the stalls and all the cards. Take turns to place a card. After each one, read its fact out loud.</p>' +
+  '<h3>Game 3: Market dash (ages 7 and over, 10 minutes)</h3><p>Put the stalls at one end of the room and the cards at the other. Make two teams. One player at a time takes a card to its stall, walks back and tags the next one. Check the answers together at the end. Every right card is one point for the whole class.</p>' +
+  '<h3>Game 4: Build a meal (all ages, 10 minutes)</h3><p>Choose cards to make a lunch. Try to use fruit or vegetables, a starchy food and a protein or dairy food.</p>' +
+  '<h3>Talk about it</h3><ul><li>Which stall has the most food in it at home? Which one would you like to try more from?</li><li>Why are raisins and juice trickier than an apple?</li><li>A pizza has bread, tomato and cheese. Which stalls does it come from?</li></ul>' +
+  '<div class="box"><b>Keep it kind.</b> No food is bad and no child is wrong for liking it. Families eat different foods for many reasons, such as culture, religion, allergies and budget. Talk about foods we eat more often and less often. The cards show nuts, milk, egg and fish, so check for allergies before you use real food.</div>' +
+  '<p class="muted">The groups follow the Eatwell Guide, used across the UK for people aged over 5. Children move towards it from the age of 2. Read more: nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/the-eatwell-guide</p>');
+
+function stall(g){ return '<div class="stall" style="--c:' + g.colour + '"><div class="awn"></div><div class="sign">' + g.signPics.map(pic).join("") + '<div><b>' + esc(g.name) + '</b><span>' + esc(g.amount) + '</span></div></div><div class="put">Put the food cards here</div></div>'; }
+h += page(GROUPS.slice(0, 3).map(stall).join("")) + page(GROUPS.slice(3).map(stall).join(""));
+
+/* mix the cards in a fixed order, so that a sheet does not give the answers away */
+var cards = FOODS.map(function(f, i){ return [i * 13 % FOODS.length, f]; }).sort(function(a, b){ return a[0] - b[0]; }).map(function(x){ var f = x[1]; return '<div class="card">' + pic(f.pic || f.id) + '<b>' + esc(f.name) + '</b></div>'; });
+while (cards.length % 9) cards.push('<div class="card"><div class="blank"></div><b class="line" style="width:44mm">&nbsp;</b></div>');
+for (var i = 0; i < cards.length; i += 9) h += page('<div class="cards">' + cards.slice(i, i + 9).join("") + '</div>');
+
+h += page('<h2>Answers and food facts</h2><p class="muted">The empty cards are for foods that you draw yourself.</p>' + GROUPS.map(function(g){ return '<div class="g" style="--c:' + g.colour + '"><h3>' + esc(g.name) + '</h3><ul>' + FOODS.filter(function(f){ return f.group === g.id; }).map(function(f){ return '<li><b>' + esc(f.name) + '.</b> ' + esc(f.fact) + '</li>'; }).join("") + '</ul></div>'; }).join(""));
+
+h += page('<div class="cert"><img src="img/dougie_celebrate.svg" alt=""><img src="img/neepy_dance.svg" alt=""><h1>Market Master</h1><p style="font-size:15pt">This certificate goes to</p><div class="line"></div><p style="font-size:15pt">for taking every food to the right stall.</p><p style="margin-top:12mm">Date: ____________________ &nbsp; Signed: ____________________</p></div>');
+document.getElementById("pack").innerHTML = h;
+})();
+</script>
+</body>
+</html>

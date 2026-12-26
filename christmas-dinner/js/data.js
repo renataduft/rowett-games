@@ -3,6 +3,7 @@
 /* Food values per 100g, from McCance and Widdowson's Composition of Foods Integrated Dataset (CoFID) 2021.
    Order: energy kcal, saturates g, total sugars g, fibre g, protein g, salt g, potassium mg, calcium mg, iron mg, vitamin A µg (retinol equivalents), vitamin C mg, folate µg, vitamin B12 µg.
    Trace is written as 0. null means the tables give no number. */
+/* The fibre of the nut roast is not in CoFID. It comes from the Norwegian food table (matvaretabellen.no, "Nut roast", 5.0g per 100g). */
 var COLS = ["kcal","sat","sugar","fibre","protein","salt","potassium","calcium","iron","vita","vitc","folate","b12"];
 var TABLE = {
   turkeySkin: ["Turkey, whole, roasted, meat and skin", 190,2.3,0,0,31,.23,350,12,.9,5,0,16,1],
@@ -10,7 +11,7 @@ var TABLE = {
   beefFat:    ["Beef, sirloin joint, roasted, lean and fat", 233,5.6,0,0,30,null,330,7,1.9,0,0,11,3],
   beefLean:   ["Beef, sirloin joint, roasted, lean", 188,2.9,0,0,32,null,350,7,2,0,0,7,3],
   salmon:     ["Salmon, farmed, flesh only, baked", 232,2.8,0,0,25,.12,412,11,.45,17,0,8,2.5],
-  nutroast:   ["Nut roast, homemade", 335,3.6,4.1,null,13,.39,419,76,2.1,3,0,89,0],
+  nutroast:   ["Nut roast, homemade", 335,3.6,4.1,5,13,.39,419,76,2.1,3,0,89,0],
   roastLard:  ["Potatoes, old, roasted in lard", 161,2.3,1.2,2.7,2.6,.01,597,10,.44,0,13,8,0],
   roastOil:   ["Potatoes, old, roasted in rapeseed oil", 161,.4,1.2,2.7,2.6,.01,597,9,.43,0,13,8,0],
   mashButter: ["Potatoes, old, mashed with butter", 102,2.4,1,1.4,1.9,.09,337,14,.3,49,8,17,.1],
@@ -45,6 +46,12 @@ var TABLE = {
   fruitsalad: ["Fruit salad, homemade", 59,null,14,null,.7,0,155,12,.16,4,24,null,0]
 };
 
+/* Free sugars, g per 100g: sugars that are added, or that come from juice, honey and syrup. Sugars inside whole fruit, dried fruit, vegetables and milk are not free sugars (SACN).
+   CoFID gives only total sugars. A food that is not in this list has no free sugars, or almost none. For cola and juice, all the sugars are free.
+   ESTIMATES made for this game, because these foods mix added sugar with dried fruit or milk: pudding and mincepie (about half and two thirds of the total), trifle (about two thirds), custard (total minus the milk sugar, about 4.6g), choclog (all of it). */
+var FREE = {cola:11, juice:8.6, pudding:23, mincepie:24, trifle:11, custard:6.4, choclog:41, sausage:1.5, gravy:.4};
+var FREE_ABOUT = ["pudding","mincepie","trifle","custard","choclog"];
+
 /* The baubles. day = the adult daily amount: the UK nutrient reference value for vitamins and minerals, the reference intake for protein, and the NHS advice for fibre. */
 var NUTRIENTS = [
   {id:"fibre", name:"Fibre", unit:"g", day:30, col:"#8d5a2b", job:"Fibre keeps your tummy working well. It also feeds the friendly bacteria in your gut."},
@@ -58,7 +65,7 @@ var NUTRIENTS = [
   {id:"b12", name:"Vitamin B12", unit:"µg", day:2.5, col:"#0f7c7c", job:"Vitamin B12 helps your nerves to work, and helps to make red blood cells."}
 ];
 var GLOW = 33, SHINE = 66;   /* % of a day. This is a rule made for the game: a main meal is about a third of the day, so a bauble lights at a third and shines at two thirds. */
-var LIMITS = [ {id:"sat", name:"Saturated fat", day:20}, {id:"salt", name:"Salt", day:6}, {id:"sugar", name:"Sugars", day:90} ];   /* adult reference intakes, g */
+var LIMITS = [ {id:"sat", name:"Saturated fat", day:20}, {id:"salt", name:"Salt", day:6}, {id:"free", name:"Free sugars", day:30} ];   /* g a day for an adult: reference intakes for saturated fat and salt, NHS advice for free sugars */
 
 /* The menu. parts = [row of TABLE, grams]. five = counts towards 5 A DAY. say = Neepy's words (spoken: a new line needs a new recording). */
 var STEPS = [
@@ -135,7 +142,7 @@ var SWAPS = {
     ["Use half the granules, with herbs and vegetable water", "Good swap! The vegetable water adds flavour, and herbs do the rest."],
     ["Crumble in a stock cube", "Most stock cubes are very salty. Try another one!"],
     ["Pour on twice as much", "Twice the gravy means twice the salt. Try another one!"]]},
-  cola:    {focus:"sugar", done:"fizzy water with orange", q:"Cola has a lot of sugar. What could we drink instead?", name:"Fizzy water with orange", pic:"water", portion:"250ml glass", parts:[], options:[
+  cola:    {focus:"free", done:"fizzy water with orange", q:"Cola has a lot of sugar. What could we drink instead?", name:"Fizzy water with orange", pic:"water", portion:"250ml glass", parts:[], options:[
     ["Fizzy water with orange slices", "Good swap! Bubbles and flavour, with almost no sugar."],
     ["A giant glass of orange juice", "Juice is sugary too. One small glass a day is enough. Try another one!"],
     ["Full sugar lemonade", "That is another sugary drink. Try another one!"]]},
@@ -163,6 +170,9 @@ var SAY = {
   darkNo:"That one is tasty, but it has less of what we need. Try another one!",
   keep:"That is fine too. It's Christmas!",
   end:"Dinner is ready! Every food has a place at the table.",
+  shine:"This bauble is lit. Which vegetable could make it shine?",
+  shineOk:"Yes! Now that bauble is shining.",
+  off:"OK, that one is off the plate.",
   yes:"Yes! That's right!", no:"Not this time!",
   cracker:"Snap! Let's see what is inside the cracker."
 };
@@ -225,16 +235,17 @@ var DOUGIE = {
   }
 };
 
-/* Cracker quiz. The first option is the right one; the game shuffles them. */
+/* Cracker quiz. The first option is the right one; the game shuffles them. hint = what Neepy says for each wrong option. pics = pictures of the options (ids in FOODS).
+   Neepy reads everything aloud (js/voices-cracker.js), so a changed line needs a new recording. */
 var QUIZ = [
-  {q:"Which one gives you the most vitamin C?", o:["Brussels sprouts","Carrots","Peas"], why:"80g of boiled sprouts has about 32mg of vitamin C. That is 40% of what an adult needs in a day.", joke:["What do snowmen eat for breakfast?","Snowflakes!"]},
-  {q:"Which one does not count towards your 5 A DAY?", o:["Roast potatoes","Parsnips","Neeps"], why:"Potatoes are a starchy food, like bread and pasta. Parsnips and neeps (swede) do count.", joke:["Why did the carrot win a prize?","It was outstanding in its field!"]},
-  {q:"You boil broccoli. Where does some of its vitamin C go?", o:["Into the cooking water","Into the spoon","Nowhere"], why:"Vitamin C dissolves in water, and heat breaks it down. Steam your vegetables, or use the water in your gravy.", joke:["What do you get if you cross a snowman and a vampire?","Frostbite!"]},
-  {q:"What makes carrots orange?", o:["Beta-carotene","Chlorophyll","Orange juice"], why:"Your body can turn beta-carotene into vitamin A, which helps you to see. Chlorophyll is the green colour in sprouts.", joke:["What is orange and sounds like a parrot?","A carrot!"]},
-  {q:"You add vinegar to red cabbage. What happens to its colour?", o:["It turns pinker","It turns green","It turns white"], why:"Red cabbage has a colour called anthocyanin. It turns pinker in acids such as vinegar or lemon juice.", joke:["What did one snowman say to the other?","Can you smell carrots?"]},
-  {q:"Which of these gives you fibre?", o:["Peas","Turkey","Salmon"], why:"Fibre comes from plants. Meat and fish have almost none.", joke:["Why is it so cold at Christmas?","Because it's Decembrrr!"]},
-  {q:"Why do sprouts taste very bitter to some people?", o:["Because of their genes","Because of their teeth","Because of their hats"], why:"Sprouts have natural bitter chemicals. A gene for a taste receptor makes some people notice them more than others do.", joke:["What do you call a very strong snowman?","The abdominal snowman!"]},
-  {q:"How soon should leftovers go in the fridge?", o:["Within 2 hours","The next morning","After 2 days"], why:"Put leftovers in the fridge within 2 hours, and eat them within 2 days. Freeze anything you will not eat in time.", joke:["Why did the turkey join the band?","Because it had the drumsticks!"]}
+  {q:"Which one gives you the most vitamin C?", o:["Brussels sprouts","Carrots","Peas"], pics:["sprouts","carrots","peas"], hint:["","Carrots are best at vitamin A. Try another one!","Peas have a little, but another one has much more."], why:"80g of boiled sprouts has about 32mg of vitamin C. That is 40% of what an adult needs in a day.", joke:["What do snowmen eat for breakfast?","Snowflakes!"]},
+  {q:"Which one does not count towards your 5 A DAY?", o:["Roast potatoes","Parsnips","Neeps"], pics:["roasties","parsnips","neeps"], hint:["","Parsnips do count. Look for a starchy food.","Neeps do count! Look for a starchy food."], why:"Potatoes are a starchy food, like bread and pasta. Parsnips and neeps (swede) do count.", joke:["Why did the carrot win a prize?","It was outstanding in its field!"]},
+  {q:"You boil broccoli. Where does some of its vitamin C go?", o:["Into the cooking water","Into the spoon","Nowhere"], hint:["","The spoon is only for stirring! What is all around the broccoli?","Some of it does get away. What is all around the broccoli?"], why:"Vitamin C dissolves in water, and heat breaks it down. Steam your vegetables, or use the water in your gravy.", joke:["What do you get if you cross a snowman and a vampire?","Frostbite!"]},
+  {q:"What makes carrots orange?", o:["Beta-carotene","Chlorophyll","Orange juice"], hint:["","Chlorophyll is green. You can find it in sprouts.","Funny, but no! The colour grows inside the carrot."], why:"Your body can turn beta-carotene into vitamin A, which helps you to see. Chlorophyll is the green colour in sprouts.", joke:["What is orange and sounds like a parrot?","A carrot!"]},
+  {q:"You add vinegar to red cabbage. What happens to its colour?", o:["It turns pinker","It turns green","It turns white"], hint:["","That can happen with baking soda. Vinegar is an acid.","The colour does not go away. It changes."], why:"Red cabbage has a colour called anthocyanin. It turns pinker in acids such as vinegar or lemon juice.", joke:["What did one snowman say to the other?","Can you smell carrots?"]},
+  {q:"Which of these gives you fibre?", o:["Peas","Turkey","Salmon"], pics:["peas","turkey","salmon"], hint:["","Turkey is a meat. Fibre comes from plants.","Salmon is a fish. Fibre comes from plants."], why:"Fibre comes from plants. Meat and fish have almost none.", joke:["Why is it so cold at Christmas?","Because it's Decembrrr!"]},
+  {q:"Why do sprouts taste very bitter to some people?", o:["Because of their genes","Because of their teeth","Because of their hats"], hint:["","Teeth help us to chew, not to taste. Try another one!","Hats only keep our heads warm! Try another one."], why:"Sprouts have natural bitter chemicals. A gene for a taste receptor makes some people notice them more than others do.", joke:["What do you call a very strong snowman?","The abdominal snowman!"]},
+  {q:"How soon should leftovers go in the fridge?", o:["Within 2 hours","The next morning","After 2 days"], hint:["","That is too long in a warm room. Germs would grow.","That is much too long! Germs would grow."], why:"Put leftovers in the fridge within 2 hours, and eat them within 2 days. Freeze anything you will not eat in time.", joke:["Why did the turkey join the band?","Because it had the drumsticks!"]}
 ];
 
 var TALK_TIPS = ["Talk about what foods do for our bodies, not about weight or calories.","No food on this table is \"bad\". One festive meal does not change your health. What we eat most days matters more.","Families celebrate in different ways. Ask what is on the table for a special meal at home.","Not everyone has a big dinner. Keep the talk about foods, not about how much people have.","Check for allergies before you taste anything. Nuts, milk, eggs, wheat, fish, mustard and celery are common in festive food."];
@@ -249,7 +260,9 @@ var TALK = [
 
 var SOURCES = [
   "Public Health England. McCance and Widdowson's Composition of Foods Integrated Dataset (CoFID), 2021, read through the food pages of patient.info.",
-  "Daily amounts of vitamins and minerals, protein, saturates, sugars and salt: Regulation (EU) 1169/2011 as kept in UK law, Annex XIII.",
+  "Daily amounts of vitamins and minerals, protein, saturates and salt: Regulation (EU) 1169/2011 as kept in UK law, Annex XIII.",
+  "Free sugars: NHS advice (no more than 30g a day for adults) and the SACN definition. Free sugars in Christmas pudding, mince pies, trifle, custard and chocolate log are estimates, because the food tables give only total sugars.",
+  "Fibre in nut roast: Norwegian Food Composition Database, matvaretabellen.no (CoFID gives no number).",
   "What each vitamin and mineral does: authorised health claims, Regulation (EU) 432/2012 as kept in UK law.",
   "NHS. How to get more fibre into your diet. 5 A Day: what counts?",
   "British Dietetic Association. Eat, drink and be healthy this Christmas (ideas for swaps).",
@@ -259,8 +272,8 @@ var SOURCES = [
 
 /* ---------- sums used by the game and the printable pack ---------- */
 function sumParts(parts){
-  var t = {missing: {}}; COLS.forEach(function(c){ t[c] = 0; });
-  parts.forEach(function(p){ var row = TABLE[p[0]]; COLS.forEach(function(c, i){ var v = row[i + 1]; if (v === null) t.missing[c] = 1; else t[c] += v * p[1] / 100; }); });
+  var t = {missing: {}, free: 0, about: false}; COLS.forEach(function(c){ t[c] = 0; });
+  parts.forEach(function(p){ var row = TABLE[p[0]]; COLS.forEach(function(c, i){ var v = row[i + 1]; if (v === null) t.missing[c] = 1; else t[c] += v * p[1] / 100; }); t.free += (FREE[p[0]] || 0) * p[1] / 100; if (FREE_ABOUT.indexOf(p[0]) >= 0) t.about = true; });
   return t;
 }
 function pct(n, v){ return v / n.day * 100; }

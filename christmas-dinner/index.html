@@ -14,7 +14,7 @@
   <div class="topbar">
     <button class="icon-btn" id="bHome" aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button>
     <div class="top-title" id="topTitle">Light Up Christmas Dinner</div>
-    <button class="icon-btn" id="bVoice" aria-label="Voices" aria-pressed="true" title="Voices"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="icon-btn" id="bVoice" aria-label="Voices" aria-pressed="true" title="Voices"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="w" d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg></button>
   </div>
   <main>
   <section class="screen active" id="sHome">
@@ -26,7 +26,7 @@
         <div class="stack">
           <button class="big-btn" data-start="helper">Little helper<small>Ages 5 to 7</small></button>
           <button class="big-btn" data-start="chef">Head chef<small>Ages 8 and over, with numbers</small></button>
-          <button class="big-btn alt" id="bQuiz">Pull a cracker<small>5 quick questions and some terrible jokes</small></button>
+          <button class="big-btn alt" id="bQuiz">Pull a cracker<small>5 questions read aloud, and some terrible jokes</small></button>
           <button class="big-btn alt" id="bTalk">For grown-ups</button>
         </div>
         <p class="small">From the Rowett Institute, University of Aberdeen.<br><span class="credit">Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute</span></p>
@@ -63,6 +63,7 @@
 <script src="js/art.js"></script>
 <script src="js/voices.js"></script>
 <script src="js/voices-dougie.js"></script>
+<script src="js/voices-cracker.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

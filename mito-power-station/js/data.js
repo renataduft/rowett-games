@@ -62,17 +62,17 @@ var SPEEDS = [
 ];
 var LANES = [{id: "light", name: "Light", test: "You could sing"}, {id: "mod", name: "Moderate", test: "You can talk, but not sing"}, {id: "vig", name: "Vigorous", test: "Only a few words at a time"}];
 var SORT = [
-  {anim: "tv", met: 1.3, t: "Watching TV", lane: "light", why: "Sitting uses very little energy. You could sing the whole time."},
+  {anim: "cook", met: 2, t: "Helping to cook dinner", lane: "light", why: "You are on your feet and moving a bit. You could sing the whole time."},
   {anim: "walk", met: 4, t: "Walking fast to school", lane: "mod", why: "Your heart beats faster, but you can still chat."},
   {anim: "football", met: 9, t: "Playing a football match", lane: "vig", why: "Lots of running! You can only say a few words."},
   {anim: "dishes", met: 1.8, t: "Washing the dishes", lane: "light", why: "You are standing and moving a bit. Singing is easy."},
-  {anim: "bike", met: 5, t: "A gentle bike ride", lane: "mod", why: "You feel warmer and breathe faster, but you can chat."},
+  {anim: "bike", met: 5, t: "Riding a bike on flat ground", lane: "mod", why: "You feel warmer and breathe faster, but you can chat."},
   {anim: "skip", met: 11, t: "Fast skipping with a rope", lane: "vig", why: "Your heart pounds. Try to sing while you skip!"}
 ];
 /* The number of Mitos in this plan is a picture. The size of the change comes from Molmen 2025: about a quarter more on average, and more with more sessions. */
 var PLANS = {
   steady: {name: "Steady", sub: "40 minutes, you can talk", min: 40},
-  faster: {name: "Fast and easy", sub: "25 minutes, hard parts with rests", min: 25},
+  faster: {name: "Intervals", sub: "25 minutes, fast parts with slow parts between", min: 25},
   sprint: {name: "Short sprints", sub: "15 minutes, all-out bursts with long rests", min: 15}
 };
 var DAYS = [0, 2, 4, 6], START = 20, GAIN = {0: 0, 2: 4, 4: 5, 6: 6};
@@ -82,7 +82,7 @@ var BENEFITS = [
   {part: "lungs", q: "They bring in oxygen for the Mitos.", ok: "Yes, the lungs! When you move, you breathe deeper and faster."},
   {part: "bones", q: "Jumping and running help them grow strong.", ok: "Yes, the bones! They get stronger when they carry weight."},
   {part: "brain", q: "Exercise can lift your mood and help you learn and sleep.", ok: "Yes, the brain! Even a short walk can help you feel better."},
-  {part: "muscles", q: "They make more Mitos, so they do not get tired so soon.", ok: "Yes, the muscles! This is where exercise grows the most Mitos."}
+  {part: "muscles", q: "They make more Mitos, so they do not get tired so soon.", ok: "Yes, the muscles! Exercise helps them to make more Mitos."}
 ];
 var JOBS = [
   {t: "Climbing the stairs", a: "spark", why: "Muscles need ATP to pull and push."},
