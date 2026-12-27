@@ -12,6 +12,8 @@
   header h1{margin:0 0 .5rem;font-size:2.4rem;line-height:1.1}
   header p{margin:0;font-size:1.1rem;line-height:1.5}
   .host{flex:none;height:auto}
+  .meet{max-width:1080px;margin:1.4rem auto 0;padding:0 1.5rem;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+  .meet p{margin:0;padding:.9rem 1.2rem;background:#e7f1ea;border-radius:14px;line-height:1.5}.meet b{color:#1f5a37;font-size:1.1rem}
   .ages{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:center;padding:1.4rem 1rem 0}
   .ages button{font:inherit;font-weight:600;min-height:44px;padding:.4rem 1.1rem;border-radius:999px;border:2px solid #2e7d4f;background:#fff;color:#1f5a37;cursor:pointer}
   .ages button[aria-pressed=true]{background:#2e7d4f;color:#fff}
@@ -42,6 +44,10 @@
   </div>
   <img class="host" src="img/neepy_wave.svg" alt="Neepy, a swede in a kilt" width="150" height="150">
 </header>
+<section class="meet" aria-label="Meet the hosts">
+  <p><b>Dougie</b> is a seagull and a scientist at the Rowett. Dougie explains how the body works and how scientists find things out.</p>
+  <p><b>Neepy</b> is a neep, the Scottish word for a swede. Neepy knows all about food: what is in it and what it does for you.</p>
+</section>
 <div class="ages" role="group" aria-label="Show games by age">
   <span>Show games for</span>
   <button data-a="" aria-pressed="true">All ages</button><button data-a="3 5" aria-pressed="false">3 to 5</button><button data-a="5 7" aria-pressed="false">5 to 7</button><button data-a="8 11" aria-pressed="false">8 to 11</button><button data-a="12 16" aria-pressed="false">12 to 16</button>

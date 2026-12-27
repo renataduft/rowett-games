@@ -207,7 +207,7 @@ input[type=range]{display:block;width:100%;height:48px;accent-color:var(--pink);
 .fbtn.done{border-color:#2f9e58;background:#dff5e4}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}.grid3 .fbtn svg{height:84px}
 .big-val{font:600 1.7rem Fredoka;text-align:center;margin:.2rem 0}
-.ticks{display:flex;justify-content:space-between;font-size:.9rem;font-weight:700;margin-top:-.3rem}
+.ticks{display:flex;justify-content:space-between;font-size:.9rem;font-weight:700;margin-top:.1rem}
 .facts{display:flex;gap:.6rem;flex-wrap:wrap;margin:.2rem 0 .8rem}.facts b{background:#fff6cf;border-radius:12px;padding:.3rem .8rem;font-size:1rem}
 .slosh{animation:slosh 3s ease-in-out infinite;animation-delay:var(--d,0s);transform-box:fill-box;transform-origin:center}@keyframes slosh{0%,100%{transform:translate(0,0) rotate(-7deg)}50%{transform:translate(4px,-6px) rotate(9deg)}}
 .jig{animation:jig .5s ease-in-out infinite;animation-delay:var(--d,0s)}@keyframes jig{50%{transform:translate(1px,-1.5px)}}
@@ -221,3 +221,5 @@ input[type=range]{display:block;width:100%;height:48px;accent-color:var(--pink);
 .bubble .tagp{display:block;margin:0;font-size:.9rem}.term{margin:.1rem 0 .3rem;font-size:1.5rem;line-height:1.1;color:var(--teal-d)}
 .word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:1rem}
 .word{background:var(--paper);border-radius:22px;padding:.8rem;box-shadow:0 6px 0 var(--paper-d)}.word>svg{width:100%;border-radius:14px}.word h3{margin:.5rem 0 .2rem}.word p{margin:0 0 .4rem}
+.clue{margin:.7rem 0 0;font-size:.95rem}.how-stars{margin:.8rem 0 0;font-size:.95rem}.star-tip{color:#fff;text-align:center;margin:1.1rem 0 0}
+.guides{margin:0 0 .9rem;font-size:1rem}.home-links .wide{grid-column:1/-1}

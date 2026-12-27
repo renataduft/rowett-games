@@ -6,7 +6,7 @@
 - `Wiggly_Fats_printable_pack.pdf`: 19 pages with a guide, words to know, worksheets for the three levels, two kitchen experiments, food cards, answers, a talk guide, the sources and badges.
 - `print.html`: the page that makes the PDF.
 
-Nothing is loaded from other websites (no CDNs, no tracking, no accounts). Stars are saved only on the player's own device. The name on the badge is not saved.
+Nothing is loaded from other websites (no CDNs, no tracking, no accounts). Stars and sound settings are saved only on the player's own device. The game links to one outside page, the fats video on the games website. The name on the badge is not saved.
 
 ## The three levels
 - Wiggle Explorer (7 to 10): straight and wiggly fats, melting butter, fats in food, what fat does in the body.
@@ -20,6 +20,9 @@ To embed it in another page:
 ```html
 <iframe src="/wiggly-fats/index.html" title="Wiggly Fats game" style="width:100%;height:850px;border:0" allow="autoplay"></iframe>
 ```
+
+## Links to a level or a room
+Add `#explorer`, `#builder` or `#scientist` to the address to open a level, or for example `#builder-melt` to open a room. Room names: shape, melt, food, swap (Builder only), body, blood (Scientist only).
 
 ## Voices
 The recorded lines are in `js/voices.js` (Explorer), `js/voices-builder.js` and `js/voices-scientist.js`. A clip is found by its words, so if you change a line, it needs a new recording. If a line has no recording, the game carries on without it.

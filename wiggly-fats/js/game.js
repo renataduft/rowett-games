@@ -7,6 +7,7 @@ function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&
 
 /* ---------- sound: 0 = try again, 1 = right, 2 = small blip ---------- */
 var sound = {on: true, ctx: null};
+try { sound.on = localStorage.getItem("wigglyFatsSound") !== "off"; } catch(e){}
 function beep(kind){
   if (!sound.on) return;
   try {
@@ -44,15 +45,25 @@ if (window.speechSynthesis){ pickVoice(); if (speechSynthesis.addEventListener) 
 
 
 /* ---------- saved stars: stars[level][room] ---------- */
-var stars = {e: {}, m: {}, s: {}}, level = "e";
-try { var saved = JSON.parse(localStorage.getItem("wigglyFats") || "{}"); ["e", "m", "s"].forEach(function(k){ stars[k] = saved[k] || {}; }); } catch(e){}
-function save(){ try { localStorage.setItem("wigglyFats", JSON.stringify(stars)); } catch(e){} }
+var stars = {e: {}, m: {}, s: {}}, level = "e", read1 = {};   /* read1 = rooms whose words were read once */
+try { var saved = JSON.parse(localStorage.getItem("wigglyFats") || "{}"); ["e", "m", "s"].forEach(function(k){ stars[k] = saved[k] || {}; }); read1 = saved.words || {}; } catch(e){}
+function save(){ try { localStorage.setItem("wigglyFats", JSON.stringify({e: stars.e, m: stars.m, s: stars.s, words: read1})); } catch(e){} }
 var STAR = '<path d="M12 2l3 6.600 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/>';
 function starRow(n){ var h = ""; for (var i = 0; i < 3; i++) h += '<svg class="star' + (i < n ? " on" : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + STAR + '</svg>'; return '<span class="stars" role="img" aria-label="' + n + ' of 3 stars">' + h + '</span>'; }
 function rate(r, n){ var f = n ? r / n : 1; return f >= .8 ? 3 : f >= .5 ? 2 : 1; }
 function rooms(k){ return ROOMS.filter(function(r){ return r[k || level]; }); }
 function doneCount(){ return rooms().filter(function(r){ return stars[level][r.id]; }).length; }
 function starSum(){ var n = 0; rooms().forEach(function(r){ n += stars[level][r.id] || 0; }); return n; }
+
+/* ---------- links: #builder opens a level, #builder-melt opens a room ---------- */
+var SLUG = {e: "explorer", m: "builder", s: "scientist"}, here = "";
+function go(h){ here = h; if (location.hash.slice(1) !== h) try { if (h) location.hash = h; else history.pushState(null, "", location.href.split("#")[0]); } catch(e){} }
+function route(){
+  var h = location.hash.slice(1); if (h === here) return;
+  var p = h.split("-"), k = Object.keys(SLUG).filter(function(x){ return SLUG[x] === p[0]; })[0];
+  if (!k){ here = ""; show("sHome"); return; }
+  level = k; if (p[1] && rooms().some(function(r){ return r.id === p[1]; })) startRoom(p[1]); else openHub();
+}
 
 /* ---------- screens ---------- */
 var token = 0;   /* changes whenever the player leaves a room, so the old script stops */
@@ -66,6 +77,7 @@ function show(id, title){
 function openHub(){
   var R = rooms(), n = doneCount(), next = R.filter(function(r){ return !stars[level][r.id]; })[0], all = n === R.length, fats = 3 + starSum();
   show("sHub", LEVELS[level].name);
+  go(SLUG[level]);
   var line = HUB[level][all ? 2 : n ? 1 : 0], np = HUB_WHO[level] === "neepy", who = HUB_WHO[level] + "_" + (all ? (np ? "dance" : "celebrate") : n ? (np ? "talk" : "explain") : "wave");
   $("hubTop").innerHTML = '<div class="hub-cell">' + bottlePic(fats) + '<p><b>' + fats + '</b> wigglers in your bottle</p></div>' + speech(who, line);
   wireEar($("hubTop"), line);
@@ -111,9 +123,10 @@ function makeLab(){
       return $("side");
     },
     /* react: short lines to choose from; left out, the pose decides */
-    say: function(who, text, btn, react){
+    say: function(who, text, btn, react, note){
       lab.panel(who, text, '<div class="row-btns"><button class="big-btn" id="nextBtn">' + (btn || "Next") + ' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>');
       VOICES.play([VOICES.any(react || [])].concat(VOICES.said(text)));
+      if (note) $("side").querySelector(".bubble").insertAdjacentHTML("afterbegin", '<span class="tagp">' + esc(note) + '</span>');
       $("nextBtn").focus({preventScroll: true});
       return lab.until(function(done){ $("nextBtn").onclick = function(){ done(); }; });
     },
@@ -130,33 +143,39 @@ function makeLab(){
     line: function(key, btn){ return lab.say(LINES[key][0], LINES[key][1], btn); },
     /* a named line together with your own buttons */
     show: function(key, html){ return lab.panel(LINES[key][0], LINES[key][1], html); },
-    ask: function(key){ return lab.askRaw(QUESTIONS[key]); },
-    askRaw: async function(Q){
+    /* after: changes the picture once the answer is right */
+    ask: function(key, after){ return lab.askRaw(QUESTIONS[key], after); },
+    askRaw: async function(Q, after){
       var opts = shuffle(Q.o.map(function(o, i){ return {t: o[0], why: o[1], pic: o[2], ok: i === 0}; })), clean = true;
       lab.panel("neepy_think", Q.q, '<div class="opts' + (opts[0].pic ? " pics" : "") + '">' + opts.map(function(o, i){ return '<button class="opt" data-i="' + i + '">' + (o.pic || "") + esc(o.t) + '</button>'; }).join("") + '</div><p class="hint" id="qHint" aria-live="polite"></p>');
       await lab.until(function(done){ document.querySelectorAll("#side .opt").forEach(function(b){ b.onclick = function(){ var o = opts[+b.dataset.i]; if (o.ok) return done(); clean = false; b.disabled = true; beep(0); $("qHint").textContent = o.why || "Not that one. Try again."; var k = VOICES.said(o.why || ""); VOICES.play([VOICES.any(["n_no1", "n_no2"])].concat(k)); }; }); });
-      lab.score(clean); beep(1);
+      lab.score(clean); beep(1); if (after) after();
       await lab.say(clean ? "neepy_dance" : "neepy_talk", Q.ok, "", []);
     },
-    /* a prediction is never wrong and has no score */
-    predict: async function(q, opts){
-      lab.panel("neepy_think", q, '<p class="tagp">Your prediction (no wrong answers yet)</p><div class="opts">' + opts.map(function(o, i){ return '<button class="opt" data-i="' + i + '">' + esc(o) + '</button>'; }).join("") + '</div>');
+    /* a prediction has no score. After the reveal, say if it matched the result (right = number of the option that did). */
+    predict: async function(q, opts, right, reveal){
+      lab.panel("neepy_think", q, '<p class="tagp">Your prediction (it does not change your stars)</p><div class="opts">' + opts.map(function(o, i){ return '<button class="opt" data-i="' + i + '">' + esc(o) + '</button>'; }).join("") + '</div>');
       var i = await lab.until(function(done){ document.querySelectorAll("#side .opt").forEach(function(b){ b.onclick = function(){ done(+b.dataset.i); }; }); });
-      beep(2); return i;
+      beep(2); reveal(); var L = LINES[i === right ? "s_pyes" : "s_pno"];
+      await lab.say(L[0], L[1], "", [], "You predicted: " + opts[i] + "." + (i === right ? "" : " The result: " + opts[right] + "."));
     }
   };
   return lab;
 }
 async function startRoom(id){
   var r = ROOMS.filter(function(x){ return x.id === id; })[0], all = doneCount() === rooms().length;
-  show("sRoom", r[level]);
-  var lab = makeLab(); await lab.words(WORDS[level][id]); await RUN[level][id](lab);
+  show("sRoom", r[level]); go(SLUG[level] + "-" + id);
+  var lab = makeLab();
+  /* the words are shown the first time only; after that they are in the word list */
+  if (!read1[level + id] && !stars[level][id]){ await lab.words(WORDS[level][id]); read1[level + id] = 1; save(); }
+  await RUN[level][id](lab);
   var x = lab.result(), n = rate(x.right, x.total), before = starSum();
   if (!(stars[level][id] >= n)){ stars[level][id] = n; save(); }
   var more = starSum() - before, allNow = doneCount() === rooms().length;
   show("sDone", r[level]); beep(1); VOICES.play(["n_done"].concat(VOICES.said(r.learn[level])));
   $("donePanel").innerHTML = '<div class="done-top"><img src="img/neepy_dance.svg" alt=""><div><h2>Room done!</h2>' + starRow(n) + (x.total ? '<p>You got ' + x.right + ' of ' + x.total + ' right first time.</p>' : "") + (more > 0 ? '<p class="plus">+' + more + (more === 1 ? ' wiggler' : ' wigglers') + ' for your bottle</p>' : "") + '</div><img src="img/dougie_celebrate.svg" alt=""></div>' +
     '<div class="notebook"><h3>' + (level === "e" ? "We found out" : "The big idea") + '</h3><p>' + esc(r.learn[level]) + '</p></div>' +
+    (x.total ? '<p class="how-stars"><b>How stars work:</b> they count what you get right on the first try. 3 stars: 8 out of 10 or more. 2 stars: at least half. 1 star: you finished the room. Play again to win more.</p>' : "") +
     '<div class="row-btns"><button class="big-btn" id="dNext">' + (allNow && !all ? "Get my badge" : "Back to all the rooms") + '</button><button class="big-btn alt" id="dAgain">Play again</button></div>';
   $("dNext").onclick = allNow && !all ? function(){ openBadge(true); } : openHub; $("dAgain").onclick = function(){ startRoom(id); };
 }
@@ -192,7 +211,8 @@ function moveTalk(d){ talk += d; if (talk < -1 || talk >= TALK.length) show("sHo
 $("levelBtns").innerHTML = ["e", "m", "s"].map(function(k){ var L = LEVELS[k]; return '<button class="level-btn ' + k + '" data-k="' + k + '"><b>' + L.name + '</b><em>' + L.age + '</em><span>' + L.blurb + '</span></button>'; }).join("");
 document.querySelectorAll(".level-btn").forEach(function(b){ b.onclick = function(){ level = b.dataset.k; openHub(); }; });
 $("homeArt").innerHTML = homePic();
-$("bHome").onclick = function(){ show("sHome"); };
+$("bHome").onclick = function(){ go(""); show("sHome"); };
+window.addEventListener("hashchange", route); window.addEventListener("popstate", route);
 $("bHub").onclick = $("bBack").onclick = openHub;
 $("bWords").onclick = openWords;
 $("bWhy").onclick = function(){ show("sWhy", "Why does it matter?"); };
@@ -201,5 +221,7 @@ $("bTalk").onclick = function(){ talk = -1; show("sTalk", "Talk guide"); drawTal
 $("tPrev").onclick = function(){ moveTalk(-1); }; $("tNext").onclick = function(){ moveTalk(1); };
 $("bVoice").onclick = function(){ VOICES.set(!VOICES.isOn()); VOICES.play("n_hello"); this.setAttribute("aria-pressed", VOICES.isOn()); };
 $("bVoice").setAttribute("aria-pressed", VOICES.isOn());
-$("bSound").onclick = function(){ sound.on = !sound.on; this.setAttribute("aria-pressed", sound.on); };
+$("bSound").onclick = function(){ sound.on = !sound.on; this.setAttribute("aria-pressed", sound.on); try { localStorage.setItem("wigglyFatsSound", sound.on ? "on" : "off"); } catch(e){} };
+$("bSound").setAttribute("aria-pressed", sound.on);
+route();
 })();

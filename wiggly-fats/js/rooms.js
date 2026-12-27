@@ -50,7 +50,7 @@ RUN.e.body = async function(lab){
     var c = CLAIMS[i], clean = true;
     lab.pic(big(c.pic)); lab.panel("neepy_think", c.t, '<div class="grid2"><button class="fbtn" data-y="1"><span class="big-val">Yes</span></button><button class="fbtn" data-y="0"><span class="big-val">No</span></button></div>');
     var y = await lab.until(function(done){ qsa(".fbtn").forEach(function(b){ b.onclick = function(){ done(b.dataset.y === "1"); }; }); });
-    clean = y === c.yes; lab.score(clean); lab.beep(clean ? 1 : 0); await lab.say(clean ? "neepy_excited" : "neepy_talk", c.say);
+    clean = y === c.yes; lab.score(clean); lab.beep(clean ? 1 : 0); await lab.say(clean ? "neepy_excited" : "neepy_talk", c.say, "", clean ? [] : ["n_nope"], clean ? "" : "You said " + (y ? "yes" : "no") + ". The answer is " + (c.yes ? "yes" : "no") + ".");
   }
 };
 
@@ -92,7 +92,7 @@ RUN.m.shape = async function(lab){
     await build(lab, starts[i], function(b){ return same(b, o.b); }, function(){ lab.panel("neepy_talk", o.t, BONDS + factsRow() + '<div class="row-btns"><button class="big-btn" id="chk">Check my fat</button></div>' + HINT); }, o.hint, setFacts);
     await lab.say("neepy_excited", o.ok);
   }
-  await lab.ask("m_hyd");
+  lab.pic(hydrogens()); await lab.ask("m_hyd");
 };
 RUN.m.melt = async function(lab){
   var draw = function(T){ lab.pic(jars(FATTY.map(function(f, i){ return {bends: [i], state: T >= f.mp ? "runny" : "solid", name: ["No bends", "One bend", "Two bends", "Three bends"][i], sub: "melts at " + Math.round(f.mp) + " °C"}; }), "Four jars at " + T + " degrees")); };
@@ -105,7 +105,7 @@ RUN.m.melt = async function(lab){
     await lab.until(function(done){ qs("#chk").onclick = function(){ if (r.test(T)) return done(); clean = false; lab.beep(0); lab.tell(r.hint); }; });
     lab.score(clean); lab.beep(1); await lab.say("neepy_excited", r.ok);
   }
-  await lab.ask("m_first");
+  draw(-20); await lab.ask("m_first", function(){ draw(-8); });
 };
 RUN.m.food = async function(lab){
   lab.pic(mixBar("butter", 50)); await lab.line("m_fo1");
@@ -113,13 +113,13 @@ RUN.m.food = async function(lab){
     var g = GUESS[i], v = 50, real = share(g.id);
     lab.pic(mixBar(g.id, v)); lab.panel("neepy_think", "How much of the fat is saturated?", '<p class="big-val" id="tv">50%</p><label class="slide">My guess<input type="range" id="ts" min="0" max="100" step="5" value="50"></label><div class="row-btns"><button class="big-btn" id="chk">Show me</button></div>');
     await lab.until(function(done){ qs("#ts").oninput = function(){ v = +this.value; qs("#tv").textContent = v + "%"; lab.pic(mixBar(g.id, v)); }; qs("#chk").onclick = done; });
-    var near = Math.abs(v - real) <= 15; lab.score(near); lab.beep(near ? 1 : 2); lab.pic(mixBar(g.id, v, true)); await lab.say(near ? "neepy_dance" : "neepy_talk", g.say);
+    var near = Math.abs(v - real) <= 15; lab.score(near); lab.beep(near ? 1 : 2); lab.pic(mixBar(g.id, v, true)); await lab.say(near ? "neepy_dance" : "neepy_talk", g.say, "", near ? [] : ["n_nope"], "You guessed " + v + "%. It is " + real + "%. " + (near ? "Close!" : v < real ? "That is more than you guessed." : "That is less than you guessed."));
   }
-  await lab.ask("m_coco");
+  lab.pic(mixBar("coconut", null, true)); await lab.ask("m_coco");
 };
 RUN.m.swap = async function(lab){
   lab.pic(scene("egg")); await lab.line("m_sw1"); await lab.line("m_sw2");
-  for (var i = 0; i < SWAPS.length; i++){ lab.pic(scene(SWAPS[i].pic)); await lab.askRaw(SWAPS[i]); }
+  for (var i = 0; i < SWAPS.length; i++){ await (function(S){ lab.pic(scene(S.pic)); return lab.askRaw(S, S.after && function(){ lab.pic(scene(S.after)); }); })(SWAPS[i]); }
 };
 /* the membrane model: fluid rises with temperature and with the share of unsaturated lipids. 0.42 to 0.58 is just right. A teaching model, not data. */
 function fluid(un, T){ return Math.max(0, Math.min(1, .5 + (T - 14) * .012 + (un - 50) * .008)); }
@@ -127,10 +127,12 @@ async function membraneGame(lab, words){
   var un = 50;
   for (var i = 0; i < SEAS.length; i++){
     var S = SEAS[i], tries = 0, f;
-    lab.panel(words[0], words[1], '<div class="facts"><b>' + S.name + ', ' + S.t + ' °C</b><b id="fv"></b></div><label class="slide"><span id="uv"></span><input type="range" id="ts" min="0" max="100" step="5" value="' + un + '"></label><div class="ticks"><span>more straight</span><span>more wiggly</span></div><div class="meter" style="margin-top:.8rem;position:relative"><i id="mt"></i><u style="position:absolute;left:42%;width:16%;top:0;bottom:0;border:4px solid #1f3a21;border-radius:8px"></u></div><div class="ticks" style="margin-top:.2rem"><span>too stiff</span><span>just right</span><span>too leaky</span></div><div class="row-btns"><button class="big-btn" id="chk">Check</button></div>' + HINT);
-    var up = function(){ un = +qs("#ts").value; f = fluid(un, S.t); qs("#uv").textContent = "Unsaturated tails: " + un + "%"; qs("#mt").style.width = f * 100 + "%"; qs("#fv").textContent = f < .42 ? "Too stiff" : f > .58 ? "Too leaky" : "Just right"; lab.pic(membrane(un, S.t, f, S.name)); };
+    lab.panel(words[0], words[1], '<div class="facts"><b>' + S.name + ', ' + S.t + ' °C</b><b id="fv" hidden></b></div><label class="slide"><span id="uv"></span><input type="range" id="ts" min="0" max="100" step="5" value="' + un + '"></label><div class="ticks"><span>more straight</span><span>more wiggly</span></div><p class="clue">Clues in the picture: still, tightly packed tails mean too stiff. Red dots getting through mean too leaky.</p><div id="mbox" hidden><div class="meter" style="margin-top:.8rem;position:relative"><i id="mt"></i><u style="position:absolute;left:42%;width:16%;top:0;bottom:0;border:4px solid #1f3a21;border-radius:8px"></u></div><div class="ticks" style="margin-top:.2rem"><span>too stiff</span><span>just right</span><span>too leaky</span></div></div><div class="row-btns"><button class="big-btn" id="chk">Check</button></div>' + HINT);
+    /* the meter stays hidden until Check, so that the player reads the picture first */
+    var open = function(on){ qs("#mbox").hidden = qs("#fv").hidden = !on; };
+    var up = function(){ un = +qs("#ts").value; f = fluid(un, S.t); qs("#uv").textContent = "Unsaturated tails: " + un + "%"; qs("#mt").style.width = f * 100 + "%"; qs("#fv").textContent = f < .42 ? "Too stiff" : f > .58 ? "Too leaky" : "Just right"; lab.pic(membrane(un, S.t, f, S.name)); open(false); };
     qs("#ts").oninput = up; up();
-    await lab.until(function(done){ qs("#chk").onclick = function(){ if (f >= .42 && f <= .58) return done(); tries++; lab.beep(0); lab.tell(f < .42 ? "Too stiff! Add more wiggly tails." : "Too leaky! Add more straight tails."); }; });
+    await lab.until(function(done){ qs("#chk").onclick = function(){ open(true); if (f >= .42 && f <= .58) return done(); tries++; lab.beep(0); lab.tell(f < .42 ? "Too stiff! Add more wiggly tails." : "Too leaky! Add more straight tails."); }; });
     lab.score(tries === 0); lab.beep(1); if (i + 1 < SEAS.length){ lab.tell("Just right!"); qs("#chk").disabled = true; await lab.wait(1400, true); }
   }
 }
@@ -147,18 +149,18 @@ RUN.s.shape = async function(lab){
     await build(lab, i ? [] : [9], function(b){ return same(b, F.bonds); }, function(){ lab.panel("neepy_think", "Build this fatty acid.", '<p class="big-val">' + F.code + '</p>' + BONDS + factsRow() + '<div class="row-btns"><button class="big-btn" id="chk">Check</button></div>' + HINT); }, "Not yet. Count the double bonds, then count from the tail end.", setFacts);
     await lab.say("neepy_talk", F.name + ". It is " + F.kind + ".");
   }
-  await lab.ask("s_epa"); await lab.ask("s_essential");
+  lab.pic(epaPic()); await lab.ask("s_epa", function(){ lab.pic(epaPic(true)); }); lab.pic(wordPic("essential")); await lab.ask("s_essential");
 };
 RUN.s.melt = async function(lab){
   var two = function(show){ return pic(600, 460, '<rect width="600" height="460" rx="24" fill="#f7fbef"/>' + txt(30, 44, "Oleic acid, cis", 24, INK, "start") + txt(570, 44, "13 °C", 24, "#2f6420", "end") + at(300, 142, fatty({b: [9], step: 28, turn: 30})) + '<path d="M30 252h540" stroke="#c3d3b0" stroke-width="4"/>' + txt(30, 298, "Elaidic acid, trans", 24, INK, "start") + txt(570, 298, show ? "45 °C" : "? °C", 24, "#a03a0c", "end") + at(300, 366, fatty({b: [], tr: [9], step: 28, col: {col: "#f08a4b", dark: "#94400f"}})), "Oleic acid is bent. Elaidic acid is nearly straight."); };
   lab.pic(two()); await lab.line("s_tr1");
-  await lab.predict(LINES.s_trp[1], ["About -5 °C", "About 13 °C, the same", "About 45 °C"]);
-  lab.pic(two(true)); await lab.line("s_tr2"); await lab.ask("s_trans"); await lab.line("s_tr3"); await lab.ask("s_mensink");
+  await lab.predict(LINES.s_trp[1], ["About -5 °C", "About 13 °C, the same", "About 45 °C"], 2, function(){ lab.pic(two(true)); });
+  await lab.line("s_tr2"); await lab.ask("s_trans"); await lab.line("s_tr3"); await lab.ask("s_mensink");
 };
 RUN.s.food = async function(lab){
   lab.pic(forest(TRIALS)); await lab.line("s_fo1");
-  await lab.predict(LINES.s_fop[1], ["Fewer events", "No clear change", "More events"]);
-  lab.pic(forest(TRIALS, true)); await lab.line("s_fo2"); await lab.ask("s_ci"); await lab.ask("s_replace");
+  await lab.predict(LINES.s_fop[1], ["Fewer events", "No clear change", "More events"], 0, function(){ lab.pic(forest(TRIALS, true)); });
+  await lab.line("s_fo2"); await lab.ask("s_ci"); await lab.ask("s_replace");
 };
 RUN.s.body = async function(lab){
   lab.pic(membrane(50, 14, .5, "Outside the cell")); await lab.line("s_bo1");
@@ -167,6 +169,6 @@ RUN.s.body = async function(lab){
 RUN.s.blood = async function(lab){
   var chart = function(open){ lab.pic('<table class="trials"><caption>After 16 weeks of training</caption><tr><th>Long-chain lipids that changed</th><th>Blood plasma</th><th>Fat tissue</th></tr>' + TRAINING.map(function(r){ return '<tr><th>' + r[0] + '</th><td>' + (open ? r[1] : "?") + '</td><td>' + (open ? r[2] : "?") + '</td></tr>'; }).join("") + '</table>'); };
   chart(); await lab.line("s_bl1"); await lab.line("s_bl2");
-  await lab.predict(LINES.s_blp[1], ["Everything went down", "It depended on the type of tail", "Nothing changed"]);
-  chart(true); await lab.line("s_bl3"); await lab.ask("s_diet"); await lab.ask("s_corr");
+  await lab.predict(LINES.s_blp[1], ["Everything went down", "It depended on the type of tail", "Nothing changed"], 1, function(){ chart(true); });
+  await lab.line("s_bl3"); await lab.ask("s_diet"); await lab.ask("s_corr");
 };

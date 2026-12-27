@@ -51,12 +51,12 @@ var FATTY = [
 ];
 
 var SORT = [   /* Explorer, room 1 */
-  {b: [], say: "This one is straight, like a ruler."},
+  {b: [], say: "This one is straight. It has tiny zigzags, but no big bend."},
   {b: [6], say: "This one has a bend in the middle."},
   {b: [5, 8], say: "This one has two bends. Very wiggly!"},
   {b: [], say: "Straight again! It would fit in a neat pile."},
   {b: [4, 7, 10], say: "Three bends! This one is the wiggliest."},
-  {b: [], say: "No bends at all, so it is straight."}
+  {b: [], say: "No big bends at all, so it is straight."}
 ];
 var PLACES = [   /* Explorer, room 2 */
   {id: "fridge", name: "Fridge", t: 4, butter: "hard", oil: "thick", say: "In the fridge, the butter is hard. The olive oil goes cloudy and thick."},
@@ -74,7 +74,7 @@ var CLAIMS = [   /* Explorer, room 5 */
   {pic: "warm", t: "Can fat help to keep you warm?", yes: true, say: "Yes! It works a bit like a cosy coat under your skin."},
   {pic: "ghost", t: "Can fat make you invisible?", yes: false, say: "No! That would be fun, but it is not real."},
   {pic: "vitamins", t: "Can fat help you use vitamins from food?", yes: true, say: "Yes! Vitamins A, D, E and K need some fat to get into your body."},
-  {pic: "cell", t: "Can fat build the walls of your cells?", yes: true, say: "Yes! Every tiny cell in you has a thin wall made of fats."},
+  {pic: "cell", t: "Can fat help to build your cells?", yes: true, say: "Yes! Every tiny cell in you has a thin skin made of fats. It is called a membrane."},
   {pic: "bone", t: "Is fat only good for storing energy?", yes: false, say: "No, it has lots of jobs! Your brain needs fats too."}
 ];
 
@@ -98,7 +98,7 @@ var GUESS = [   /* Builder, room 3 */
 var SWAPS = [   /* Builder, room 4. The first option adds the most unsaturated fat in place of saturated fat. */
   {pic: "egg", q: "I am frying an egg, and I use butter. What could I try?", o: [["Rapeseed oil"], ["Coconut oil", "Coconut oil has even more saturated fat than butter."], ["Lard", "Lard has a bit less than butter, but there is a better swap here."]], ok: "Yes! Two teaspoons of butter have about 5 grams of saturated fat. The same weight of rapeseed oil has less than 1 gram."},
   {pic: "toast", q: "I want something tasty on my toast. Which one has the most wiggly fats?", o: [["Mashed avocado"], ["Butter", "Butter is lovely sometimes, but most of its fat is straight."], ["Cream cheese", "Cheese and cream have more straight fats."]], ok: "Yes! Most of the fat in avocado has one bend. A spread made from olive oil works too."},
-  {pic: "fish", q: "It is dinner time. Which one gives us omega-3?", o: [["Salmon or mackerel"], ["Sausages", "Sausages have more saturated fat, and hardly any omega-3."], ["A cheese toastie", "Yummy, but not a good place to find omega-3."]], ok: "Yes! Try to eat fish twice a week, and make one of them an oily fish. Walnuts and rapeseed oil have a plant omega-3."},
+  {pic: "dinner", after: "fish", q: "It is dinner time. Which one gives us omega-3?", o: [["Salmon or mackerel"], ["Sausages", "Sausages have more saturated fat, and hardly any omega-3."], ["A cheese toastie", "Yummy, but not a good place to find omega-3."]], ok: "Yes! Try to eat fish twice a week, and make one of them an oily fish. Walnuts and rapeseed oil have a plant omega-3."},
   {pic: "snack", q: "I need a snack for my walk. Which one swaps straight fats for wiggly ones?", o: [["A small handful of plain nuts"], ["A pastry", "Pastry is often made with butter or palm oil."], ["A chocolate bar", "Chocolate has more straight fats. Keep it for a treat."]], ok: "Yes! Nuts also give you fibre and protein. Seeds are a good choice if somebody has a nut allergy."},
   {pic: "treat", q: "It is a birthday, and there is butter cake! What should we do?", o: [["Enjoy it! It is a treat"], ["Throw it away", "Oh no, please do not! No food is bad."], ["Feel guilty", "Never! Food is for enjoying too."]], ok: "Hooray for cake! What you eat most days matters much more than one party."}
 ];
@@ -150,7 +150,7 @@ var WORDS = {
     food: [
       {w: "Randomised trial", pic: "trial", who: "dougie_explain", t: "In a randomised trial, chance decides who goes into each group. This helps to make the groups alike at the start."},
       {w: "Cardiovascular event", pic: "heart", who: "dougie_think", t: "A cardiovascular event is a sudden problem of the heart or blood vessels, such as a heart attack or a stroke."},
-      {w: "Risk ratio", pic: "rr", t: "A risk ratio compares two groups. One means the same risk. Below one means a lower risk in the group that ate less saturated fat."},
+      {w: "Risk ratio", pic: "rr", t: "A risk ratio compares the risk in two groups. One means the same risk. Below one means a lower risk in the group that tried something new, such as a new diet."},
       {w: "Confidence interval", pic: "ci", who: "dougie_idea", t: "A confidence interval is a range of values that fit well with the data. A narrow range means a more precise result."}],
     body: [
       {w: "Phospholipid", pic: "phospho", who: "dougie_explain", t: "A phospholipid has a head that mixes with water, and two fatty acid tails that do not. Membranes have two layers of them."},
@@ -185,7 +185,7 @@ var QUESTIONS = {
 
 var LINES = {
   e_sh1: ["neepy_wave", "Fats are tiny chains, much too small to see. Let's zoom in!"],
-  e_sh2: ["neepy_talk", "Some are straight. Some have bends, so I call them wiggly!"],
+  e_sh2: ["neepy_talk", "Some are straight, with tiny zigzags. Some have big bends, so I call them wiggly!"],
   e_shq: ["neepy_talk", "Is this fat straight or wiggly?"],
   e_me1: ["neepy_talk", "Here is some butter and some olive oil. Let's take them to three places!"],
   e_mep: ["neepy_think", "Tap a place. What will happen?"],
@@ -203,8 +203,8 @@ var LINES = {
   m_fo1: ["neepy_talk", "Real foods have a mix of straight and wiggly fats. How well can you guess the mix?"],
   m_sw1: ["neepy_wave", "Welcome to my kitchen! Help me to swap some straight fats for wiggly ones."],
   m_sw2: ["dougie_explain", "Why swap? Too much saturated fat can raise the cholesterol in your blood. Over many years, that can harm the heart."],
-  m_bo1: ["dougie_explain", "Every cell has a thin wall, called a membrane. It is made of fats with two tails."],
-  m_bo2: ["dougie_think", "The wall must be bendy, but not leaky. Can you keep this fish's cells just right?"],
+  m_bo1: ["neepy_talk", "This is a membrane, very close up. Each fat in it has one head and two tails."],
+  m_bo2: ["neepy_think", "The membrane must be bendy, but not leaky. Can you keep this fish's cells just right?"],
   m_bohint: ["neepy_talk", "Move the slider until the membrane is just right."],
 
   s_sh1: ["dougie_explain", "Scientists use a short code for fatty acids. First the number of carbons, then the number of double bonds."],
@@ -216,6 +216,8 @@ var LINES = {
   s_fo1: ["dougie_explain", "A Cochrane review put together 15 randomised trials, with more than 56,000 people. They ate less saturated fat for at least two years."],
   s_fop: ["neepy_think", "What do you predict? What happened to heart attacks, strokes and other cardiovascular events, taken together?"],
   s_fo2: ["dougie_think", "Each dot is a risk ratio. The line is the 95% confidence interval. Left of 1 means a lower risk."],
+  s_pyes: ["neepy_dance", "Your prediction matches the result!"],
+  s_pno: ["neepy_talk", "The result is different from your prediction. That happens a lot in science, and it is how we learn."],
   s_bo1: ["dougie_explain", "A membrane has two layers of lipids. Their tails face each other. Warm tails move more, and bent tails leave more space."],
   s_bo2: ["neepy_talk", "Keep the membrane working in three temperatures. Change how many tails are unsaturated."],
   s_bl1: ["dougie_explain", "In this study, adults aged 40 to 60 trained three times a week for 16 weeks. They did strength and aerobic exercise."],

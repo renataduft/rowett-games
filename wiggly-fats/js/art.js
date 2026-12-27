@@ -48,7 +48,7 @@ function builder(b, slots, tr, label, pulse){
   var mid = P.reduce(function(a, p){ return [a[0] + p[0] / 18, a[1] + p[1] / 18]; }, [0, 0]);
   (slots || []).forEach(function(i){ var p = P[i - 1], q = P[i], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, on = b.indexOf(i) >= 0, dx = q[0] - p[0], dy = q[1] - p[1], L = Math.sqrt(dx * dx + dy * dy), side = (mx + dy / L - mid[0]) * dy - (my - dx / L - mid[1]) * dx > 0 ? 1 : -1, x = mx + dy / L * 46 * side, y = my - dx / L * 46 * side;
     s += '<g class="tap-bond' + (pulse ? " pulse" : "") + '" data-b="' + i + '" tabindex="0" role="button" aria-pressed="' + on + '" aria-label="Double bond at number ' + i + '"><path d="M' + mx + ' ' + my + 'L' + x + ' ' + y + '" stroke="' + (on ? "#d6341f" : "#7b8b6c") + '" stroke-width="3" stroke-dasharray="4 5"/><circle cx="' + x + '" cy="' + y + '" r="24" fill="' + (on ? "#d6341f" : "#fff") + '" stroke="' + (on ? "#8c1a0a" : "#7b8b6c") + '" stroke-width="4"/>' + txt(x, y + 7, i, 20, on ? "#fff" : INK) + '</g>'; });
-  return pic(W, H, s, label || "A chain of 18 carbons with " + b.length + " bends");
+  return pic(W, H, s, label || "A chain of 18 carbons with " + (b.length ? b.length + (b.length === 1 ? " bend" : " bends") : "no bends"));
 }
 
 /* a fixed set of "random" numbers, so that the pictures do not jump about */
@@ -91,7 +91,7 @@ function food(id){
   var bottle = function(c, d, art){ return '<path d="M50 4h20v18q0 6 8 11 8 5 8 15v42q0 8-8 8H42q-8 0-8-8V48q0-10 8-15 8-5 8-11z" fill="' + c + '" stroke="' + d + '" stroke-width="4" stroke-linejoin="round"/><rect x="47" y="0" width="26" height="11" rx="3" fill="' + d + '"/><rect x="36" y="52" width="48" height="32" fill="#fffdf0"/>' + art; };
   return {
     butter: '<path d="M12 72h96l-8 16H20z" fill="#dfeaf2" stroke="#5c7a86" stroke-width="4" stroke-linejoin="round"/><path d="M24 44l12-14h64l-8 14z" fill="#fff0a3" stroke="#b98a10" stroke-width="4" stroke-linejoin="round"/><path d="M24 44h68v28H24z" fill="#ffdf5e" stroke="#b98a10" stroke-width="4" stroke-linejoin="round"/><path d="M92 44l8-14v28l-8 14z" fill="#f2c62e" stroke="#b98a10" stroke-width="4" stroke-linejoin="round"/>',
-    lard: '<path d="M20 40l14-14h66l-12 14z" fill="#fff" stroke="#8b8f94" stroke-width="4" stroke-linejoin="round"/><path d="M20 40h68v38H20z" fill="#f4f2ee" stroke="#8b8f94" stroke-width="4" stroke-linejoin="round"/><path d="M88 40l12-14v38l-12 14z" fill="#dcdad5" stroke="#8b8f94" stroke-width="4" stroke-linejoin="round"/><path d="M34 52h40M34 64h28" stroke="#c3c0b9" stroke-width="4" stroke-linecap="round"/>',
+    lard: '<path d="M20 40l14-14h66l-12 14z" fill="#fff" stroke="#8b8f94" stroke-width="4" stroke-linejoin="round"/><path d="M20 40h68v38H20z" fill="#f4f2ee" stroke="#8b8f94" stroke-width="4" stroke-linejoin="round"/><path d="M88 40l12-14v38l-12 14z" fill="#dcdad5" stroke="#8b8f94" stroke-width="4" stroke-linejoin="round"/><rect x="26" y="47" width="56" height="24" rx="4" fill="#fff" stroke="#c25580" stroke-width="3"/><text class="sv" x="54" y="65" font-size="18" text-anchor="middle" fill="#a83a68">LARD</text>',
     coconut: '<circle cx="42" cy="54" r="34" fill="#7a4a28" stroke="#4a2a12" stroke-width="4"/><circle cx="42" cy="54" r="25" fill="#fff" stroke="#e6ded2" stroke-width="3"/><rect x="66" y="40" width="44" height="50" rx="8" fill="#fbfaf4" stroke="#5c7a86" stroke-width="4"/><rect x="63" y="30" width="50" height="13" rx="4" fill="#5fae57" stroke="#2f6420" stroke-width="4"/>',
     olive: bottle("#9db53a", "#4b5a12", '<ellipse cx="53" cy="70" rx="8" ry="10" fill="#6d8420"/><circle cx="53" cy="64" r="3" fill="#d6341f"/><path d="M62 66q10-10 16 0-8 8-16 0z" fill="#4c8a34"/>'),
     sunflower: bottle("#ffd84a", "#9b7306", '<g fill="#f7a61c"><circle cx="60" cy="58" r="6"/><circle cx="70" cy="63" r="6"/><circle cx="70" cy="73" r="6"/><circle cx="60" cy="78" r="6"/><circle cx="50" cy="73" r="6"/><circle cx="50" cy="63" r="6"/></g><circle cx="60" cy="68" r="8" fill="#6b3d17"/>'),
@@ -105,15 +105,22 @@ function foodPic(id){ return '<svg viewBox="-4 -4 128 108" aria-hidden="true">' 
 function tenRow(id, y){
   var k = Math.round(share(id) / 10), s = '<g transform="translate(14 ' + y + ')"><rect width="572" height="176" rx="22" fill="#fdfcf4"/><g transform="translate(16 30) scale(1.050)">' + food(id) + '</g>' + txt(160, 34, FOODS[id].name, 24, INK, "start");
   for (var i = 0; i < 10; i++) s += at(176 + i * 40, 88, fatty({n: 12, b: i < k ? [] : [6], step: 5.500, col: WIGGLE[i < k ? 0 : 1], turn: 90}));
-  return s + txt(160, 156, k + " straight, " + (10 - k) + " mostly wiggly, in every 10", 20, INK, "start") + '</g>';
+  return s + txt(160, 156, "About " + k + " in every 10 " + (k === 1 ? "is" : "are") + " straight", 20, INK, "start") + '</g>';
 }
 /* one bar, split at the saturated share */
 function mixBar(id, guess, showIt){
   var v = share(id), x = 40, w = 520, s = '<rect width="600" height="380" rx="24" fill="#fdfcf4"/><g transform="translate(190 24) scale(1.800)">' + food(id) + '</g>' + txt(300, 236, FOODS[id].name, 28);
   s += '<rect x="' + x + '" y="262" width="' + w + '" height="46" rx="12" fill="' + (showIt ? WIGGLE[1].col : "#dbe7cb") + '"/>';
   if (showIt) s += '<path d="M' + (x + 12) + ' 262h' + (w * v / 100 - 12) + 'v46h' + (-(w * v / 100 - 12)) + 'q-12 0-12-12v-22q0-12 12-12z" fill="' + WIGGLE[0].col + '"/>' + txt(x + 4, 340, "Saturated " + v + "%", 21, "#7a5400", "start") + txt(x + w - 4, 340, "Mostly unsaturated " + (100 - v) + "%", 21, "#2f6420", "end");
-  s += '<path d="M' + (x + w * guess / 100) + ' 250v70" stroke="' + INK + '" stroke-width="6" stroke-linecap="round"/>' + (showIt ? txt(Math.max(90, Math.min(510, x + w * guess / 100)), 366, "your guess: " + guess + "%", 19) : txt(x, 340, "0%", 20, INK, "start") + txt(x + w, 340, "100%", 20, INK, "end"));
+  if (guess !== null) s += '<path d="M' + (x + w * guess / 100) + ' 250v70" stroke="' + INK + '" stroke-width="6" stroke-linecap="round"/>' + (showIt ? txt(Math.max(90, Math.min(510, x + w * guess / 100)), 366, "your guess: " + guess + "%", 19) : txt(x, 340, "0%", 20, INK, "start") + txt(x + w, 340, "100%", 20, INK, "end"));
   return pic(600, 380, s, FOODS[id].name + (showIt ? ": " + v + "% of the fat is saturated" : ""));
+}
+/* pictures for questions: hydrogens counted, and EPA before and after the answer */
+function hydrogens(){
+  return pic(600, 400, '<rect width="600" height="400" rx="24" fill="#f7fbef"/>' + [[[], 60, 0], [[9], 176, 30], [[9, 12], 310, 50]].map(function(r, i){ return at(190, r[1], fatty({b: r[0], step: 16, turn: r[2]})) + txt(360, r[1] - 6, i + (i === 1 ? " double bond" : " double bonds"), 21, INK, "start") + txt(360, r[1] + 24, (36 - 2 * i) + " hydrogens", 23, "#a03a0c", "start"); }).join(""), "No double bonds, 36 hydrogens. One, 34. Two, 32.");
+}
+function epaPic(open){
+  return pic(600, 380, '<rect width="600" height="380" rx="24" fill="#f7fbef"/>' + txt(300, 62, "EPA, 20:5 n-3", 40) + (open ? [["20", "carbons"], ["5", "double bonds"], ["n-3", "the first one is 3 from the tail"]].map(function(q, i){ return txt(150, 150 + i * 80, q[0], 44, "#a03a0c") + txt(230, 146 + i * 80, q[1], 24, INK, "start"); }).join("") : '<g transform="translate(180 110) scale(2)">' + food("salmon") + '</g>'), open ? "EPA has 20 carbons and 5 double bonds" : "EPA is found in oily fish");
 }
 /* claims and kitchen scenes */
 function job(id){
@@ -130,6 +137,7 @@ function scene(id){
   var plate = '<ellipse cx="300" cy="230" rx="210" ry="86" fill="#fff" stroke="#9fb3bd" stroke-width="7"/><ellipse cx="300" cy="222" rx="150" ry="56" fill="#eef4f6"/>', s = {
     egg: '<ellipse cx="260" cy="230" rx="190" ry="92" fill="#3c4650"/><ellipse cx="260" cy="220" rx="160" ry="72" fill="#5b6873"/><path d="M440 236l130 40" stroke="#3c4650" stroke-width="30" stroke-linecap="round"/><path d="M160 214q20-54 86-42 60-22 104 16 32 36-22 60-54 34-110 14-62-4-58-48z" fill="#fff"/><circle cx="256" cy="212" r="34" fill="#ffc42e" stroke="#e39a12" stroke-width="5"/>',
     toast: plate + '<path d="M190 150q0-34 40-34h140q40 0 40 34 0 16-14 22v82q0 14-14 14H218q-14 0-14-14v-82q-14-6-14-22z" fill="#f0c27a" stroke="#a5682a" stroke-width="9" stroke-linejoin="round"/><path d="M226 150q74-18 148 0v88q-74 14-148 0z" fill="#f8dca6"/>',
+    dinner: plate + txt(300, 250, "?", 90, "#9fb3bd") + '<path d="M56 130v60q0 20 12 20v100M44 130v46M68 130v46M540 130q26 40 6 92v88" fill="none" stroke="#5c7a86" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',
     fish: plate + '<path d="M130 214q90-86 230-20l76-46q-14 62 0 130l-76-46Q220 300 130 214z" fill="#6fb0c9" stroke="#22566b" stroke-width="7" stroke-linejoin="round"/><circle cx="184" cy="206" r="9" fill="' + INK + '"/><path d="M232 178q22 34 0 70M276 172q20 40 0 82M320 180q16 34 0 64" fill="none" stroke="#22566b" stroke-width="6" stroke-linecap="round"/>',
     snack: '<path d="M210 130q90-26 180 0l20 170H190z" fill="#d6341f" stroke="#7d1a0d" stroke-width="8" stroke-linejoin="round"/><path d="M250 126q0-62 50-62t50 62" fill="none" stroke="#7d1a0d" stroke-width="12"/><path d="M222 210h156v70H222z" fill="#f16c56" stroke="#7d1a0d" stroke-width="7" stroke-linejoin="round"/><path d="M286 210v16h28v-16" fill="#ffd84a" stroke="#7d1a0d" stroke-width="5"/>',
     treat: plate + '<path d="M190 150h220v84q-110 40-220 0z" fill="#f8dca6" stroke="#a5682a" stroke-width="7"/><ellipse cx="300" cy="150" rx="110" ry="34" fill="#ffb7cf" stroke="#c25580" stroke-width="7"/><path d="M190 152q14 40 36 12 18 44 44 14 20 40 48 4 26 34 46 2 26 22 46-32" fill="#ffb7cf" stroke="#c25580" stroke-width="6"/><path d="M300 146V92" stroke="#37a5b8" stroke-width="12"/><path d="M300 60q18 22 0 32-18-10 0-32z" fill="#ffc42e" stroke="#e39a12" stroke-width="4"/>'
@@ -142,10 +150,10 @@ function membrane(un, T, loose, sea){
   var W = 600, H = 420, n = Math.round(15 - loose * 4), gap = 560 / n, r = rnd(99), s = '<rect width="600" height="420" rx="24" fill="' + (T < 8 ? "#cfe6f5" : T < 20 ? "#bfe7ee" : "#ffe3b8") + '"/><path d="M0 210h600v186q0 24-24 24H24Q0 420 0 396z" fill="#ffe1ea"/>' + txt(20, 34, sea, 22, INK, "start") + txt(580, 34, T + " °C", 26, INK, "end") + txt(20, 404, "inside the cell", 18, INK, "start"), amp = loose * 12, dur = (1.6 - loose).toFixed(2);
   for (var row = 0; row < 2; row++) for (var i = 0; i < n; i++){
     var x = 20 + gap * (i + .5), up = row === 0, bent = ((i * 37 + row * 53) % 100) / 100 < un / 100, c = WIGGLE[bent ? 1 : 0], t = "";
-    [-7, 7].forEach(function(o, k){ var b = bent && k, y = 0, d = "M" + o + " 14"; for (var j = 1; j <= 7; j++){ y = 14 + j * 9; d += "L" + (o + (j % 2 ? 3 : -3) + (b && j > 3 ? (j - 3) * 5 : 0) + (r() - .5) * amp).toFixed(1) + " " + y; } t += '<path d="' + d + '" fill="none" stroke="' + (b ? WIGGLE[1].dark : WIGGLE[0].dark) + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'; });
+    [-9, 9].forEach(function(o, k){ var b = bent && k, y = 0, d = "M" + o + " 14"; for (var j = 1; j <= 7; j++){ y = 14 + j * 9; d += "L" + (o + (j % 2 ? 3 : -3) + (b && j > 3 ? (j - 3) * 5 : 0) + (r() - .5) * amp).toFixed(1) + " " + y; } t += '<path d="' + d + '" fill="none" stroke="' + (b ? WIGGLE[1].dark : WIGGLE[0].dark) + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'; });
     s += '<g transform="translate(' + x.toFixed(1) + ' ' + (up ? 118 : 302) + ') scale(1 ' + (up ? 1 : -1) + ')"><g' + (loose > .3 ? ' class="jig" style="--d:' + (-r()).toFixed(2) + 's;animation-duration:' + dur + 's"' : "") + '>' + t + '<circle r="14" fill="' + c.col + '" stroke="' + c.dark + '" stroke-width="4"/></g></g>';
   }
-  if (loose > .68) for (i = 0; i < 5; i++) s += '<circle cx="' + (90 + i * 104) + '" cy="' + (176 + i % 2 * 66) + '" r="9" fill="#d6341f" stroke="#7d1a0d" stroke-width="3" class="bob" style="--d:' + -i * .4 + 's"/>';
+  if (loose > .58) for (i = 0; i < 5; i++) s += '<circle cx="' + (90 + i * 104) + '" cy="' + (176 + i % 2 * 66) + '" r="9" fill="#d6341f" stroke="#7d1a0d" stroke-width="3" class="bob" style="--d:' + -i * .4 + 's"/>';
   return pic(W, H, s, "A membrane with " + un + "% unsaturated lipids at " + T + " degrees");
 }
 /* room icons, 120 x 100 */
@@ -160,12 +168,13 @@ function icon(id){
 }
 /* risk ratios with 95% intervals */
 function forest(rows, open){
-  var f = function(v){ return 60 + (v - .6) / .6 * 480; }, H = 92 + rows.length * 96, s = '<rect width="600" height="' + (H + 30) + '" rx="24" fill="#fdfcf4"/><path d="M' + f(1) + ' 58V' + (H - 18) + '" stroke="' + INK + '" stroke-width="3" stroke-dasharray="7 6"/>' + txt(f(1) - 14, 38, "lower risk", 18, "#2f6420", "end") + txt(f(1) + 14, 38, "higher risk", 18, "#a03a0c", "start");
+  var f = function(v){ return 60 + Math.log(v / .6) / Math.log(2) * 480; }, H = 92 + rows.length * 96, s = '<rect width="600" height="' + (H + 58) + '" rx="24" fill="#fdfcf4"/><path d="M' + f(1) + ' 58V' + (H - 18) + '" stroke="' + INK + '" stroke-width="3" stroke-dasharray="7 6"/>' + txt(f(1) - 14, 38, "lower risk", 18, "#2f6420", "end") + txt(f(1) + 14, 38, "higher risk", 18, "#a03a0c", "start");
   rows.forEach(function(r, i){ var y = 78 + i * 96, clear = r.hi < 1, c = clear ? "#2f8a3c" : "#6b7a80";
     s += txt(24, y, r.t, 21, INK, "start") + txt(576, y, open ? r.r.toFixed(2) + " (" + r.lo.toFixed(2) + " to " + r.hi.toFixed(2) + ")" : "?", 18, INK, "end");
     if (open) s += '<path d="M' + f(r.lo) + ' ' + (y + 34) + 'H' + f(r.hi) + '" stroke="' + c + '" stroke-width="7" stroke-linecap="round"/><circle cx="' + f(r.r) + '" cy="' + (y + 34) + '" r="13" fill="' + c + '"/>'; });
   [.6, .8, 1, 1.2].forEach(function(v){ s += txt(f(v), H + 10, v.toFixed(1), 18); });
-  return pic(600, H + 30, s, "Risk ratios with 95% confidence intervals");
+  s += txt(300, H + 40, "risk ratio, on a log scale", 17);
+  return pic(600, H + 58, s, "Risk ratios with 95% confidence intervals");
 }
 
 /* the pictures for the words to know (WORDS in js/data.js), 600 x 360 */
@@ -187,7 +196,7 @@ function wordPic(id){
     case "lard": s = big("lard", 70, 70, 2.1) + '<g transform="translate(450 180)"><ellipse rx="86" ry="76" fill="#ffb7cf" stroke="#a83a68" stroke-width="7"/><path d="M-70-46l-14-44 48 18zM70-46l14-44-48 18z" fill="#ff8fb0" stroke="#a83a68" stroke-width="7" stroke-linejoin="round"/><ellipse cy="16" rx="36" ry="26" fill="#ff8fb0" stroke="#a83a68" stroke-width="6"/><circle cx="-12" cy="16" r="6" fill="#a83a68"/><circle cx="12" cy="16" r="6" fill="#a83a68"/><circle cx="-34" cy="-20" r="8" fill="' + INK + '"/><circle cx="34" cy="-20" r="8" fill="' + INK + '"/></g>'; break;
     case "cells": s = part("cell", 10, 20, 1.5) + part("cell", 290, 0, 1.15) + part("cell", 330, 170, 1.05); break;
     case "vitamin": s = part("vitamins", 160, 20, 1.75).replace('scale(1.75)', 'scale(1.75) translate(-20 6)'); break;
-    case "atom": s = stroke("M150 180h300M150 90v180M300 90v180M450 90v180", INK, 9) + [150, 300, 450].map(function(x){ return ball(x, 180, "C", Y, 44) + ball(x, 76, "H", "#fff", 30) + ball(x, 284, "H", "#fff", 30); }).join("") + txt(60, 344, "C = carbon", 24, INK, "start") + txt(330, 344, "H = hydrogen", 24, INK, "start"); break;
+    case "atom": s = '<path d="M44 180h70M486 180h70" stroke="' + INK + '" stroke-width="9" stroke-dasharray="14 10"/>' + stroke("M150 180h300M150 90v180M300 90v180M450 90v180", INK, 9) + [150, 300, 450].map(function(x){ return ball(x, 180, "C", Y, 44) + ball(x, 76, "H", "#fff", 30) + ball(x, 284, "H", "#fff", 30); }).join("") + txt(60, 344, "C = carbon", 24, INK, "start") + txt(330, 344, "H = hydrogen", 24, INK, "start"); break;
     case "bond": s = stroke("M100 130h130", INK, 10) + ball(90, 130, "C", Y, 44) + ball(236, 130, "C", Y, 44) + txt(163, 226, "single bond", 26) + stroke("M380 118h120", INK, 10) + stroke("M380 142h120", R, 10) + ball(370, 130, "C", G, 44) + ball(510, 130, "C", G, 44) + txt(440, 226, "double bond", 26) + at(163, 296, fatty({n: 12, step: 15})) + at(440, 292, fatty({n: 14, step: 14, b: [7], turn: 30})); break;
     case "satunsat": s = txt(300, 50, "saturated", 28) + at(300, 104, fatty({n: 18, step: 22})) + txt(300, 194, "unsaturated", 28) + at(300, 274, fatty({n: 18, step: 22, b: [9], turn: 30})); break;
     case "mp": s = '<path d="M80 150l30-30h110l-30 30z" fill="#e4f5fd" stroke="#3f88ab" stroke-width="6" stroke-linejoin="round"/><path d="M80 150h110v100H80z" fill="#bfe6f7" stroke="#3f88ab" stroke-width="6" stroke-linejoin="round"/><path d="M190 150l30-30v100l-30 30z" fill="#9ed4ec" stroke="#3f88ab" stroke-width="6" stroke-linejoin="round"/>' + arrow(258, 190, 90) + '<path d="M380 250q0-44 40-44 14-34 56-22 46-14 54 28 30 6 24 38z" fill="#7fc4e8" stroke="#3f88ab" stroke-width="6" stroke-linejoin="round"/>' + txt(150, 310, "ice", 28) + txt(304, 152, "0 °C", 30, "#a03a0c") + txt(466, 310, "water", 28); break;
