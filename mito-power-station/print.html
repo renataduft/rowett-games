@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="css/fonts.css">
 <style>
-@page{size:A4;margin:12mm;@bottom-center{content:"Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute";font:7.5pt sans-serif;color:#555}}
+@page{size:A4;margin:12mm;@bottom-center{content:"Created by Renata Garbellini Duft with Claude (AI), for the community";font:7.5pt sans-serif;color:#555}}
 *{box-sizing:border-box}
 body{margin:0;font-family:Andika,sans-serif;font-size:12pt;line-height:1.38;color:#2b1020;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 h1,h2,h3,.sv{font-family:Fredoka,Andika,sans-serif;font-weight:600}
@@ -50,7 +50,7 @@ const sheet = (id, title, k, body, name) => { qn = 0; return page(head(id, title
 const LINE = {col: "#fff", dark: "#2b1020", light: "#2b1020"}, lineMito = (shape, mood) => mito({c: LINE, shape, mood, line: 1});
 const emptyCell = (h, inner = "") => `<svg viewBox="0 0 700 ${h}" style="width:100%"><rect x="5" y="5" width="690" height="${h - 10}" rx="60" fill="#fff" stroke="#2b1020" stroke-width="4"/><ellipse cx="590" cy="30" rx="50" ry="15" fill="#fff" stroke="#2b1020" stroke-width="3"/>${inner}</svg>`;
 let h = "";
-h += page(`<div><h1>Mito Power Station</h1><p class="sub">Meet the tiny power stations in your cells</p></div><div class="cell">${cellPic(16)}</div><div class="pals"><img src="img/dougie_present.svg" alt=""><img src="img/neepy_dance.svg" alt=""></div><div><p style="font-size:13pt">Worksheets, a game and real investigations at three levels, from age 4 to university. Use the pack on its own, or with the online game.</p><p>From the Rowett Institute, University of Aberdeen.</p></div>`, "cover");
+h += page(`<div><h1>Mito Power Station</h1><p class="sub">Meet the tiny power stations in your cells</p></div><div class="cell">${cellPic(16)}</div><div class="pals"><img src="img/dougie_present.svg" alt=""><img src="img/neepy_dance.svg" alt=""></div><div><p style="font-size:13pt">Worksheets, a game and real investigations at three levels, from age 4 to university. Use the pack on its own, or with the online game.</p><p>An independent project, free to use at home and in class.</p></div>`, "cover");
 
 h += page(`<h2>Guide for grown-ups</h2><p>Mitochondria (we call them Mitos) use fuel from food and oxygen from the air to make ATP, the energy that cells spend. Exercise helps muscles to make more of them. That is the big idea of this pack.</p>
 <table style="margin:3mm 0"><tr><th>Level</th><th>What is inside</th><th>You need</th></tr>

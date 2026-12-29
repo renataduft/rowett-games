@@ -156,7 +156,7 @@ function startQuiz(){
 }
 function badgeSvg(name){
   var L = LEVELS[level], sum = 0; MISSIONS.forEach(function(m){ sum += stars[level][m.id] || 0; });
-  return '<div class="lanyard"></div><div class="card"><div class="card-top">Rowett Lab Team</div><img src="img/' + (S() ? "dougie_present" : "neepy_wave") + '.svg" alt=""><div class="card-name">' + (name ? esc(name) : "Your name") + '</div><div class="card-role">' + L.name + '</div><div class="card-icons">' + MISSIONS.map(function(m){ return icon(m.id); }).join("") + '</div><div class="card-stars">' + sum + ' of 15 mission stars</div></div>';
+  return '<div class="lanyard"></div><div class="card"><div class="card-top">Lab Team</div><img src="img/' + (S() ? "dougie_present" : "neepy_wave") + '.svg" alt=""><div class="card-name">' + (name ? esc(name) : "Your name") + '</div><div class="card-role">' + L.name + '</div><div class="card-icons">' + MISSIONS.map(function(m){ return icon(m.id); }).join("") + '</div><div class="card-stars">' + sum + ' of 15 mission stars</div></div>';
 }
 function openBadge(right){
   show("sBadge", "Your badge"); if (right !== undefined){ beep(1); VOICES.play(S() && VOICES.has("d_badge") ? "d_badge" : "n_badge"); }

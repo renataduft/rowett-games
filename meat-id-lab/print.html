@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="css/fonts.css">
 <style>
-@page{size:A4;margin:12mm;@bottom-center{content:"Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute";font:7.5pt sans-serif;color:#555}}
+@page{size:A4;margin:12mm;@bottom-center{content:"Created by Renata Garbellini Duft with Claude (AI), for the community";font:7.5pt sans-serif;color:#555}}
 *{box-sizing:border-box}
 body{margin:0;font-family:Andika,sans-serif;font-size:12pt;color:#1f2a28;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 h1,h2,h3,.ct,.stampish{font-family:Fredoka,Andika,sans-serif;font-weight:600}
@@ -73,7 +73,7 @@ function nm(sp){ return SPECIES[sp].name; }
 
 /* cover */
 h += '<section class="page cover"><img src="assets/comic1.jpg" alt=""><h1>Meat ID Lab</h1><p style="font-size:16pt">The Meat Fraud Mystery: a detective game about food fraud and protein fingerprints</p>' +
-  '<p class="muted">Printable pack · Rowett Institute, University of Aberdeen · Play online and print again from the Rowett games website</p></section>';
+  '<p class="muted">Printable pack · Play online and print again from the Rowett games website</p></section>';
 
 /* teacher guide */
 h += '<section class="page"><h2>How to play</h2>' +
@@ -145,7 +145,7 @@ for (var p = 1; p <= 10; p += 4){
 h += '<section class="page"><div class="cert"><img src="assets/badge.jpg" alt=""><h1 style="font-size:30pt;color:#124f4c;margin:0">Official Meat Detective</h1>' +
   '<p style="font-size:14pt">This certificate is awarded to</p><div class="name"></div>' +
   '<p style="font-size:13pt">for following the clues, reading the protein fingerprints<br>and solving the Meat Fraud Mystery.</p>' +
-  '<p>Signed: ____________________ &nbsp; Date: ____________</p><p class="muted">Rowett Institute, University of Aberdeen</p></div></section>';
+  '<p>Signed: ____________________ &nbsp; Date: ____________</p></div></section>';
 
 document.getElementById("out").innerHTML = h;
 })();
