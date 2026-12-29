@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/label.css">
 <style>
-@page{size:A4;margin:12mm;@bottom-center{content:"Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute";font:7.5pt sans-serif;color:#555}}
+@page{size:A4;margin:12mm;@bottom-center{content:"Created by Renata Garbellini Duft with Claude (AI), for the community";font:7.5pt sans-serif;color:#555}}
 *{box-sizing:border-box}
 body{margin:0;font-family:Andika,sans-serif;font-size:11.5pt;line-height:1.35;color:#2b2033;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 h1,h2,h3,.ct{font-family:Fredoka,Andika,sans-serif;font-weight:600;color:#43194a}
@@ -70,7 +70,7 @@ function pack(id, opts){ var f = foodById(id); return '<div class="pk">' + pic(i
 var NAME = {sugar:"sugar", salt:"salt", sat:"saturated fat", fat:"fat"};
 var items = FOODS.filter(function(f){ return f.level > 0; }), h = "";
 
-h += page('<div><h1>Sugar Sleuth</h1><p class="sub">Find the hidden sugar. Read the label. Crack the case.</p></div><div>' + cubePile(9) + '</div><img src="img/dougie_think.svg" alt=""><div class="box key"><b>For classrooms, clubs and families. Ages 6 to 12.</b><br>In this pack: a guide for grown-ups, 18 food cards, cut-out sugar cubes, voting cards, label detective cases, a colour-in sheet, answers, a talk guide and a certificate. It goes with the online game.</div><p>From the Rowett Institute, University of Aberdeen.</p>', "cover");
+h += page('<div><h1>Sugar Sleuth</h1><p class="sub">Find the hidden sugar. Read the label. Crack the case.</p></div><div>' + cubePile(9) + '</div><img src="img/dougie_think.svg" alt=""><div class="box key"><b>For classrooms, clubs and families. Ages 6 to 12.</b><br>In this pack: a guide for grown-ups, 18 food cards, cut-out sugar cubes, voting cards, label detective cases, a colour-in sheet, answers, a talk guide and a certificate. It goes with the online game.</div><p>An independent project, free to use at home and in class.</p>', "cover");
 
 h += page('<h2>Guide for grown-ups</h2><h3>What children learn</h3><ul><li>How much sugar is in everyday drinks, snacks and savoury foods.</li><li>The difference between free sugars and the natural sugar in whole fruit, vegetables and plain milk.</li><li>How to read a UK traffic light label and use it to compare two packs.</li><li>Why the size of the portion matters.</li></ul>' +
   '<h3>Game 1: Guess the cubes (20 minutes)</h3><ol><li>Cut out the food cards, the sugar cubes and the voting cards. Fold back the upside-down answer on each food card.</li><li>Hold up a card. Each team counts out how many cubes they think are in that portion.</li><li>Read out the answer. Exactly right or within half a cube scores 2 points. Within 2 cubes scores 1 point.</li><li>Now vote: hold up green, amber or red for the sugars light. A right vote scores 1 point.</li><li>At the end, line the cards up from least to most sugar.</li></ol>' +
@@ -117,7 +117,7 @@ h += page('<h2>Where the numbers come from</h2><p>Food values are averages for t
   '<table style="font-size:8pt;line-height:1.2"><tr><th>In the game</th><th>CoFID food</th><th>kcal</th><th>Fat</th><th>Saturates</th><th>Sugars</th><th>Salt</th></tr>' + FOODS.map(function(f){ return '<tr><td>' + esc(f.name) + '</td><td>' + esc(f.src) + '</td>' + ["kcal", "fat", "sat", "sugar", "salt"].map(function(n){ return '<td>' + f.per100[n] + '</td>'; }).join("") + '</tr>'; }).join("").replace(/<td>/g, '<td style="padding:.7mm 1.5mm">') + '</table><p class="muted">Per 100g, or per 100ml for drinks. Values listed as "trace" are shown as 0.</p>' +
   '<h3>Sources</h3><ul style="font-size:9pt"><li>Public Health England. Composition of Foods Integrated Dataset (CoFID), 2021.</li><li>Department of Health, Food Standards Agency and devolved administrations. Guide to creating a front of pack nutrition label for pre-packed products sold through retail outlets, 2016.</li><li>NHS. Sugar: the facts (daily limits for free sugars; juice and smoothies).</li><li>National Diet and Nutrition Survey 2019 to 2023 report (free sugars intake of UK children).</li><li>Public Health Scotland. National Dental Inspection Programme 2026 (76% of Primary 1 children had no obvious tooth decay).</li></ul>');
 
-h += page('<div class="cert"><img src="img/dougie_celebrate.svg" alt=""><h1>Super Sugar Sleuth</h1><p style="font-size:14pt">This certificate is awarded to</p><div class="line"></div><p style="font-size:13pt">for finding hidden sugar and reading food labels like a true detective.</p><p class="muted" style="margin-top:8mm">Rowett Institute, University of Aberdeen</p></div>');
+h += page('<div class="cert"><img src="img/dougie_celebrate.svg" alt=""><h1>Super Sugar Sleuth</h1><p style="font-size:14pt">This certificate is awarded to</p><div class="line"></div><p style="font-size:13pt">for finding hidden sugar and reading food labels like a true detective.</p></div>');
 document.getElementById("pack").innerHTML = h;
 })();
 </script>

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="css/fonts.css">
 <style>
-@page{size:A4;margin:12mm;@bottom-center{content:"Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute";font:7.5pt sans-serif;color:#555}}
+@page{size:A4;margin:12mm;@bottom-center{content:"Created by Renata Garbellini Duft with Claude (AI), for the community";font:7.5pt sans-serif;color:#555}}
 *{box-sizing:border-box}
 body{margin:0;font-family:Andika,sans-serif;font-size:12pt;color:#1d2433;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 h1,h2,h3,.ct{font-family:Fredoka,Andika,sans-serif;font-weight:600}
@@ -75,7 +75,7 @@ var h = "";
 h += '<section class="page cover"><div class="pics">' + ["sleep","dog","bike","football"].map(function(id){ return ANIM(id, 3); }).join("") + '</div><h1>Move-o-Meter</h1><div class="sub">How much energy does moving use?</div><div class="duo" style="margin-top:4mm"><img src="img/dougie_wave.svg" alt="Dougie the Seagull Scientist"><img src="img/neepy_wave.svg" alt="Neepy, a swede in a kilt"></div>' +
   '<p style="margin-top:8mm;font-size:13pt">A guessing game about energy in and energy out, for classrooms, clubs and families.<br>Ages 7 to 12. Play it on a tablet, or with the printed cards in this pack.<br>Dougie the Seagull Scientist explains your body, and Neepy the neep knows all about food.</p>' +
   '<div class="box key" style="text-align:left;margin-top:10mm"><b>Key message for children</b><br>Our bodies use energy all the time, even when we sleep. Food gives us that energy. Moving uses extra energy, and it is great for our hearts, muscles, bones, mood and sleep. Food is fuel for living, growing and playing. It is never something we have to earn.</div>' +
-  '<p class="muted" style="margin-top:12mm">From the Rowett Institute, University of Aberdeen.</p></section>';
+  '<p class="muted" style="margin-top:12mm">An independent project, free to use at home and in class.</p></section>';
 
 h += '<section class="page"><h2>Teacher and parent guide</h2>' +
   '<h3>What children learn</h3><ul><li>The body uses energy all the time, for breathing, the heart beating, keeping warm, thinking and growing.</li><li>Different activities use very different amounts of energy. Light jobs use a little extra; sports use a lot more.</li><li>Food energy is measured in kilocalories (kcal). Some foods pack in a lot of energy in a small portion.</li><li>Being active has many benefits beyond using energy.</li></ul>' +
@@ -136,7 +136,7 @@ h += '<section class="page"><h2>How we worked out the numbers</h2>' +
 
 /* 8. certificate */
 h += '<section class="page"><div class="cert"><div class="duo"><img src="img/dougie_celebrate.svg" alt=""><img src="img/neepy_dance.svg" alt=""></div><h1>Move-o-Meter Expert</h1><p style="font-size:14pt">This certificate is awarded to</p><div class="line"></div>' +
-  '<p style="font-size:13pt">for finding out how our amazing bodies use energy, and that moving is good for our hearts, muscles, bones and mood!</p><p class="muted" style="margin-top:10mm">Rowett Institute, University of Aberdeen</p></div></section>';
+  '<p style="font-size:13pt">for finding out how our amazing bodies use energy, and that moving is good for our hearts, muscles, bones and mood!</p></div></section>';
 
 document.getElementById("pack").innerHTML = h;
 })();

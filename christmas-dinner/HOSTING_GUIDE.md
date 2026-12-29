@@ -36,5 +36,5 @@ Food values: McCance and Widdowson's Composition of Foods Integrated Dataset (Co
 ## Voices
 Neepy is a synthetic voice made with Piper TTS, voice p249 of the CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0).
 
-Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute.
+Created by Renata Garbellini Duft with Claude (AI), for the community.
 Dougie is an AI-generated voice, supplied by Renata Duft.

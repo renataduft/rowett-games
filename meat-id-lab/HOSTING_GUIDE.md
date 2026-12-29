@@ -25,4 +25,4 @@ All words, peptides, clues and answers are in `js/data.js`:
 A peptide in a case must be spelled exactly as in `SPECIES`, or the game cannot match it.
 After editing, open `print.html` (in the source folder) in Chrome and choose Print > Save as PDF to make a new printable pack.
 
-Designed by Renata Garbellini Duft with Claude (AI), for the Rowett Institute.
+Created by Renata Garbellini Duft with Claude (AI), for the community.
