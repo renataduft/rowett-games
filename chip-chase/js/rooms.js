@@ -8,7 +8,7 @@ function ml(met){ return (met * 3.5).toFixed(1).replace(".0", ""); }
 
 /* ================= the chase =================
    Everything here is a simple model. Oxygen use follows the speed with a short delay.
-   Above 80% of the top the "breath" runs down, faster when the work is harder. At zero, Neepy walks until it is back.
+   Above 80% of the puff limit the "breath" runs down, faster when the work is harder. At zero, Neepy walks until it is back.
    Dougie always finishes first or at the same time: the player can't lose, only choose how much Neepy puffs. */
 var PACE = {walk: {v: .55, met: 3.5}, run: {v: 1, met: RUN_MET}, sprint: {v: 1.22, met: 9}};
 async function chase(lab, o){
@@ -124,8 +124,8 @@ RUN.e.treadmill = async function(lab){
     lab.pic(pair({tread: true, hide: true, met: x.met})); fillPair({met: x.met});
     await lab.say(right ? "nPuff" : "nTalk", right ? SAY.hard : i ? SAY.talk : SAY.sing, "", [], (clean ? "You are right! " : "Not this time. ") + (right ? "Only Dougie can still chat." : "Both of them can still chat."));
   }
-  lab.pic(pair({tread: true, hide: true, showN: true, met: MAX.n, tags: false})); fillPair({met: MAX.n}); await lab.say("nPuff", LINES.e_tn[1], "", [], "The treadmill goes a little faster");
-  lab.pic(pair({tread: true, met: MAX.d, tags: false})); fillPair({met: MAX.d}); await lab.say("dStand", LINES.e_t2[1], "", [], "Dougie keeps going to a much higher speed. These tops are made up for the game.");
+  lab.pic(pair({tread: true, hide: true, showN: true, met: MAX.n, tags: false})); fillPair({met: MAX.n}); await lab.say("nPuff", LINES.e_tn[1], "", [], "Your puff limit is the most puff that you can use when you go as hard as you can. It is the red MAX line.");
+  lab.pic(pair({tread: true, met: MAX.d, tags: false})); fillPair({met: MAX.d}); await lab.say("dStand", LINES.e_t2[1], "", [], "Dougie keeps going to a much higher speed. These puff limits are made up for the game.");
 };
 /* the graph of oxygen use against speed; n = how many steps to show, k = who ("d" or "n") */
 function vo2Graph(n){
@@ -264,7 +264,7 @@ RUN.e.train = async function(lab){
     lab.pic(trainPic(before, pick[0] === "dance" ? "nDance" : tired ? "nPuff" : "nRun", tired ? "Tired: a smaller step" : "Up a little!")); await lab.wait(60, true); METER.max("mT", top); lab.beep(1);
     if (!told.rest && (rest || noRest >= 2)){ told.rest = 1; await lab.say("dStand", LINES.e_rest[1], "Next week"); }
     else if (!told.tag && pick.indexOf("tag") >= 0){ told.tag = 1; await lab.say("dStand", LINES.e_tag[1], "Next week"); }
-    else await lab.say(tired ? "nSad" : "nTalk", tired ? "So many weeks with no rest! I was tired, so my top went up only a little." : w === 5 ? "I started again, and my top is climbing back!" : rest ? "We moved and we rested. My top went up a little." : "We kept moving. My top went up a little.", w === 7 ? "See the result" : "Next week", [], "Week " + (w + 1) + " done");
+    else await lab.say(tired ? "nSad" : "nTalk", tired ? "So many weeks with no rest! I was tired, so my puff limit went up only a little." : w === 5 ? "I started again, and my puff limit is climbing back!" : rest ? "We moved and we rested. My puff limit went up a little." : "We kept moving. My puff limit went up a little.", w === 7 ? "See the result" : "Next week", [], "Week " + (w + 1) + " done");
   }
   top = Math.max(9.1, top); lab.top(+top.toFixed(2)); lab.pic(trainPic(top, "nCheer", "Eight weeks done!")); await lab.say("nCheer", SAY.up); await lab.line("e_w2"); await lab.ask("e_plan");
 };

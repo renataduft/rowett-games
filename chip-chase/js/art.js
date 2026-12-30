@@ -51,7 +51,7 @@ var METER = {
 function pct(met, max){ return Math.round(met / max * 100 + 1e-9); }
 /* the talk test in this game */
 function puffLevel(f){ return f < .5 ? 0 : f <= .8 ? 1 : f <= 1 ? 2 : 3; }
-var LEVEL_NAME = ["Easy: can sing", "Medium: can talk", "Hard: a few words", "Past the top!"], LEVEL_COL = ["#2e8b57", "#1c6f9c", "#a85a00", "#c0392b"];
+var LEVEL_NAME = ["Easy: can sing", "Medium: can talk", "Hard: a few words", "Past the limit!"], LEVEL_COL = ["#2e8b57", "#1c6f9c", "#a85a00", "#c0392b"];
 function tag(x, y, f, w){ var l = puffLevel(f); return '<rect x="' + (x - (w || 105)) + '" y="' + (y - 24) + '" width="' + (w || 105) * 2 + '" height="36" rx="18" fill="' + LEVEL_COL[l] + '"/>' + txt(x, y + 1, LEVEL_NAME[l], 21, "#fff"); }
 function bubble(x, y, t, w){ return '<g><rect x="' + (x - w / 2) + '" y="' + (y - 34) + '" width="' + w + '" height="50" rx="22" fill="#fff" stroke="#23364f" stroke-width="4"/><path d="M' + (x - 12) + ' ' + (y + 14) + 'l-8 20l28-20z" fill="#fff" stroke="#23364f" stroke-width="4"/><path d="M' + (x - 10) + ' ' + (y + 11) + 'h26v6h-26z" fill="#fff"/>' + txt(x, y, t, 22) + '</g>'; }
 function treadmill(x, y, w){ return '<g transform="translate(' + x + ' ' + y + ')"><path d="M' + (w - 44) + ' 4L' + (w - 20) + '-120h-34" stroke="#2b3a55" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect y="0" width="' + w + '" height="24" rx="12" fill="#4a5568" stroke="#1f2430" stroke-width="4"/></g>'; }

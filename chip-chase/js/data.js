@@ -9,12 +9,12 @@ var MAX = {d: 14, n: 8, t: 9.4};
 var RUN_MET = 7;
 var ROOMS = [
   {id: "chase", e: "The first chase", s: "The first chase", topic: "Catch that chip!", learn: {e: "When you use nearly all of your puff, it is hard to talk. Dougie and Neepy ran at the same speed, but it was much harder for Neepy.", s: "The same speed needs the same oxygen per kilo. It took about 50% of Dougie's maximum and about 88% of Neepy's."}},
-  {id: "treadmill", e: "Treadmill test", s: "Treadmill test", topic: "Who can still chat?", learn: {e: "Everyone has a top to their puff. Dougie's top is higher, so the same speed feels easier for Dougie.", s: "In a treadmill test the work goes up step by step. The highest oxygen use a person reaches is the VO2 max."}},
+  {id: "treadmill", e: "Treadmill test", s: "Treadmill test", topic: "Who can still chat?", learn: {e: "Everyone has a puff limit. Dougie's puff limit is higher, so the same speed feels easier for Dougie.", s: "In a treadmill test the work goes up step by step. The highest oxygen use a person reaches is the VO2 max."}},
   {id: "moves", e: "Same move", s: "Same move", topic: "Different puff", learn: {e: "The same dance can be easy for one friend and hard for another. Both of them are doing it right!", s: "The cost of an activity divided by your maximum gives the percentage you use. The cost is the same per kilo. The maximum is not."}},
   {id: "oxygen", e: "Oxygen team", s: "Oxygen team", topic: "Lungs, heart, muscles", learn: {e: "Lungs load the oxygen, the heart pumps the blood and the muscles use the oxygen. When you go flat out, it is often the heart that sets the limit.", s: "Oxygen use = blood pumped × oxygen taken from it. Training can raise the stroke volume, so each beat moves more oxygen."}},
-  {id: "train", e: "Train Neepy", s: "Two ways to train", topic: "Eight weeks", topicS: "Short or long?", learn: {e: "Moving, playing and resting made Neepy's top go up. A week off made it slip a little, and then it climbed again.", s: "Short, hard sessions and longer, steady ones can both raise the maximum. The gain is different for each person."}},
-  {id: "again", e: "The second chase", s: "The second chase", topic: "Same beach, same chip", learn: {e: "The run was the same, but Neepy had changed. A higher top means that the same run feels easier.", s: "The race still needs 24.5 mL/kg/min. With a higher maximum, that is about 74% and not 88%."}},
-  {id: "quiz", e: "Puff quiz", s: "Final quiz", topic: "What did you find out?", learn: {e: "The top of your puff has a science name: VO2 max. It means the most oxygen that your body can use when you work as hard as you can.", s: "People with a higher VO2 max tend to have healthier hearts and to live longer. This is a link, not a promise."}}
+  {id: "train", e: "Train Neepy", s: "Two ways to train", topic: "Eight weeks", topicS: "Short or long?", learn: {e: "Moving, playing and resting made Neepy's puff limit go up. A week off made it slip a little, and then it climbed again.", s: "Short, hard sessions and longer, steady ones can both raise the maximum. The gain is different for each person."}},
+  {id: "again", e: "The second chase", s: "The second chase", topic: "Same beach, same chip", learn: {e: "The run was the same, but Neepy had changed. A higher puff limit means that the same run feels easier.", s: "The race still needs 24.5 mL/kg/min. With a higher maximum, that is about 74% and not 88%."}},
+  {id: "quiz", e: "Puff quiz", s: "Final quiz", topic: "What did you find out?", learn: {e: "Your puff limit has a science name: VO2 max. It means the most oxygen that your body can use when you work as hard as you can.", s: "People with a higher VO2 max tend to have healthier hearts and to live longer. This is a link, not a promise."}}
 ];
 var W = {
   oxygen: {w: "Oxygen", who: "dStand", pic: "oxygen", t: "Oxygen is a gas in the air. You can't see it, but your body needs it all the time."},
@@ -41,21 +41,21 @@ var LINES = {
   e_c1b: ["dChip", "I always win the first race. That's how this story starts! Now let's find out why I can still chat."],
   e_talk: ["dStand", "Here's a clever trick. If you can sing, it's easy. If you can talk but not sing, it's medium. If you can only say a few words, it's hard."],
   e_t1: ["dStand", "Same treadmill, same speed. Before each step, make a guess. Who can still chat?"],
-  e_t2: ["dStand", "Look at the top of each meter. Mine is higher, so the same speed feels easier for me."],
-  e_tn: ["nPuff", "That's my top!"],
+  e_t2: ["dStand", "Look at the red line on each meter. That's our puff limit. Mine is higher, so the same speed feels easier for me."],
+  e_tn: ["nPuff", "That's my puff limit!"],
   e_m1: ["dStand", "Pick an activity. We both do the same thing, but our puff is different. Watch the meters!"],
-  e_skip: ["dStand", "Skipping is very hard work. It takes Neepy past the top, so it can only last for a moment."],
+  e_skip: ["dStand", "Skipping is very hard work. It takes Neepy past the puff limit, so it can only last for a moment."],
   e_o1: ["dStand", "Time to move some oxygen! Tap the lungs, then the heart, then the muscles."],
   e_o2: ["dStand", "What a team! Lungs, blood and muscles all help. And when you go flat out, it's often the heart that sets the limit."],
   e_w1: ["dStand", "Now you're the coach. You have eight weeks. Mix games, dancing, stairs, fast walking and rest."],
   e_tag: ["dStand", "Tag is full of bursts. You run, stop, jump and run again. That gets your heart pumping!"],
   e_rest: ["dStand", "Rest days are part of the plan. The body needs them to recover and get stronger."],
   e_off: ["dStand", "A week off? No problem. Puff slips back slowly, and it climbs again when you start moving."],
-  e_w2: ["dStand", "Look at that! Neepy's top has moved up, a little bit every week."],
+  e_w2: ["dStand", "Look at that! Neepy's puff limit has moved up, a little bit every week."],
   e_c2: ["dStand", "Same beach, same chip, same speed. Let's see what is different this time."],
   e_c2n: ["nChip", "I got the chip! Want to share it?"],
   e_c2b: ["dStand", "I can still go faster, but that's not the point. Look how far Neepy has come!"],
-  e_name: ["dStand", "Scientists have a name for the top of your puff. They call it VO2 max. Now you know what it means!"],
+  e_name: ["dStand", "Scientists have a name for your puff limit. They call it VO2 max. Now you know what it means!"],
   s_c1: ["dStand", "The same chase, but now with numbers. Watch how much of the maximum each of us is using."],
   s_c1b: ["dChip", "I finish first here, whatever you do. The question is why the same speed costs Neepy so much more."],
   s_nums: ["dStand", "Our numbers are invented for this game. My maximum is forty-nine, and Neepy starts at twenty-eight."],
@@ -81,14 +81,14 @@ var LINES = {
 };
 /* short lines that Neepy says in the pictures */
 var SAY = {chip: "My chip! Come back here!", rest: "Phew! I need to walk for a bit. That's okay.", puddle: "Jump over the puddle!", bench: "Watch out for the bench!", far: "I went as far as I could!", sing: "I can sing! This is easy.", talk: "I can talk, but I can't sing.", hard: "Too... hard... to... chat!", both: "Look, I'm running and I'm talking!",
-  ready: "Ready when you are! Turn it up!", who: "Who can still chat? Tap your guess.", breathe: "Breathe in! The lungs load the oxygen.", pump: "Go on, heart! Pump!", move: "The muscles have it. Now I can move!", tired: "I'm a bit tired today. Can we have a rest?", fresh: "I feel ready to go again!", up: "My top went up!"};
+  ready: "Ready when you are! Turn it up!", who: "Who can still chat? Tap your guess.", breathe: "Breathe in! The lungs load the oxygen.", pump: "Go on, heart! Pump!", move: "The muscles have it. Now I can move!", tired: "I'm a bit tired today. Can we have a rest?", fresh: "I feel ready to go again!", up: "My puff limit went up!"};
 var MOVES = [
   {id: "walk", name: "Fast walk", met: 4.8, say: "A fast walk. Lovely fresh air!"},
   {id: "dance", name: "Ceilidh dancing", met: 5, say: "Ceilidh dancing! My favourite!"},
   {id: "ball", name: "Football", met: 7, say: "Football! Pass it to me!"},
   {id: "skip", name: "Skipping", met: 11, say: "Skipping! Hop, hop, hop!"}
 ];
-/* the talk test in this game: under 50% of the top = easy, 50 to 80% = medium, more = hard */
+/* the talk test in this game: under 50% of the puff limit = easy, 50 to 80% = medium, more = hard */
 var STEPS = [{name: "a gentle walk", met: 3}, {name: "a fast walk", met: 4.8}, {name: "a jog", met: 7}];
 var CARDS = [
   {id: "tag", name: "Tag", say: "Tag! You're it!"},
@@ -101,8 +101,8 @@ var CARDS = [
 var QUESTIONS = {
   e_chase: {q: "Dougie and Neepy ran at the same speed. What was different?", o: [["Neepy used much more puff", ""], ["Neepy did not try hard enough", "Neepy tried very hard! Look at the meters again."], ["Dougie found an easier path", "It was the same beach and the same speed."]], ok: "Yes! The run was the same, but it took nearly all of Neepy's puff."},
   e_wait: {q: "When Neepy went flat out, where did the oxygen have to wait?", o: [["At the heart, before the pump", ""], ["At the muscles", "The muscles were asking for more! Think about where you had to tap again and again."], ["Nowhere", "Look at the bubbles. One place needed many more taps."]], ok: "Yes! In this game the oxygen waited at the heart. In real life, the heart is often the limit too, but lungs, blood and muscles also matter."},
-  e_plan: {q: "What helped Neepy's top to go up?", o: [["Moving often, with some rest", ""], ["Never resting", "With no rest, Neepy got tired and the top went up less."], ["One very hard day, then nothing", "The top moved a little bit every week, not all in one day."]], ok: "Yes! Keep moving, mix it up and rest too."},
-  e_same: {q: "The run was the same. Why did it feel easier?", o: [["Neepy's top is higher now", ""], ["Neepy ran more slowly", "The speed was the same. Look at the red MAX line."], ["The beach got shorter", "It was the same beach!"]], ok: "Yes! The same run now takes a smaller part of Neepy's puff."},
+  e_plan: {q: "What helped Neepy's puff limit to go up?", o: [["Moving often, with some rest", ""], ["Never resting", "With no rest, Neepy got tired and the puff limit went up less."], ["One very hard day, then nothing", "The puff limit moved a little bit every week, not all in one day."]], ok: "Yes! Keep moving, mix it up and rest too."},
+  e_same: {q: "The run was the same. Why did it feel easier?", o: [["Neepy's puff limit is higher now", ""], ["Neepy ran more slowly", "The speed was the same. Look at the red MAX line."], ["The beach got shorter", "It was the same beach!"]], ok: "Yes! The same run now takes a smaller part of Neepy's puff."},
   s_pct: {q: "The run needs 24.5 mL/kg/min. Neepy's maximum is 28. How much of the maximum is that?", o: [["About 88%", ""], ["About 50%", "That is Dougie: 24.5 ÷ 49. Try 24.5 ÷ 28."], ["About 114%", "That is 28 ÷ 24.5. Turn it around."]], ok: "24.5 ÷ 28 = 0.875, so about 88%. For Dougie, 24.5 ÷ 49 is only 50%."},
   s_plateau: {q: "On the graph, how can you see that Neepy has reached the maximum?", o: [["The line goes flat while the speed still goes up", ""], ["The line starts to rise", "It rises all the way at first. Look at the end of the line."], ["The line goes back to zero", "Oxygen use does not drop to zero. Look at the end of the line."]], ok: "Yes. The speed goes up, but oxygen use does not. In real tests, not everybody shows a clear flat part."},
   s_sv: {q: "In this model, which part went up with training?", o: [["How much blood the heart pumps in one beat", ""], ["The highest heart rate", "The highest heart rate stayed at 200. Which slider did you unlock?"], ["The amount of oxygen in the air", "The air stays the same: about 21% oxygen."]], ok: "Yes: the stroke volume. More blood in each beat means more oxygen for the muscles."},
@@ -113,7 +113,7 @@ var QUESTIONS = {
 var QUIZ = {
   e: [
     {q: "What does it mean if you can talk, but you can't sing?", o: [["You are working at a medium level", ""], ["You are resting", "When you rest, you can sing a whole song!"], ["You are going flat out", "When you go flat out, you can only say a few words."]], ok: "Yes! Talking but not singing is about medium. The talk trick is a rough guide, and it is a bit different for each person."},
-    {q: "Dougie and I run at the same speed. Why does it feel harder for me?", o: [["My top is lower, so the run takes more of my puff", ""], ["I did not try", "No! Neepy tried very hard. Everyone has a different top."], ["The run is longer for me", "It is the same run."]], ok: "Yes! The same run takes a bigger part of Neepy's puff."},
+    {q: "Dougie and I run at the same speed. Why does it feel harder for me?", o: [["My puff limit is lower, so the run takes more of my puff", ""], ["I did not try", "No! Neepy tried very hard. Everyone has a different puff limit."], ["The run is longer for me", "It is the same run."]], ok: "Yes! The same run takes a bigger part of Neepy's puff."},
     {q: "Which one pumps the oxygen around your body?", o: [["The heart", ""], ["The lungs", "The lungs load the oxygen. Who pumps it?"], ["The muscles", "The muscles use the oxygen. Who pumps it?"]], ok: "Yes! The heart pumps the blood, and the blood carries the oxygen."},
     {q: "What helps your puff to grow?", o: [["Moving often, in ways that you enjoy", ""], ["Holding your breath", "Holding your breath does not train your puff, and it can be dangerous."], ["Only sport in a team", "Sport is great, and so are dancing, stairs, walking and tag."]], ok: "Yes! Games, dancing, stairs, walking: anything that makes you puff can help."},
     {q: "I had a week off. What should I do now?", o: [["Just start again", ""], ["Give up", "No need! Puff slips back slowly, and it climbs again."], ["Do two weeks of hard work in one day", "That is too much at once. Start gently."]], ok: "Yes! Start gently and your puff climbs again."}
