@@ -24,7 +24,7 @@ To embed it in another page:
 Add `#explorer` or `#scientist` to the address to open a level, or for example `#explorer-train` to open a stop. Stop names: chase, treadmill, moves, oxygen, train, again, quiz.
 
 ## Controls
-The race works with the buttons on the screen or with the keyboard: left and right arrows change the speed, and the up arrow or the space bar jumps. "Skip to the finish" goes on without the race.
+The race works with the buttons on the screen or with the keyboard: left and right arrows change the speed, and the up arrow or the space bar jumps. On a touch screen, tap anywhere on the picture to jump. The race waits at the first puddle until the player jumps. "Skip to the finish" goes on without the race.
 
 ## Voices
 The recorded lines are in `js/voices.js` and `js/voices-scientist.js`. A clip is found by its words, so if you change a line, it needs a new recording. If a line has no recording, the game carries on without it. The recordings of Dougie and Neepy were supplied by Renata Garbellini Duft.

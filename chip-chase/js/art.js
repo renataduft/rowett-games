@@ -36,7 +36,7 @@ var BENCH = '<path d="M-34 0V-22M34 0V-22" stroke="#4a5568" stroke-width="8"/><r
 /* ---------- Puff-o-Meter: one scale for everybody. The tube is 300 high = 15 METs. set() moves the filling and the red MAX line. ---------- */
 var TUBE = 300, FULL = 15;
 function meter(id, name, max, hide, old){
-  return '<g id="' + id + '"><clipPath id="' + id + 'c"><rect x="-34" y="' + (-TUBE - 4) + '" width="68" height="' + (TUBE + 8) + '" rx="34"/></clipPath><rect x="-40" y="' + (-TUBE - 10) + '" width="80" height="' + (TUBE + 20) + '" rx="40" fill="#fff" stroke="#23364f" stroke-width="7"/><g clip-path="url(#' + id + 'c)"><rect class="mf" x="-34" y="0" width="68" height="' + (TUBE + 10) + '" fill="' + BLUE + '"/></g>' +
+  return '<g id="' + id + '"><pattern id="' + id + 'h" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#fff3d6"/><rect width="8" height="16" fill="#e08a1e"/></pattern><clipPath id="' + id + 'c"><rect x="-34" y="' + (-TUBE - 4) + '" width="68" height="' + (TUBE + 8) + '" rx="34"/></clipPath><rect x="-40" y="' + (-TUBE - 10) + '" width="80" height="' + (TUBE + 20) + '" rx="40" fill="#fff" stroke="#23364f" stroke-width="7"/><g clip-path="url(#' + id + 'c)"><rect class="mf" x="-34" y="0" width="68" height="' + (TUBE + 10) + '" fill="' + BLUE + '"/><rect class="mx" x="-34" y="0" width="68" height="0" fill="url(#' + id + 'h)"/></g>' +
     (old ? '<path d="M-52 ' + (-old / FULL * TUBE) + 'H52" stroke="#5f7284" stroke-width="5" stroke-dasharray="9 7"/>' : "") +
     '<g class="mm"' + (hide ? ' style="display:none"' : "") + ' transform="translate(0 ' + (-(max || 0) / FULL * TUBE) + ')"><path d="M-52 0H52" stroke="' + RED + '" stroke-width="7"/><rect x="50" y="-18" width="66" height="36" rx="9" fill="' + RED + '"/>' + txt(83, 9, "MAX", 24, "#fff") + '</g>' + txt(0, 46, name || "", 25) + '<text class="sv mp" x="0" y="-' + (TUBE + 24) + '" font-size="27" text-anchor="middle" fill="' + INK + '"></text></g>';
 }
@@ -44,12 +44,14 @@ var METER = {
   fill: function(id, met){ var f = document.querySelector("#" + id + " .mf"); if (f){ f.style.transition = "none"; f.setAttribute("y", (-Math.min(met, FULL + .3) / FULL * TUBE).toFixed(1)); } },
   slow: function(id, met){ var f = document.querySelector("#" + id + " .mf"); if (f){ f.style.transition = "y 1s"; f.style.y = (-Math.min(met, FULL + .3) / FULL * TUBE).toFixed(1) + "px"; f.setAttribute("y", (-Math.min(met, FULL + .3) / FULL * TUBE).toFixed(1)); } },
   max: function(id, met){ var m = document.querySelector("#" + id + " .mm"); if (m){ m.style.display = ""; m.setAttribute("transform", "translate(0 " + (-met / FULL * TUBE).toFixed(1) + ")"); } },
+  /* work above the maximum: striped, because it is not oxygen use */
+  over: function(id, max, met){ var r = document.querySelector("#" + id + " .mx"); if (r){ var h = Math.max(0, Math.min(met, FULL) - max) / FULL * TUBE; r.setAttribute("y", (-max / FULL * TUBE - h).toFixed(1)); r.setAttribute("height", h.toFixed(1)); } },
   text: function(id, t){ var p = document.querySelector("#" + id + " .mp"); if (p && p.textContent !== t) p.textContent = t; }
 };
 function pct(met, max){ return Math.round(met / max * 100 + 1e-9); }
 /* the talk test in this game */
 function puffLevel(f){ return f < .5 ? 0 : f <= .8 ? 1 : f <= 1 ? 2 : 3; }
-var LEVEL_NAME = ["Easy: can sing", "Medium: can talk", "Hard: a few words", "Past the top!"], LEVEL_COL = ["#2e8b57", "#1c6f9c", "#a85a00", "#c0392b"];
+var LEVEL_NAME = ["Easy: can sing", "Medium: can talk", "Hard: a few words", "Past the limit!"], LEVEL_COL = ["#2e8b57", "#1c6f9c", "#a85a00", "#c0392b"];
 function tag(x, y, f, w){ var l = puffLevel(f); return '<rect x="' + (x - (w || 105)) + '" y="' + (y - 24) + '" width="' + (w || 105) * 2 + '" height="36" rx="18" fill="' + LEVEL_COL[l] + '"/>' + txt(x, y + 1, LEVEL_NAME[l], 21, "#fff"); }
 function bubble(x, y, t, w){ return '<g><rect x="' + (x - w / 2) + '" y="' + (y - 34) + '" width="' + w + '" height="50" rx="22" fill="#fff" stroke="#23364f" stroke-width="4"/><path d="M' + (x - 12) + ' ' + (y + 14) + 'l-8 20l28-20z" fill="#fff" stroke="#23364f" stroke-width="4"/><path d="M' + (x - 10) + ' ' + (y + 11) + 'h26v6h-26z" fill="#fff"/>' + txt(x, y, t, 22) + '</g>'; }
 function treadmill(x, y, w){ return '<g transform="translate(' + x + ' ' + y + ')"><path d="M' + (w - 44) + ' 4L' + (w - 20) + '-120h-34" stroke="#2b3a55" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect y="0" width="' + w + '" height="24" rx="12" fill="#4a5568" stroke="#1f2430" stroke-width="4"/></g>'; }
@@ -62,12 +64,13 @@ function pair(o){
   if (o.id === "dance") s += at(50, 130, note(), .8, "float") + at(500, 130, note(), .8, "float");
   s += '<g class="' + hop + '">' + body(dk, 30, g - 200, 220, run) + (hop ? '<path d="M46 ' + (g - 90) + 'Q140 ' + (g + 60) + ' 234 ' + (g - 90) + '" stroke="' + RED + '" stroke-width="6" fill="none"/>' : "") + '</g>';
   s += '<g class="' + (stop ? "" : hop) + '">' + body(nk, 480, g - 200, 220, stop ? "" : run) + (hop && !stop ? '<path d="M496 ' + (g - 90) + 'Q590 ' + (g + 60) + ' 684 ' + (g - 90) + '" stroke="' + RED + '" stroke-width="6" fill="none"/>' : "") + '</g>';
-  if (n > .8 && o.met) s += at(700, 170, CLOUD, .5, "float") + at(735, 120, CLOUD, .35, "float");
+  if (n > .8 && o.past) s += txt(716, 128, "extra energy,", 22, "#8a4300", "end") + txt(716, 153, "without oxygen", 22, "#8a4300", "end");
+  else if (n > .8 && o.met) s += at(700, 170, CLOUD, .5, "float") + at(735, 120, CLOUD, .35, "float");
   s += '<g transform="translate(328 385) scale(.98)">' + meter("mD", "Dougie", MAX.d, o.hide) + '</g><g transform="translate(768 385) scale(.98)">' + meter("mN", "Neepy", o.top || MAX.n, o.hide && !o.showN) + '</g>';
   if (o.met && o.tags !== false) s += tag(150, 52, d) + tag(592, 52, n);
   return pic(900, 480, s, o.label || "Dougie and Neepy side by side with their Puff-o-Meters");
 }
-function fillPair(o){ METER.slow("mD", o.met); METER.slow("mN", o.past ? o.met : Math.min(o.met, o.top || MAX.n)); }
+function fillPair(o){ METER.slow("mD", o.met); METER.slow("mN", Math.min(o.met, o.top || MAX.n)); if (o.past) METER.over("mN", o.top || MAX.n, o.met); }
 
 /* small pictures for the activities */
 function moveIcon(id){

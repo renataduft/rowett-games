@@ -78,11 +78,11 @@ function openHub(){
   var R = rooms(), n = doneCount(), next = R.filter(function(r){ return !stars[level][r.id]; })[0], all = n === R.length, chips = 3 + starSum();
   show("sHub", LEVELS[level].name);
   go(SLUG[level]);
-  var line = HUB[level][all ? 2 : n ? 1 : 0], who = n ? "dStand" : "nTalk";
-  $("hubTop").innerHTML = '<div class="hub-cell">' + conePic(chips) + '<p><b>' + chips + '</b> chips in your cone</p></div>' + speech(who, line);
+  var line = HUB[level][all ? 2 : n ? 1 : 0], who = n ? "dStand" : "nTalk"; if (n && !all) line = "Tap the stop that you want to play.";   /* "Nice work!" is said once, at the end of the stop */
+  $("hubTop").innerHTML = '<div class="hub-cell">' + conePic(chips) + '<p><b>' + chips + '</b> chips in your cone</p></div>' + talkBox(who, line);
   wireEar($("hubTop"), line);
   $("doors").className = "doors n" + (R.length + 1);
-  $("doors").innerHTML = R.map(function(r){ return '<button class="door' + (r === next ? " next" : "") + '" data-r="' + r.id + '">' + icon(r.id) + '<b>' + r[level] + '</b><span>' + r.topic + '</span>' + starRow(stars[level][r.id] || 0) + '</button>'; }).join("") +
+  $("doors").innerHTML = R.map(function(r){ return '<button class="door' + (r === next ? " next" : "") + '" data-r="' + r.id + '">' + icon(r.id) + '<b>' + r[level] + '</b><span>' + (level === "s" && r.topicS || r.topic) + '</span>' + starRow(stars[level][r.id] || 0) + '</button>'; }).join("") +
     '<button class="door badge-door' + (all ? " next" : "") + '" id="doBadge"' + (all ? "" : " disabled") + '><svg viewBox="0 -6 120 106" aria-hidden="true"><path d="M44 54L30 98l18-8 12 14 8-40zM76 54l14 44-18-8-12 14-8-40z" fill="#e0427a"/><circle cx="60" cy="42" r="34" fill="#ffcf33" stroke="#a87b00" stroke-width="5"/>' + at(60, 42, shapeSvg("star", "#fff", "#a87b00")) + '</svg><b>My badge</b><span>' + (all ? "Ready!" : R.length - n + " more to go") + '</span></button>';
   document.querySelectorAll(".door[data-r]").forEach(function(b){ b.onclick = function(){ startRoom(b.dataset.r); }; });
   $("doBadge").onclick = function(){ openBadge(); };
@@ -90,20 +90,26 @@ function openHub(){
 }
 var EAR = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function speech(who, text){ return '<div class="speech' + (who ? "" : " nopic") + '">' + (who ? face(who) : "") + '<div class="bubble"><p>' + esc(text) + '</p><button class="ear" aria-label="Read aloud">' + EAR + '</button></div></div>'; }
+/* a character has a speech bubble only when there is a recording. Other text is a plain card, so that nobody looks mute. */
+function talkBox(who, text){
+  if (VOICES.said(text).length) return speech(who, text);
+  return '<div class="speech nopic info' + (who === "nCheer" ? " good" : "") + '"><div class="bubble"><p>' + esc(text) + '</p><button class="ear" aria-label="Read aloud">' + EAR + '</button></div></div>';
+}
 function wireEar(box, text){ var e = box.querySelector(".ear"); e.classList.toggle("ready", VOICES.said(text).length > 0); e.onclick = function(){ read(text); }; }
 
 /* every word to know in this level, on one page */
 function openWords(){
   show("sWords", "Words to know"); var seen = {}, L = [];
   rooms().forEach(function(r){ WORDS[level][r.id].forEach(function(x){ if (!seen[x.w]){ seen[x.w] = 1; L.push(x); } }); });
-  $("wordList").innerHTML = L.map(function(x){ return '<div class="word">' + wordPic(x.pic) + '<h3>' + esc(x.w) + '</h3><p>' + esc(x.t) + '</p><button class="ear" aria-label="Read aloud: ' + esc(x.w) + '">' + EAR + '</button></div>'; }).join("");
+  $("wordList").innerHTML = L.map(function(x){ return '<div class="word">' + wordPic(x.pic) + '<h3>' + esc(x.w) + '</h3><p>' + esc(x.t) + '</p><button class="ear" aria-label="Read aloud: ' + x.w.replace("VO2", "VO₂") + '">' + EAR + '</button></div>'; }).join("");
   [].forEach.call($("wordList").children, function(d, i){ wireEar(d, L[i].t); });
 }
 
 /* ---------- the helpers ---------- */
 function calm(){ return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
+function kept(){ try { return JSON.parse(localStorage.getItem("chipChaseQuiz")) || {}; } catch(e){ return {}; } }
 function makeLab(){
-  var me = token, right = 0, total = 0;
+  var me = token, right = 0, total = 0, me_who = "";
   var lab = {
     beep: beep, calm: calm,
     alive: function(){ return token === me; },
@@ -119,7 +125,7 @@ function makeLab(){
     /* a short hint under the buttons; it is also spoken if there is a recording */
     tell: function(text, quiet){ var h = $("qHint"); if (h) h.textContent = text; if (!quiet && text) VOICES.play(VOICES.said(text)); },
     panel: function(who, text, html){
-      hush(); $("side").innerHTML = speech(who, text) + (html ? '<div class="controls">' + html + '</div>' : ""); wireEar($("side"), text);
+      hush(); $("side").classList.remove("race"); me_who = who; $("side").innerHTML = talkBox(who, text) + (html ? '<div class="controls">' + html + '</div>' : ""); wireEar($("side"), text);
       VOICES.play(VOICES.said(text)); if (window.innerWidth < 900) window.scrollTo(0, 0);
       return $("side");
     },
@@ -127,7 +133,7 @@ function makeLab(){
     say: function(who, text, btn, react, note){
       lab.panel(who, text, '<div class="row-btns"><button class="big-btn" id="nextBtn">' + (btn || "Next") + ' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>');
       VOICES.play([VOICES.any(react || [])].concat(VOICES.said(text)));
-      if (note) $("side").querySelector(".bubble").insertAdjacentHTML("afterbegin", '<span class="tagp">' + esc(note) + '</span>');
+      if (note) $("side").querySelector(VOICES.said(text).length ? ".controls" : ".bubble").insertAdjacentHTML("afterbegin", '<span class="tagp">' + esc(note) + '</span>');
       $("nextBtn").focus({preventScroll: true});
       return lab.until(function(done){ $("nextBtn").onclick = function(){ done(); }; });
     },
@@ -141,7 +147,12 @@ function makeLab(){
         if (await lab.until(function(done){ $("nextBtn").onclick = function(){ done(); }; if (!last) $("skipBtn").onclick = function(){ done("skip"); }; })) break;
       }
     },
-    line: function(key, btn){ return lab.say(LINES[key][0], LINES[key][1], btn); },
+    /* new words in the speech bubble while the buttons stay; spoken if there is a recording */
+    bubble: function(text, quiet){ var p = $("side").querySelector(".bubble p"); if (!p || p.textContent === text) return; $("side").querySelector(".speech").outerHTML = talkBox(me_who, text); wireEar($("side"), text); if (!quiet){ hush(); VOICES.play(VOICES.said(text)); } },
+    /* the quiz remembers where the player was, also after a reload */
+    keep: function(i){ var k = kept(); if (i === null) delete k[level]; else k[level] = {i: i, right: right, total: total}; try { localStorage.setItem("chipChaseQuiz", JSON.stringify(k)); } catch(e){} },
+    resume: function(){ var k = kept()[level]; if (!k) return 0; right = k.right; total = k.total; return k.i; },
+    line: function(key, btn, note){ return note ? lab.say(LINES[key][0], LINES[key][1], btn, [], note) : lab.say(LINES[key][0], LINES[key][1], btn); },
     /* a named line together with your own buttons */
     show: function(key, html){ return lab.panel(LINES[key][0], LINES[key][1], html); },
     /* after: changes the picture once the answer is right */
@@ -173,10 +184,10 @@ async function startRoom(id){
   var x = lab.result(), n = rate(x.right, x.total), before = starSum();
   if (!(stars[level][id] >= n)){ stars[level][id] = n; save(); }
   var more = starSum() - before, allNow = doneCount() === rooms().length;
-  show("sDone", r[level]); beep(1); VOICES.play(VOICES.said("Nice work! Choose the next stop."));
-  $("donePanel").innerHTML = '<div class="done-top">' + face("nDance", 1) + '<div><h2>Stop done!</h2>' + starRow(n) + (x.total ? '<p>You got ' + x.right + ' of ' + x.total + ' right first time.</p>' : "") + (more > 0 ? '<p class="plus">+' + more + (more === 1 ? ' chip' : ' chips') + ' for your cone</p>' : "") + '</div>' + face("dWave", 1) + '</div>' +
+  show("sDone", r[level]); beep(1); if (!allNow) VOICES.play(VOICES.said(HUB[level][1]));
+  $("donePanel").innerHTML = '<div class="done-top">' + face("nDance", 1) + '<div><h2>Stop done!</h2>' + (allNow ? "" : '<p>' + HUB[level][1] + '</p>') + starRow(n) + (x.total ? '<p>You got ' + x.right + ' of ' + x.total + ' right first time.</p>' : "") + (more > 0 ? '<p class="plus">+' + more + (more === 1 ? ' chip' : ' chips') + ' for your cone</p>' : "") + '</div>' + face("dWave", 1) + '</div>' +
     '<div class="notebook"><h3>' + (level === "e" ? "We found out" : "The big idea") + '</h3><p>' + esc(r.learn[level]) + '</p></div>' +
-    (x.total > 1 ? '<p class="how-stars"><b>How stars work:</b> they count what you get right on the first try. 3 stars: 8 out of 10 or more. 2 stars: at least half. 1 star: you finished the stop. Play again to win more.</p>' : "") +
+    '<p class="how-stars"><b>How stars work:</b> ' + (x.total > 1 ? "they count what you get right on the first try. 3 stars: 8 out of 10 or more. 2 stars: at least half. 1 star: you finished the stop." : "this stop has only one question. 3 stars: right on the first try. 2 stars: you finished the stop.") + ' Play again to win more.</p>'  +
     '<div class="row-btns"><button class="big-btn" id="dNext">' + (allNow && !all ? "Get my badge" : "Back to all the stops") + '</button><button class="big-btn alt" id="dAgain">Play again</button></div>';
   $("dNext").onclick = allNow && !all ? function(){ openBadge(true); } : openHub; $("dAgain").onclick = function(){ startRoom(id); };
 }
@@ -188,7 +199,7 @@ function badgeSvg(name){
 function openBadge(fresh){
   show("sBadge", "Your badge"); if (fresh){ beep(1); VOICES.play(VOICES.said(HUB[level][2])); }
   $("bTitle").textContent = "You are a " + LEVELS[level].name + "!";
-  $("bText").textContent = BADGE[level];
+  $("bText").textContent = BADGE[level] + (starSum() < rooms().length * 3 ? " Your stars count the answers that you got right on the first try. Play a stop again to win more." : "");
   $("badge").innerHTML = badgeSvg($("bName").value.trim());
 }
 $("bName").oninput = function(){ $("badge").innerHTML = badgeSvg(this.value.trim()); };

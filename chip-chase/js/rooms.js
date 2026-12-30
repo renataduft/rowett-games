@@ -8,25 +8,37 @@ function ml(met){ return (met * 3.5).toFixed(1).replace(".0", ""); }
 
 /* ================= the chase =================
    Everything here is a simple model. Oxygen use follows the speed with a short delay.
-   Above 80% of the top the "breath" runs down, faster when the work is harder. At zero, Neepy walks until it is back.
+   Above 80% of the puff limit the "breath" runs down, faster when the work is harder. At zero, Neepy walks until it is back.
    Dougie always finishes first or at the same time: the player can't lose, only choose how much Neepy puffs. */
 var PACE = {walk: {v: .55, met: 3.5}, run: {v: 1, met: RUN_MET}, sprint: {v: 1.22, met: 9}};
-function chase(lab, o){
+async function chase(lab, o){
   var W = 900, H = 480, G = H - 34, LEN = 30, PX = 6600, top = o.top, last = o.last, sci = o.sci;
-  var S = {p: 0, d: 0, e: 1.2, breath: 1, pace: "run", rest: false, y: 0, vy: 0, slow: 0, peak: 0, t: 0, over: false};
-  var things = [.1, .23, .36, .5, .63, .76, .88].map(function(p, i){ return {p: p, k: i % 2 ? "bench" : "puddle", hit: false, told: false}; });
-  lab.pic(pic(W, H, beach(960, H) + things.map(function(t, i){ return '<g id="th' + i + '" style="display:none">' + (t.k === "bench" ? BENCH : PUDDLE) + '</g>'; }).join("") +
-    '<g id="chp">' + CHIP + '</g><g id="cD">' + body("dRun", 0, 0, 190, "run", "") + '</g><g id="cN"><g id="n1">' + body("nReach", 0, 0, 200, "run") + '</g><g id="n2" style="display:none">' + body("nHard", 0, 0, 200, "run") + '</g><g id="n3" style="display:none">' + body("nPuff", 0, 0, 200, "run slow") + '</g></g><g id="pf"></g><g id="sb"></g>' +
+  var S = {p: 0, d: 0, e: 1.2, breath: 1, pace: "run", rest: false, y: 0, vy: 0, slow: 0, peak: 0, t: 0, over: false, buf: 0, wait: false, learnt: !!o.last};   /* wait: the race stops at the first puddle until the player jumps */
+  var things = [.14, .32, .5, .68, .86].map(function(p, i){ return {p: p, k: i % 2 ? "bench" : "puddle", hit: false, told: false}; });
+  lab.pic(pic(W, H, beach(960, H) +
+    '<g id="chp">' + CHIP + '</g><g id="cD">' + body("dRun", 0, 0, 190, "run", "") + '</g>' + things.map(function(t, i){ return '<g id="th' + i + '" style="display:none">' + (t.k === "bench" ? BENCH : PUDDLE) + '</g>'; }).join("") + '<g id="cN"><g id="n1">' + body("nReach", 0, 0, 200, "run") + '</g><g id="n2" style="display:none">' + body("nHard", 0, 0, 200, "run") + '</g><g id="n3" style="display:none">' + body("nPuff", 0, 0, 200, "run slow") + '</g></g><g id="cue" style="display:none"><g class="bobcue"><rect x="-62" y="-150" width="124" height="54" rx="27" fill="#ffd23f" stroke="#23364f" stroke-width="5"/>' + txt(0, -113, "JUMP!", 30) + '<path d="M-16-84h32L0-58z" fill="#ffd23f" stroke="#23364f" stroke-width="5" stroke-linejoin="round"/></g></g><g id="pf"></g><g id="sb"></g>' +
     '<rect x="250" y="19" width="440" height="16" rx="11" fill="#fff" stroke="#23364f" stroke-width="4"/><g id="mkD"><circle cy="14" r="14" fill="#1d6f6b" stroke="#fff" stroke-width="4"/>' + txt(0, 21, "D", 19, "#fff") + '</g><g id="mkN"><circle cy="40" r="14" fill="#8a5a9e" stroke="#fff" stroke-width="4"/>' + txt(0, 47, "N", 19, "#fff") + '</g>' + at(700, 27, CHIP, .3) +
-    '<g transform="translate(64 ' + (sci ? 300 : 280) + ') scale(.78)">' + meter("mc", "", top, false, last ? MAX.n : 0) + '</g>', "Neepy and Dougie run along the beach. A meter shows how much puff Neepy is using."));
-  lab.panel("nTalk", SAY[last ? "both" : "chip"], '<div class="pads"><button class="pad" data-p="walk">Walk</button><button class="pad" data-p="run">Run</button><button class="pad" data-p="sprint">Sprint</button><button class="pad jump" id="jump">Jump!</button></div><p class="hint" id="qHint" aria-live="polite">' + "Choose Neepy's speed. Jump over the puddles and benches." + '</p><button class="link-btn" id="skipRace">Skip to the finish</button>');
+    '<g transform="translate(64 ' + (sci ? 300 : 280) + ') scale(.78)">' + meter("mc", "", top, false, last ? MAX.n : 0) + '</g>' + (sci ? txt(92, 47, "mL/kg/min", 20, INK, "start") : "") + '<g id="xtra" style="display:none">' + txt(104, 108, "extra energy,", 21, "#8a4300", "start") + txt(104, 132, "without oxygen", 21, "#8a4300", "start") + '</g>', "Neepy and Dougie run along the beach. A meter shows how much puff Neepy is using."));
+  draw(0);
+  /* the controls are explained before the race starts */
+  lab.panel("nTalk", last ? "The controls are the same as before." : "Neepy does the running. You do the jumping!", '<ul class="howto"><li><b>Jump:</b> tap or click anywhere on the picture. Do it when you see the yellow JUMP! sign.</li><li><b>Speed:</b> choose Walk, Run or Sprint, and watch the meter.</li></ul><p class="keys">Keys: <b>space</b> to jump, <b>←</b> slower, <b>→</b> faster</p><div class="row-btns"><button class="big-btn" id="goBtn">Go!</button></div>');
+  qs("#goBtn").focus({preventScroll: true});
+  await lab.until(function(done){ qs("#goBtn").onclick = function(){ done(); }; });
+  lab.panel("nTalk", SAY[last ? "both" : "chip"], '<button class="pad jump" id="jump">Jump!</button><p class="pads-h">How fast?</p><div class="pads"><button class="pad" data-p="walk">Walk</button><button class="pad" data-p="run">Run</button><button class="pad" data-p="sprint">Sprint</button></div><p class="hint" id="qHint" aria-live="polite">Tap or click the picture to jump.</p><button class="link-btn" id="skipRace">Skip to the finish</button>');
+  qs("#side").classList.add("race");
   if (last) VOICES.stop();
   function setPace(k){ S.pace = k; qsa(".pad[data-p]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.p === k); }); }
-  function hop(){ if (S.y === 0 && !S.rest) { S.vy = 620; lab.beep(2); } }
-  qsa(".pad[data-p]").forEach(function(b){ b.onclick = function(){ if (!S.rest) setPace(b.dataset.p); }; }); qs("#jump").onclick = hop; setPace("run");
+  function hop(){
+    if (S.wait){ S.wait = false; S.learnt = true; qs("#qHint").textContent = "Well done! Do that at every puddle and bench."; }
+    if (S.y === 0 && S.vy === 0){ if (!S.rest){ S.vy = 640; lab.beep(2); } } else S.buf = .3;   /* a tap just before landing still counts */
+  }
+  qsa(".pad[data-p]").forEach(function(b){ b.onclick = function(){ if (!S.rest) setPace(b.dataset.p); }; }); /* a finger jumps as soon as it touches; a click with no pointer comes from the keyboard */
+  qs("#jump").onpointerdown = hop; qs("#jump").onclick = function(ev){ if (!ev.detail) hop(); };
+  var tapPic = qs("#stage svg"); tapPic.classList.add("tap"); tapPic.onpointerdown = function(ev){ ev.preventDefault(); hop(); };
+  setPace("run");
   var order = ["walk", "run", "sprint"], keys = function(ev){
     if (!lab.alive()){ document.removeEventListener("keydown", keys); return; }
-    if (ev.key === "ArrowUp" || (ev.key === " " && ev.target.tagName !== "BUTTON")){ ev.preventDefault(); hop(); }
+    if (ev.key === "ArrowUp" || (ev.key === " " && !(ev.target.closest && ev.target.closest("#jump, #skipRace, .ear, .topbar")))){ ev.preventDefault(); hop(); }
     if ((ev.key === "ArrowRight" || ev.key === "ArrowLeft") && !S.rest){ ev.preventDefault(); setPace(order[Math.max(0, Math.min(2, order.indexOf(S.pace) + (ev.key === "ArrowRight" ? 1 : -1)))]); }
   };
   document.addEventListener("keydown", keys);
@@ -34,18 +46,22 @@ function chase(lab, o){
   function once(k, words, w){ if (said[k]) return; said[k] = 1; say(lab, k); bub = bubble(330, 176, words, w); bubT = 2.6; }
   function face3(k){ [["n1", 0], ["n2", 1], ["n3", 2]].forEach(function(q){ var g = qs("#" + q[0]); if (g) g.style.display = q[1] === k ? "" : "none"; }); }
   function step(dt){
+    var near = things.filter(function(t){ return !t.hit && (t.p - S.p) * PX > -20; })[0], gap = near ? (near.p - S.p) * PX : 9999, reach = 165 * (S.rest ? 0 : PACE[S.pace].v), show = gap < reach && gap > 24 && S.y === 0;
+    if (!S.learnt && show && gap < reach * .8 && !S.wait){ S.wait = true; qs("#qHint").textContent = "Jump now! Tap or click the picture."; }
+    var cue = qs("#cue"); cue.style.display = show ? "" : "none"; if (show) cue.setAttribute("transform", "translate(" + (290 + gap).toFixed(0) + " " + (G - 30) + ")");
+    if (S.wait){ draw(S.e / top); return; }
     S.t += dt; var P = S.rest ? PACE.walk : PACE[S.pace], met = P.met, v = P.v * (S.slow > 0 ? .5 : 1);
     S.slow = Math.max(0, S.slow - dt); S.e += (met - S.e) * (1 - Math.exp(-dt / 2.2)); var f = S.e / top; S.peak = Math.max(S.peak, f);
     if (f > .8) S.breath -= dt * ((f - .8) * .9 + .03); else S.breath += dt * (.8 - f) * .5;
     S.breath = Math.min(1, S.breath);
     if (S.breath <= 0 && !S.rest){ S.rest = true; S.breath = 0; say(lab, "rest"); bub = bubble(330, 176, "Phew!", 110); bubT = 2.5; qs("#qHint").textContent = "Neepy is getting some breath back."; qsa(".pad").forEach(function(b){ b.disabled = true; }); }
-    if (S.rest && S.breath > .32){ S.rest = false; qs("#qHint").textContent = "Ready again! Choose a speed."; qsa(".pad").forEach(function(b){ b.disabled = false; }); setPace("run"); }
-    if (S.y > 0 || S.vy > 0){ S.y += S.vy * dt; S.vy -= 1750 * dt; if (S.y <= 0){ S.y = 0; S.vy = 0; } }
+    if (S.rest && S.breath > .32){ S.rest = false; things.forEach(function(t){ if (Math.abs(t.p - S.p) * PX < 80) t.hit = true; }); /* no fair time left to jump this one */ qs("#qHint").textContent = "Ready again! Choose a speed."; qsa(".pad").forEach(function(b){ b.disabled = false; }); setPace("run"); }
+    if (S.y > 0 || S.vy > 0){ S.y += S.vy * dt; S.vy -= 1300 * dt; if (S.y <= 0){ S.y = 0; S.vy = 0; if (S.buf > 0 && !S.rest) S.vy = 640; S.buf = 0; } } S.buf = Math.max(0, S.buf - dt);
     S.p = Math.min(1, S.p + v * dt / LEN); S.d = last ? Math.min(1, S.p + .018) : Math.min(1, Math.max(S.d + dt / LEN, S.p + .02));
     things.forEach(function(t){
       var dx = (t.p - S.p) * PX;
       if (!t.told && dx < 760 && dx > 0){ t.told = true; if (!said[t.k]){ said[t.k] = 1; if (!last) say(lab, t.k); } }
-      if (!t.hit && dx < 26 && dx > -30 && S.y < 22){ t.hit = true; S.slow = .9; lab.beep(0); bub = bubble(330, 176, t.k === "bench" ? "Oof!" : "Splash!", 130); bubT = 1.1; }
+      if (!t.hit && !S.rest && dx < 22 && dx > -24 && S.y < 18){ t.hit = true; S.slow = .9; lab.beep(0); bub = txt(290, 170, t.k === "bench" ? "Bump!" : "Splash!", 40, "#1c6f9c"); bubT = 1.1; }
     });
     if (S.t > 3 && S.t < LEN && !S.rest){ if (last){ if (S.p > .3) once("both", "I'm running and I'm talking!", 330); } else if (S.pace === "walk" && f < .5) once("sing", "I can sing!", 170); else if (f > .82) once("hard", "Too... hard...", 180); else if (f > .5 && f < .78 && S.pace === "walk") once("talk", "I can talk!", 170); }
     bubT -= dt; if (bubT <= 0) bub = "";
@@ -58,25 +74,26 @@ function chase(lab, o){
     qs("#stage #road").setAttribute("transform", "translate(" + (-(x % 960)).toFixed(1) + " 0)");
     things.forEach(function(t, i){ var dx = 290 + (t.p - S.p) * PX, g = qs("#th" + i), on = dx > -90 && dx < W + 90; g.style.display = on ? "" : "none"; if (on) g.setAttribute("transform", "translate(" + dx.toFixed(1) + " " + (t.k === "bench" ? G + 4 : G + 6) + ")"); });
     qs("#cN").setAttribute("transform", "translate(190 " + (G - 182 - S.y - bob).toFixed(1) + ")");
-    var dx = last ? 400 : Math.min(620, 330 + (S.d - S.p) * 1500); if (S.d >= 1 && !last) dx = 640;
-    qs("#cD").setAttribute("transform", "translate(" + dx.toFixed(1) + " " + (G - 172 - (S.d < 1 ? bob : 0)).toFixed(1) + ")");
+    var dx = last ? 440 : Math.min(640, 450 + (S.d - S.p) * 1500); if (S.d >= 1 && !last) dx = 640;
+    var lift = 0; things.forEach(function(t){ var q = Math.abs(290 + (t.p - S.p) * PX - dx - 85); if (q < 150) lift = 80 * Math.cos(q / 150 * Math.PI / 2); });   /* Dougie flutters over them */
+    qs("#cD").setAttribute("transform", "translate(" + dx.toFixed(1) + " " + (G - 172 - lift - (S.d < 1 ? bob : 0)).toFixed(1) + ")");
     var c = !last && S.d >= 1 ? [dx + 168, G - 130, 12] : [820 - (last ? 160 * S.p * S.p : 0), G - 110 + 30 * Math.sin(S.t * 4), S.t * 300 % 360];
     qs("#chp").setAttribute("transform", "translate(" + c[0].toFixed(1) + " " + c[1].toFixed(1) + ") rotate(" + c[2].toFixed(0) + ") scale(.6)");
     qs("#mkD").setAttribute("transform", "translate(" + (262 + 416 * S.d).toFixed(1) + " 0)"); qs("#mkN").setAttribute("transform", "translate(" + (262 + 416 * S.p).toFixed(1) + " 0)");
-    METER.fill("mc", S.e); METER.text("mc", sci ? Math.round(f * 100) + "%" : "");
+    METER.fill("mc", Math.min(S.e, top)); METER.over("mc", top, S.e); METER.text("mc", sci ? ml(Math.min(S.e, top)) : ""); qs("#xtra").style.display = f > 1.01 ? "" : "none";
     if (bub !== lastBub){ qs("#sb").innerHTML = bub; lastBub = bub; }
     var n = f > 1 ? 3 : f > .8 ? 2 : f > .6 ? 1 : 0, h = ""; for (var i = 0; i < n; i++){ var q = (S.t * 1.1 + i / 3) % 1; h += '<g transform="translate(' + (370 - 60 * q).toFixed(0) + ' ' + (G - 120 - 60 * q).toFixed(0) + ') scale(' + (.2 + .25 * q).toFixed(2) + ')" opacity="' + (1 - q).toFixed(2) + '">' + CLOUD + '</g>'; } qs("#pf").innerHTML = h;
   }
-  return lab.until(function(done){
+  return await lab.until(function(done){
     var t0 = 0, finish = function(){ if (S.over) return; S.over = true; document.removeEventListener("keydown", keys); done(S); };
     qs("#skipRace").onclick = function(){ S.peak = Math.max(S.peak, RUN_MET / top); S.p = S.d = 1; finish(); };
     (function frame(t){ if (!lab.alive() || S.over) return; var dt = t0 ? Math.min(.05, (t - t0) / 1000) : .016; t0 = t; step(dt); if (S.p >= 1) return finish(); requestAnimationFrame(frame); })(0);
   });
 }
 /* after the race: the same run on both meters */
-function raceResult(lab, top, sci){
+function raceResult(lab, top, sci, hide){
   var a = pct(RUN_MET, MAX.d), b = pct(RUN_MET, top);
-  lab.pic(pic(900, 480, '<rect width="900" height="480" rx="22" fill="#e7f3f9"/>' + body("dChip", 20, 190, 240) + body(top > MAX.n ? "nChip" : "nPuff", 470, 190, 240) + (top > MAX.n ? "" : at(680, 200, CLOUD, .5, "float")) + '<g transform="translate(328 392)">' + meter("mD", "Dougie", MAX.d) + '</g><g transform="translate(766 392)">' + meter("mN", "Neepy", top, false, top > MAX.n ? MAX.n : 0) + '</g>' + txt(450, 34, "The same run", 28) + (sci ? txt(140, 110, a + "%", 60, "#1c6f9c") + txt(590, 110, b + "%", 60, "#a85a00") + txt(140, 144, "of the maximum", 21) + txt(590, 144, "of the maximum", 21) : tag(140, 110, RUN_MET / MAX.d) + tag(590, 110, RUN_MET / top)), "The same run on two meters. Dougie uses " + a + "% and Neepy " + b + "%."));
+  lab.pic(pic(900, 480, '<rect width="900" height="480" rx="22" fill="#e7f3f9"/>' + body("dChip", 20, 190, 240) + body(top > MAX.n ? "nChip" : "nPuff", 470, 190, 240) + (top > MAX.n ? "" : at(680, 200, CLOUD, .5, "float")) + '<g transform="translate(328 392)">' + meter("mD", "Dougie", MAX.d) + '</g><g transform="translate(766 392)">' + meter("mN", "Neepy", top, false, top > MAX.n ? MAX.n : 0) + '</g>' + txt(450, 34, "The same run", 28) + (sci ? (hide ? txt(140, 110, ml(RUN_MET) + " of " + ml(MAX.d), 40, "#1c6f9c") + txt(590, 110, ml(RUN_MET) + " of " + ml(top), 40, "#a85a00") + txt(140, 144, "mL/kg/min", 21) + txt(590, 144, "mL/kg/min", 21) : txt(140, 110, a + "%", 60, "#1c6f9c") + txt(590, 110, b + "%", 60, "#a85a00") + txt(140, 144, "of the maximum", 21) + txt(590, 144, "of the maximum", 21)) : tag(140, 110, RUN_MET / MAX.d) + tag(590, 110, RUN_MET / top)), "The same run on two meters." + (hide ? " Dougie uses " + ml(RUN_MET) + " of " + ml(MAX.d) + ", and Neepy " + ml(RUN_MET) + " of " + ml(top) + "." : " Dougie uses " + a + "% and Neepy " + b + "%.")));
   METER.slow("mD", RUN_MET); METER.slow("mN", RUN_MET);
 }
 function openBeach(lab){ lab.pic(pic(900, 480, beach(960, 480) + body("nReach", 90, 235, 230) + body("dStand", 380, 245, 220) + at(740, 200, '<g transform="rotate(35)">' + CHIP + '</g>', .8, "float"), "Dougie and Neepy on the beach. A chip flies away.")); }
@@ -84,18 +101,18 @@ function openBeach(lab){ lab.pic(pic(900, 480, beach(960, 480) + body("nReach", 
 RUN.e.chase = async function(lab){
   openBeach(lab); await lab.line("e_c1", "Chase it!");
   await chase(lab, {top: MAX.n});
-  raceResult(lab, MAX.n); await lab.line("e_c1n"); await lab.line("e_c1b"); await lab.ask("e_chase");
+  raceResult(lab, MAX.n); await lab.line("e_c1n"); await lab.line("e_c1b", "", "Our meters are made up for this game. Real people are all different."); await lab.ask("e_chase");
 };
 RUN.s.chase = async function(lab){
   openBeach(lab); await lab.line("s_c1", "Chase it!");
   await chase(lab, {top: MAX.n, sci: true});
-  raceResult(lab, MAX.n, true); await lab.line("s_c1b"); await lab.line("s_nums"); await lab.ask("s_pct");
+  raceResult(lab, MAX.n, true, true); await lab.line("s_c1b"); await lab.line("s_nums"); await lab.ask("s_pct", function(){ raceResult(lab, MAX.n, true); });
 };
 
 /* ================= treadmill ================= */
 RUN.e.treadmill = async function(lab){
   var o = {tread: true, hide: true, met: 0}; lab.pic(pair(o));
-  await lab.say("dStand", LINES.e_talk[1]);
+  await lab.say("dStand", LINES.e_talk[1], "", [], "A rough guide: it is a bit different for each person");
   await lab.line("e_t1", "Start");
   var WHO = ["Both of them", "Only Dougie", "Nobody"];
   for (var i = 0; i < STEPS.length; i++){
@@ -107,8 +124,8 @@ RUN.e.treadmill = async function(lab){
     lab.pic(pair({tread: true, hide: true, met: x.met})); fillPair({met: x.met});
     await lab.say(right ? "nPuff" : "nTalk", right ? SAY.hard : i ? SAY.talk : SAY.sing, "", [], (clean ? "You are right! " : "Not this time. ") + (right ? "Only Dougie can still chat." : "Both of them can still chat."));
   }
-  lab.pic(pair({tread: true, hide: true, showN: true, met: MAX.n, tags: false})); fillPair({met: MAX.n}); await lab.say("nPuff", LINES.e_tn[1], "", [], "The treadmill goes a little faster");
-  lab.pic(pair({tread: true, met: MAX.d, tags: false})); fillPair({met: MAX.d}); await lab.say("dStand", LINES.e_t2[1], "", [], "Dougie keeps going to a much higher speed");
+  lab.pic(pair({tread: true, hide: true, showN: true, met: MAX.n, tags: false})); fillPair({met: MAX.n}); await lab.say("nPuff", LINES.e_tn[1], "", [], "Your puff limit is the most puff that you can use when you go as hard as you can. It is the red MAX line.");
+  lab.pic(pair({tread: true, met: MAX.d, tags: false})); fillPair({met: MAX.d}); await lab.say("dStand", LINES.e_t2[1], "", [], "Dougie keeps going to a much higher speed. These puff limits are made up for the game.");
 };
 /* the graph of oxygen use against speed; n = how many steps to show, k = who ("d" or "n") */
 function vo2Graph(n){
@@ -120,12 +137,12 @@ function vo2Graph(n){
     if (!pts.length) return; var l = pts[pts.length - 1];
     s += '<polyline points="' + pts.map(function(p){ return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + '" stroke="' + q[2] + '" stroke-width="' + (q[0] === "d" ? 13 : 7) + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + l[0] + '" cy="' + l[1] + '" r="11" fill="' + q[2] + '"/>';
     if (n > q[1] + 1.5) s += '<path d="M90 ' + Y(q[1]) + 'H' + l[0] + '" stroke="' + RED + '" stroke-width="4" stroke-dasharray="10 8"/>' + txt(l[0] + (q[0] === "d" ? -10 : 22), Y(q[1]) + (q[0] === "d" ? -20 : 8), q[3] + ": " + ml(q[1]), 27, q[2], q[0] === "d" ? "end" : "start");
-    else s += txt(l[0] + 20, l[1] + (q[0] === "d" ? -14 : 30), q[3], 25, q[2], "start");
+    else s += txt(l[0] + 20, l[1] + (q[0] === "d" ? -14 : 30), q[3] + (q[0] === "d" && n > MAX.n + 1.5 && n < MAX.d ? " can keep going" : ""), 25, q[2], "start");
   });
   return pic(900, 480, s, "A graph of oxygen use as the work gets harder");
 }
 RUN.s.treadmill = async function(lab){
-  lab.pic(pair({tread: true, hide: true, met: 0})); await lab.line("s_t1", "Predict");
+  lab.pic(pair({tread: true, hide: true, met: 0})); await lab.line("s_t1", "Predict", "A model: the same speed costs both of us the same oxygen per kilo. Real runners differ a little.");
   await lab.predict("Who reaches the maximum first?", ["Dougie", "Neepy", "Both at the same time"], 1, function(){ lab.pic(vo2Graph(9.8)); });
   for (var m = 10; m <= 15.8; m += .4){ lab.pic(vo2Graph(m)); await lab.wait(110); }
   lab.pic(vo2Graph(16)); await lab.line("s_t2"); await lab.ask("s_plateau");
@@ -133,11 +150,10 @@ RUN.s.treadmill = async function(lab){
 
 /* ================= the same move ================= */
 RUN.e.moves = async function(lab){
-  lab.pic(pair({met: 0, bg: "#dff0d8"})); await lab.line("e_m1", "Let's go");
+  lab.pic(pair({met: 0, bg: "#dff0d8"}));
   var seen = [], G = ["Easy: can sing", "Medium: can talk", "Hard: a few words"];
   while (seen.length < MOVES.length){
-    lab.panel("nTalk", SAY.ready, '<div class="grid2">' + MOVES.map(function(m){ var d = seen.indexOf(m.id) >= 0; return '<button class="fbtn' + (d ? " done" : "") + '" data-m="' + m.id + '"' + (d ? " disabled" : "") + '>' + moveIcon(m.id) + m.name + '</button>'; }).join("") + '</div>');
-    if (seen.length) VOICES.stop();
+    lab.panel(seen.length ? "nTalk" : "dStand", seen.length ? "Pick the next activity." : LINES.e_m1[1], '<div class="grid2">' + MOVES.map(function(m){ var d = seen.indexOf(m.id) >= 0; return '<button class="fbtn' + (d ? " done" : "") + '" data-m="' + m.id + '"' + (d ? " disabled" : "") + '>' + moveIcon(m.id) + m.name + '</button>'; }).join("") + '</div>');
     var id = await lab.until(function(done){ qsa(".fbtn").forEach(function(b){ b.onclick = function(){ done(b.dataset.m); }; }); }), m = MOVES.filter(function(q){ return q.id === id; })[0]; seen.push(id);
     var past = m.met > MAX.n, L = Math.min(2, puffLevel(m.met / MAX.n));
     lab.pic(pair({id: id, met: m.met, tags: false, past: past, bg: "#dff0d8"})); fillPair({met: m.met, past: past});
@@ -163,7 +179,7 @@ RUN.s.moves = async function(lab){
 /* ================= oxygen team ================= */
 function teamPic(st){
   var s = '<rect width="900" height="480" rx="22" fill="#e7f3f9"/><path d="M150 330H750" stroke="#d6453d" stroke-width="34" stroke-linecap="round" opacity=".28"/>', X = [150, 450, 750], N = ["lungs", "heart", "muscles"], A = [LUNG, HRT, MUSC];
-  X.forEach(function(x, i){ s += '<circle cx="' + x + '" cy="180" r="112" fill="#fff" stroke="' + (st.next === i ? "#e0247f" : "#23364f") + '" stroke-width="' + (st.next === i ? 12 : 6) + '"/>' + at(x, 186, A[i], st.next === i ? 1.150 : 1, st.beat === i ? "beat" : "") + txt(x, 422, N[i], 32); });
+  X.forEach(function(x, i){ s += '<circle cx="' + x + '" cy="180" r="112" fill="#fff" stroke="' + (st.help && st.next === i ? "#e0247f" : "#23364f") + '" stroke-width="' + (st.help && st.next === i ? 12 : 6) + '"/>' + at(x, 186, A[i], st.help && st.next === i ? 1.150 : 1, st.beat === i ? "beat" : "") + txt(x, 422, N[i], 32); });
   for (var i = 0; i < st.q[0]; i++) s += at(70 + i % 4 * 46, 326 - Math.floor(i / 4) * 0 + (i > 3 ? 40 : 0), o2(20));
   for (i = 0; i < st.q[1]; i++) s += at(376 + i % 4 * 48, 326 + (i > 3 ? 40 : 0), o2(20));
   for (i = 0; i < st.q[2]; i++) s += at(676 + i % 4 * 48, 326 + (i > 3 ? 40 : 0), o2(20));
@@ -175,20 +191,20 @@ RUN.e.oxygen = async function(lab){
   var rounds = [["Slow walk", 2, 1], ["Fast walk", 3, 1], ["Flat out!", 4, 4], ["Flat out!", 4, 4]], clean = true;
   for (var r = 0; r < rounds.length; r++){
     var R = rounds[r], need = [1, R[2], 1];
-    lab.panel("nTalk", SAY[["breathe", "pump", "pump", "pump"][r]], '<p class="ask">Round ' + (r + 1) + ' of 4: ' + R[0] + '</p><div class="team">' + N.map(function(n, i){ return '<button class="fbtn" data-i="' + i + '"><svg viewBox="-100 -100 200 190" aria-hidden="true">' + A[i] + '</svg>' + n + '</button>'; }).join("") + '</div>' + HINT);
-    S = {q: [0, 0, 0], next: 0, msg: R[0]};
+    lab.panel("nTalk", SAY.breathe, '<p class="ask">Round ' + (r + 1) + ' of 4: ' + R[0] + '</p><div class="team">' + N.map(function(n, i){ return '<button class="fbtn" data-i="' + i + '"><svg viewBox="-100 -100 200 190" aria-hidden="true">' + A[i] + '</svg>' + n + '</button>'; }).join("") + '</div>' + HINT);
+    S = {q: [0, 0, 0], next: 0, msg: R[0], help: r === 0};   /* only the first round shows where to tap */
     var taps = 0;
-    var draw = function(){ lab.pic(teamPic(S)); qsa(".team .fbtn").forEach(function(b, i){ b.classList.toggle("next", i === S.next); }); };
+    var draw = function(){ lab.pic(teamPic(S)); qsa(".team .fbtn").forEach(function(b, i){ b.classList.toggle("next", S.help && i === S.next); }); };
     draw();
     await lab.until(function(done){
       qsa(".team .fbtn").forEach(function(b){ b.onclick = function(){
         var i = +b.dataset.i; if (i !== S.next){ clean = false; lab.beep(0); lab.tell(["Lungs first: load the oxygen.", "Now the heart: pump!", "Now the muscles: use the oxygen."][S.next], true); return; }
         lab.beep(2); lab.tell("", true); S.beat = i; taps++;
         if (i === 0) S.q[0] = R[1];
-        if (i === 1){ if (need[1] === 1){ S.q[1] = S.q[0]; S.q[0] = 0; } else { S.q[0]--; S.q[1]++; lab.tell(S.q[0] ? "Keep pumping! " + S.q[0] + " still waiting at the heart." : "All through!", true); } }
+        if (i === 1){ if (need[1] === 1){ S.q[1] = S.q[0]; S.q[0] = 0; } else { S.q[0]--; S.q[1]++; lab.tell(S.q[0] ? "Keep pumping! " + S.q[0] + " still waiting at the heart." : "All through the heart! Where does it go next?", true); } }
         if (i === 2){ S.q[2] = S.q[1]; S.q[1] = 0; }
-        if (taps >= need[i]){ taps = 0; S.next++; if (r === 0 && S.next === 1) say(lab, "pump"); }
-        if (S.next > 2){ S.next = -1; draw(); lab.beep(1); if (r === 0 || r === 3) say(lab, "move"); setTimeout(done, lab.calm() ? 200 : r === 0 || r === 3 ? 1900 : 900); qsa(".team .fbtn").forEach(function(q){ q.disabled = true; }); return; }
+        if (taps >= need[i]){ taps = 0; S.next++; if (S.next === 1) lab.bubble(SAY.pump, r > 0 && r < 3); if (S.next === 2) lab.bubble("The blood is full of oxygen. Who will use it?"); }
+        if (S.next > 2){ S.next = -1; draw(); lab.beep(1); lab.bubble(SAY.move, r > 0 && r < 3); setTimeout(done, lab.calm() ? 200 : r === 0 || r === 3 ? 1900 : 900); qsa(".team .fbtn").forEach(function(q){ q.disabled = true; }); return; }
         draw();
       }; });
     });
@@ -197,29 +213,29 @@ RUN.e.oxygen = async function(lab){
 };
 /* Fick: oxygen use = heart rate x stroke volume x oxygen taken from each litre of blood. A model adult, not a person. */
 RUN.s.oxygen = async function(lab){
-  var V = {hr: 100, sv: 72, ox: 70, kg: 70};
+  var V = {hr: 100, sv: 68, ox: 70, kg: 70};   /* 200 x 68 x 144 / 70 kg = 28.0, and with 80 mL a beat 32.9: the sliders stop exactly at the two goals */
   function out(){ var co = V.hr * V.sv / 1000, l = co * V.ox / 1000; return {co: co, l: l, k: l * 1000 / V.kg}; }
   function draw(){
     var o = out(), h = Math.min(300, o.k / 45 * 300);
     lab.pic(pic(900, 480, '<rect width="900" height="480" rx="22" fill="#e7f3f9"/><g style="animation-duration:' + (60 / V.hr).toFixed(2) + 's">' + '<g transform="translate(170 190) scale(' + (.9 + (V.sv - 60) / 50 * .5).toFixed(2) + ')"><g class="beat" style="animation-duration:' + (60 / V.hr).toFixed(2) + 's">' + HRT + '</g></g></g>' + txt(170, 330, o.co.toFixed(1) + " L of blood", 30) + txt(170, 362, "every minute", 24) + txt(305, 205, "×", 60) + at(430, 190, DROP, 1.100) + txt(430, 330, V.ox + " mL of oxygen", 30) + txt(430, 362, "from each litre", 24) + txt(560, 205, "=", 60) +
       '<rect x="640" y="70" width="90" height="300" rx="14" fill="#fff" stroke="#23364f" stroke-width="6"/><rect x="646" y="' + (367 - h) + '" width="78" height="' + h + '" rx="8" fill="' + BLUE + '"/><path d="M628 ' + (367 - 28 / 45 * 300) + 'H742" stroke="' + RED + '" stroke-width="5"/>' + txt(748, 367 - 28 / 45 * 300 + 8, "28", 26, RED, "start") + (V.goal ? '<path d="M628 ' + (367 - 32.9 / 45 * 300) + 'H742" stroke="#2e8b57" stroke-width="5"/>' + txt(748, 367 - 32.9 / 45 * 300 + 8, "32.9", 26, "#1f6f43", "start") : "") +
-      txt(685, 412, o.k.toFixed(1) + " mL/kg/min", 32, "#a03a0c") + txt(685, 446, o.l.toFixed(2) + " L of oxygen a minute", 23), "Oxygen use is " + o.k.toFixed(1) + " millilitres per kilo per minute"));
+      txt(685, 412, o.k.toFixed(1) + " mL/kg/min", 32, "#a03a0c") + txt(685, 446, o.l.toFixed(2) + " L of oxygen a minute", 23) + txt(300, 446, "Model adult: " + V.kg + " kg", 26, "#5a4a2a"), "Oxygen use is " + o.k.toFixed(1) + " millilitres per kilo per minute"));
   }
   function sl(id, name, a, b, st, u, on){ return '<label class="slide">' + name + ': <output id="o_' + id + '">' + V[id] + '</output> ' + u + '<input type="range" id="r_' + id + '" min="' + a + '" max="' + b + '" step="' + st + '" value="' + V[id] + '"' + (on ? "" : " disabled") + '></label>'; }
   function wire(cb){ ["hr", "sv", "ox", "kg"].forEach(function(k){ var r = qs("#r_" + k); if (r) r.oninput = function(){ V[k] = +r.value; qs("#o_" + k).textContent = V[k]; draw(); cb(out()); }; }); }
-  async function reach(text, goal, sv){
-    lab.panel("dStand", text, sl("hr", "Heart rate", 60, 190, 5, "beats a minute", true) + sl("sv", "Stroke volume", 60, 90, 1, "mL a beat", sv) + sl("ox", "Oxygen taken by the muscles", 50, 145, 5, "mL a litre", true) + '<div class="row-btns"><button class="big-btn" id="okBtn" disabled>Done</button></div>' + HINT);
-    var ok = function(o){ qs("#okBtn").disabled = o.k < goal - .05; }; wire(ok); ok(out());
+  async function reach(text, goal, sv, tip, hit){
+    lab.panel("dStand", text, sl("hr", "Heart rate", 60, 200, 5, "beats a minute", true) + sl("sv", "Stroke volume", 60, 80, 1, "mL a beat", sv) + sl("ox", "Oxygen taken by the muscles", 50, 144, 2, "mL a litre", true) + '<div class="row-btns"><button class="big-btn" id="okBtn" disabled>Done</button></div><p class="clue">' + tip + '</p>');
+    var ok = function(o){ var y = o.k >= goal - .05; qs("#okBtn").disabled = !y; lab.bubble(y ? hit : text); }; wire(ok); ok(out());
     await lab.until(function(done){ qs("#okBtn").onclick = function(){ done(); }; }); lab.beep(1);
   }
   draw(); await lab.line("s_o1");
-  await reach("Move from a gentle walk to full effort. Can you reach the red line at 28?", 28, false);
+  await reach("Move from a gentle walk to full effort. Can you reach the red line at 28?", 28, false, "In this model, the stroke volume is locked until Neepy has trained. In real life it also goes up a little during exercise.", "That is the red line: 28 mL/kg/min. Every slider is at its highest, so this is the maximum. Press Done.");
   V.goal = 1; draw();
-  await reach("Now add eight weeks of training. The stroke volume slider is open. Can you reach the green line at 32.9?", 32.9, true);
+  await reach("Now add eight weeks of training. The stroke volume slider is open. Can you reach the green line at 32.9?", 32.9, true, "Real training changes more than one thing. This model changes only the stroke volume.", "That is the green line: 32.9 mL/kg/min. Press Done.");
   await lab.ask("s_sv"); await lab.line("s_o2");
   V.goal = 0; draw();
   lab.panel("dStand", "The engine stays the same: move only the body weight, from 70 kg to 90 kg. Watch both numbers under the bar.", sl("kg", "Body weight", 50, 90, 5, "kg", true) + '<div class="row-btns"><button class="big-btn" id="okBtn" disabled>Done</button></div>');
-  wire(function(){ if (V.kg === 90) qs("#okBtn").disabled = false; }); await lab.until(function(done){ qs("#okBtn").onclick = function(){ done(); }; });
+  wire(function(){ if (V.kg === 90){ qs("#okBtn").disabled = false; lab.bubble("You are at 90 kg. Compare both numbers with where they started, then press Done."); } }); await lab.until(function(done){ qs("#okBtn").onclick = function(){ done(); }; });
   await lab.ask("s_kg"); await lab.line("s_size");
 };
 
@@ -237,10 +253,10 @@ RUN.e.train = async function(lab){
       await lab.until(function(done){ qs("#nextBtn").onclick = function(){ done(); }; }); continue;
     }
     var pick = [];
-    lab.panel("nTalk", noRest >= 2 ? SAY.tired : back ? SAY.fresh : "Week " + (w + 1) + ": choose two cards for my week.", weekBar(log, w) + '<p class="ask">Week ' + (w + 1) + ': choose 2 cards</p><div class="cards6">' + CARDS.map(function(c){ return '<button class="fbtn" data-c="' + c.id + '" aria-pressed="false">' + moveIcon(c.id) + c.name + '</button>'; }).join("") + '</div><div class="row-btns"><button class="big-btn" id="okBtn" disabled>Do this week</button></div>');
+    lab.panel("nTalk", noRest >= 2 ? SAY.tired : back ? SAY.fresh : "Week " + (w + 1) + ": choose two cards for Neepy.", weekBar(log, w) + (noRest >= 2 || back ? '<p class="ask">Week ' + (w + 1) + ': choose 2 cards</p>' : "") + '<div class="cards6">' + CARDS.map(function(c){ return '<button class="fbtn" data-c="' + c.id + '" aria-pressed="false">' + moveIcon(c.id) + c.name + '</button>'; }).join("") + '</div><div class="row-btns"><button class="big-btn" id="okBtn" disabled>Do this week</button></div>' + HINT);
     lab.pic(trainPic(top, noRest >= 2 ? "nSad" : "nTalk", noRest >= 2 ? "Neepy is tired" : ""));
     await lab.until(function(done){
-      qsa(".cards6 .fbtn").forEach(function(b){ b.onclick = function(){ var c = b.dataset.c, i = pick.indexOf(c); if (i >= 0) pick.splice(i, 1); else { if (pick.length === 2) pick.shift(); pick.push(c); } qsa(".cards6 .fbtn").forEach(function(q){ q.setAttribute("aria-pressed", pick.indexOf(q.dataset.c) >= 0); }); qs("#okBtn").disabled = pick.length < 2; lab.beep(2); lab.voice(VOICES.said(CARDS.filter(function(q){ return q.id === c; })[0].say)); }; });
+      qsa(".cards6 .fbtn").forEach(function(b){ b.onclick = function(){ var c = b.dataset.c, i = pick.indexOf(c); if (i >= 0) pick.splice(i, 1); else if (pick.length === 2){ lab.beep(0); lab.tell("You have two cards. Tap one of them to put it back.", true); return; } else pick.push(c); lab.tell("", true); qsa(".cards6 .fbtn").forEach(function(q){ q.setAttribute("aria-pressed", pick.indexOf(q.dataset.c) >= 0); }); qs("#okBtn").disabled = pick.length < 2; lab.beep(2); lab.voice(VOICES.said(CARDS.filter(function(q){ return q.id === c; })[0].say)); }; });
       qs("#okBtn").onclick = function(){ done(); };
     });
     var rest = pick.indexOf("rest") >= 0, tired = noRest >= 2 && !rest, gain = tired ? .08 : back ? .32 : rest ? .22 : .24, before = top; noRest = rest ? 0 : noRest + 1; back = false;
@@ -248,7 +264,7 @@ RUN.e.train = async function(lab){
     lab.pic(trainPic(before, pick[0] === "dance" ? "nDance" : tired ? "nPuff" : "nRun", tired ? "Tired: a smaller step" : "Up a little!")); await lab.wait(60, true); METER.max("mT", top); lab.beep(1);
     if (!told.rest && (rest || noRest >= 2)){ told.rest = 1; await lab.say("dStand", LINES.e_rest[1], "Next week"); }
     else if (!told.tag && pick.indexOf("tag") >= 0){ told.tag = 1; await lab.say("dStand", LINES.e_tag[1], "Next week"); }
-    else await lab.wait(900);
+    else await lab.say(tired ? "nSad" : "nTalk", tired ? "So many weeks with no rest! Neepy was tired, so the puff limit went up only a little." : w === 5 ? "Neepy started again, and the puff limit is climbing back!" : rest ? "Neepy moved and rested. The puff limit went up a little." : "Neepy kept moving. The puff limit went up a little.", w === 7 ? "See the result" : "Next week", [], "Week " + (w + 1) + " done");
   }
   top = Math.max(9.1, top); lab.top(+top.toFixed(2)); lab.pic(trainPic(top, "nCheer", "Eight weeks done!")); await lab.say("nCheer", SAY.up); await lab.line("e_w2"); await lab.ask("e_plan");
 };
@@ -262,7 +278,7 @@ function linePic(pts, lab2, col, note2){ return pic(900, 480, '<rect width="900"
 RUN.s.train = async function(lab){
   lab.pic(planPic(0)); await lab.line("s_w1");
   await lab.predict("Which kind of training raises VO2 max more?", ["Short and hard", "Longer and steady", "Both by about the same"], 2, function(){ lab.pic(planPic(1)); });
-  await lab.say("dStand", LINES.s_w2[1], "", null, "Average VO2 peak in mL/kg/min. Groups of 9 and 10 men."); await lab.ask("s_study"); await lab.line("s_w3");
+  await lab.say("dStand", LINES.s_w2[1], "", null, "Average VO2 peak in mL/kg/min. Groups of 9 and 10 men. The bars show rounded numbers; +19% is the gain given in the paper."); await lab.ask("s_study"); await lab.line("s_w3");
   lab.pic(linePic([[90, 340], [330, 150], [480, 215], [560, 245], [820, 120]], txt(210, 200, "training", 28, "#1f6f43") + txt(440, 330, "a break", 28, "#a85a00") + txt(740, 210, "training again", 28, "#1f6f43") + txt(86, 32, "maximum", 24, INK, "start"), "#58b9e6", "A drawing of the idea, not data")); await lab.line("s_off");
   var bars = [2, 5, 7, 9, 11, 13, 14, 16, 18, 20, 23, 26, 30, 36, 44], s = '<rect width="900" height="480" rx="22" fill="#fff"/><path d="M60 400H860" stroke="#23364f" stroke-width="5"/>'; bars.forEach(function(b, i){ s += '<rect x="' + (76 + i * 52) + '" y="' + (400 - b * 7) + '" width="38" height="' + b * 7 + '" rx="5" fill="' + (i % 3 ? "#8a5a9e" : "#58b9e6") + '"/>'; });
   lab.pic(pic(900, 480, s + txt(64, 50, "Gain after the same training", 28, INK, "start") + txt(150, 330, "almost none", 24) + txt(700, 60, "more than 1 L a minute", 24) + txt(460, 450, "Each bar is one person. A drawing of the idea, not data.", 22, "#5a4a2a"), "Bars of very different heights")); await lab.line("s_genes");
@@ -285,11 +301,11 @@ RUN.e.again = async function(lab){
 };
 RUN.s.again = async function(lab){
   openBeach(lab); await lab.line("s_c2", "Predict");
-  await lab.predict("Neepy used 88% in the first race. What happens now?", ["The percentage goes up", "It stays the same", "The percentage goes down"], 2, async function(){ await chase(lab, {top: MAX.t, last: true, sci: true}); raceResult(lab, MAX.t, true); });
-  await lab.ask("s_same"); await lab.line("s_c2b");
+  await lab.predict("Neepy used 88% in the first race. What happens now?", ["The percentage goes up", "It stays the same", "The percentage goes down"], 2, async function(){ await chase(lab, {top: MAX.t, last: true, sci: true}); raceResult(lab, MAX.t, true, true); });
+  await lab.ask("s_same", function(){ raceResult(lab, MAX.t, true); }); await lab.line("s_c2b");
 };
 
 /* ================= quiz ================= */
-async function quiz(lab, L){ for (var i = 0; i < L.length; i++){ lab.pic(pic(600, 420, '<rect width="600" height="420" rx="24" fill="#eaf5fb"/>' + body(i % 2 ? "nTalk" : "nDance", 130, 50, 330) + at(500, 90, o2(34), 1, "float") + at(90, 130, CHIP, .8, "float") + txt(300, 44, "Question " + (i + 1) + " of " + L.length, 28), "Neepy asks a question")); await lab.askRaw(L[i]); } }
-RUN.e.quiz = async function(lab){ await quiz(lab, QUIZ.e); lab.pic(pic(600, 420, '<rect width="600" height="420" rx="24" fill="#1c5f7c"/>' + txt(300, 190, "VO2 max", 110, "#ffd84a") + txt(300, 250, "volume of oxygen, at your maximum", 28, "#fff") + body("dWave", 40, 260, 160) + body("nCheer", 400, 250, 170), "VO2 max: the volume of oxygen that you use at your maximum")); await lab.line("e_name"); lab.pic(pic(600, 420, '<rect width="600" height="420" rx="24" fill="#fdecea"/>' + at(300, 215, HRT, 2.100, "beat"), "A heart")); await lab.line("link"); };
-RUN.s.quiz = async function(lab){ await quiz(lab, QUIZ.s); lab.pic(pic(600, 420, '<rect width="600" height="420" rx="24" fill="#fdecea"/>' + at(300, 215, HRT, 2.100, "beat"), "A heart")); await lab.line("link"); };
+async function quiz(lab, L){ for (var i = lab.resume(); i < L.length; i++){ lab.pic(pic(600, 420, '<rect width="600" height="420" rx="24" fill="#eaf5fb"/>' + body(i % 2 ? "nTalk" : "nDance", 130, 50, 330) + at(500, 90, o2(34), 1, "float") + txt(300, 44, "Question " + (i + 1) + " of " + L.length, 28), "Neepy asks a question")); await lab.askRaw(L[i]); lab.keep(i + 1); } }
+RUN.e.quiz = async function(lab){ await quiz(lab, QUIZ.e); lab.pic(pic(600, 420, '<rect width="600" height="420" rx="24" fill="#1c5f7c"/>' + txt(300, 190, "VO2 max", 110, "#ffd84a") + txt(300, 250, "the most oxygen you can use in one minute", 26, "#fff") + body("dWave", 40, 260, 160) + body("nCheer", 400, 250, 170), "VO2 max: the most oxygen that you can use in one minute")); await lab.line("e_name"); lab.pic(pic(600, 420, '<rect width="600" height="420" rx="24" fill="#fdecea"/>' + at(300, 215, HRT, 2.100, "beat"), "A heart")); await lab.line("link"); lab.keep(null); };
+RUN.s.quiz = async function(lab){ await quiz(lab, QUIZ.s); lab.pic(pic(600, 420, '<rect width="600" height="420" rx="24" fill="#fdecea"/>' + at(300, 215, HRT, 2.100, "beat"), "A heart")); await lab.line("link"); lab.keep(null); };
