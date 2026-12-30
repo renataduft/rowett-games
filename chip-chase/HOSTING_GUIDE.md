@@ -2,7 +2,7 @@
 
 ## What is in the package
 - `index.html`: the game. Open it in any browser, or upload the whole folder to a website.
-- `css/`, `js/`, `img/`: styles, fonts, game code, voices, drawings and the share picture. Keep them next to `index.html`.
+- `css/`, `js/`: styles, fonts, game code, voices and drawings. Keep them next to `index.html`.
 - `The_Great_Chip_Chase_printable_pack.pdf`: 19 pages with a guide, words to know, a talk test poster, a board game with training cards, a classroom experiment, a four-week puff diary, worksheets, two quizzes, answers, a talk guide, the sources and badges.
 - `print.html`: the page that makes the PDF.
 

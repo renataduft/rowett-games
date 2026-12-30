@@ -8,6 +8,8 @@ SITE = 'https://renataduft.github.io/rowett-games/'
 PAGES = {
     '': ('Rowett educational games: free food and nutrition games',
          'Free educational games about food, nutrition and science for ages 3 to adult, with printable packs for schools and families.'),
+    'chip-chase': ('The Great Chip Chase: a VO2 max game | Rowett games',
+         'Chase a runaway chip along the beach and find out why the same run feels easy for one friend and hard for another. A free VO2 max game for age 8 to adult.'),
     'christmas-dinner': ('Light Up Christmas Dinner: a nutrition game | Rowett games',
          'Build a Christmas dinner, light up the nutrient tree and try some clever swaps with Dougie and Neepy. A free food game for ages 5 and over.'),
     'feed-neepy': ('Feed Neepy: a food game for ages 3 to 5 | Rowett games',
@@ -31,9 +33,9 @@ PAGES = {
     'move-o-meter': ('Move-o-Meter: how much energy does moving use? | Rowett games',
          'Guess how much energy everyday jobs and sports use in one hour, then match it with food. A free game about calories and exercise for ages 7 and over.'),
     'educational-videos': ('Food and health videos for schools and families | Rowett games',
-         'Short, captioned videos with Dougie the seagull scientist: is fat bad for you, what is metabolomics and what is insulin resistance? Free, for ages 10 and over.'),
+         'Short, captioned videos with Dougie the seagull scientist: what is VO2 max, is fat bad for you, what is metabolomics and what is insulin resistance? Free, for age 10 and over.'),
 }
-IMAGES = {'': 'img/wiggly-fats.jpg', 'educational-videos': 'educational-videos/fats-poster.jpg'}
+IMAGES = {'': 'img/chip-chase.jpg', 'educational-videos': 'educational-videos/vo2max-poster.jpg'}
 START, END = '<!-- search info: tools/set_search_info.py -->', '<!-- /search info -->'
 
 def read(f): return open(f, encoding='utf-8', newline='').read()
