@@ -250,3 +250,8 @@ sub{font-size:.68em;line-height:0}
 .race .pad{touch-action:manipulation;user-select:none;-webkit-user-select:none}.race .pad.jump{width:100%;min-height:84px;font-size:1.6rem}
 .bobcue{animation:bob .7s ease-in-out infinite}
 @media (max-width:900px){.side.race{display:flex;flex-direction:column}.side.race .controls{order:-1;margin-top:0}.side.race .speech{margin-top:.8rem}}
+/* text that nobody says: a plain card, not a speech bubble */
+.speech.info .bubble{box-shadow:none;background:#dff1f5;border-left:8px solid var(--teal)}
+.speech.nopic.info .bubble p{font-size:1.2rem;font-weight:600;font-family:inherit;text-align:left}
+.speech.info.good .bubble{background:#e2f4e4;border-left-color:#2e8b57}
+.speech.info.good .bubble p::before{content:"✓ ";color:#1f6f43;font-weight:700}

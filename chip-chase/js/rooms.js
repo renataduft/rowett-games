@@ -21,7 +21,7 @@ async function chase(lab, o){
     '<g transform="translate(64 ' + (sci ? 300 : 280) + ') scale(.78)">' + meter("mc", "", top, false, last ? MAX.n : 0) + '</g>' + (sci ? txt(92, 47, "mL/kg/min", 20, INK, "start") : "") + '<g id="xtra" style="display:none">' + txt(104, 108, "extra energy,", 21, "#8a4300", "start") + txt(104, 132, "without oxygen", 21, "#8a4300", "start") + '</g>', "Neepy and Dougie run along the beach. A meter shows how much puff Neepy is using."));
   draw(0);
   /* the controls are explained before the race starts */
-  lab.panel("nTalk", last ? "Ready? The controls are the same as before." : "I run on my own. You help me to jump!", '<ul class="howto"><li><b>Jump:</b> tap or click anywhere on the picture. Do it when you see the yellow JUMP! sign.</li><li><b>Speed:</b> choose Walk, Run or Sprint, and watch the meter.</li></ul><p class="keys">Keys: <b>space</b> to jump, <b>←</b> slower, <b>→</b> faster</p><div class="row-btns"><button class="big-btn" id="goBtn">Go!</button></div>');
+  lab.panel("nTalk", last ? "The controls are the same as before." : "Neepy does the running. You do the jumping!", '<ul class="howto"><li><b>Jump:</b> tap or click anywhere on the picture. Do it when you see the yellow JUMP! sign.</li><li><b>Speed:</b> choose Walk, Run or Sprint, and watch the meter.</li></ul><p class="keys">Keys: <b>space</b> to jump, <b>←</b> slower, <b>→</b> faster</p><div class="row-btns"><button class="big-btn" id="goBtn">Go!</button></div>');
   qs("#goBtn").focus({preventScroll: true});
   await lab.until(function(done){ qs("#goBtn").onclick = function(){ done(); }; });
   lab.panel("nTalk", SAY[last ? "both" : "chip"], '<button class="pad jump" id="jump">Jump!</button><p class="pads-h">How fast?</p><div class="pads"><button class="pad" data-p="walk">Walk</button><button class="pad" data-p="run">Run</button><button class="pad" data-p="sprint">Sprint</button></div><p class="hint" id="qHint" aria-live="polite">Tap or click the picture to jump.</p><button class="link-btn" id="skipRace">Skip to the finish</button>');
@@ -61,7 +61,7 @@ async function chase(lab, o){
     things.forEach(function(t){
       var dx = (t.p - S.p) * PX;
       if (!t.told && dx < 760 && dx > 0){ t.told = true; if (!said[t.k]){ said[t.k] = 1; if (!last) say(lab, t.k); } }
-      if (!t.hit && !S.rest && dx < 22 && dx > -24 && S.y < 18){ t.hit = true; S.slow = .9; lab.beep(0); bub = bubble(330, 176, t.k === "bench" ? "Oof!" : "Splash!", 130); bubT = 1.1; }
+      if (!t.hit && !S.rest && dx < 22 && dx > -24 && S.y < 18){ t.hit = true; S.slow = .9; lab.beep(0); bub = txt(290, 170, t.k === "bench" ? "Bump!" : "Splash!", 40, "#1c6f9c"); bubT = 1.1; }
     });
     if (S.t > 3 && S.t < LEN && !S.rest){ if (last){ if (S.p > .3) once("both", "I'm running and I'm talking!", 330); } else if (S.pace === "walk" && f < .5) once("sing", "I can sing!", 170); else if (f > .82) once("hard", "Too... hard...", 180); else if (f > .5 && f < .78 && S.pace === "walk") once("talk", "I can talk!", 170); }
     bubT -= dt; if (bubT <= 0) bub = "";
@@ -253,7 +253,7 @@ RUN.e.train = async function(lab){
       await lab.until(function(done){ qs("#nextBtn").onclick = function(){ done(); }; }); continue;
     }
     var pick = [];
-    lab.panel("nTalk", noRest >= 2 ? SAY.tired : back ? SAY.fresh : "Week " + (w + 1) + ": choose two cards for my week.", weekBar(log, w) + '<p class="ask">Week ' + (w + 1) + ': choose 2 cards</p><div class="cards6">' + CARDS.map(function(c){ return '<button class="fbtn" data-c="' + c.id + '" aria-pressed="false">' + moveIcon(c.id) + c.name + '</button>'; }).join("") + '</div><div class="row-btns"><button class="big-btn" id="okBtn" disabled>Do this week</button></div>' + HINT);
+    lab.panel("nTalk", noRest >= 2 ? SAY.tired : back ? SAY.fresh : "Week " + (w + 1) + ": choose two cards for Neepy.", weekBar(log, w) + (noRest >= 2 || back ? '<p class="ask">Week ' + (w + 1) + ': choose 2 cards</p>' : "") + '<div class="cards6">' + CARDS.map(function(c){ return '<button class="fbtn" data-c="' + c.id + '" aria-pressed="false">' + moveIcon(c.id) + c.name + '</button>'; }).join("") + '</div><div class="row-btns"><button class="big-btn" id="okBtn" disabled>Do this week</button></div>' + HINT);
     lab.pic(trainPic(top, noRest >= 2 ? "nSad" : "nTalk", noRest >= 2 ? "Neepy is tired" : ""));
     await lab.until(function(done){
       qsa(".cards6 .fbtn").forEach(function(b){ b.onclick = function(){ var c = b.dataset.c, i = pick.indexOf(c); if (i >= 0) pick.splice(i, 1); else if (pick.length === 2){ lab.beep(0); lab.tell("You have two cards. Tap one of them to put it back.", true); return; } else pick.push(c); lab.tell("", true); qsa(".cards6 .fbtn").forEach(function(q){ q.setAttribute("aria-pressed", pick.indexOf(q.dataset.c) >= 0); }); qs("#okBtn").disabled = pick.length < 2; lab.beep(2); lab.voice(VOICES.said(CARDS.filter(function(q){ return q.id === c; })[0].say)); }; });
@@ -264,7 +264,7 @@ RUN.e.train = async function(lab){
     lab.pic(trainPic(before, pick[0] === "dance" ? "nDance" : tired ? "nPuff" : "nRun", tired ? "Tired: a smaller step" : "Up a little!")); await lab.wait(60, true); METER.max("mT", top); lab.beep(1);
     if (!told.rest && (rest || noRest >= 2)){ told.rest = 1; await lab.say("dStand", LINES.e_rest[1], "Next week"); }
     else if (!told.tag && pick.indexOf("tag") >= 0){ told.tag = 1; await lab.say("dStand", LINES.e_tag[1], "Next week"); }
-    else await lab.say(tired ? "nSad" : "nTalk", tired ? "So many weeks with no rest! I was tired, so my puff limit went up only a little." : w === 5 ? "I started again, and my puff limit is climbing back!" : rest ? "We moved and we rested. My puff limit went up a little." : "We kept moving. My puff limit went up a little.", w === 7 ? "See the result" : "Next week", [], "Week " + (w + 1) + " done");
+    else await lab.say(tired ? "nSad" : "nTalk", tired ? "So many weeks with no rest! Neepy was tired, so the puff limit went up only a little." : w === 5 ? "Neepy started again, and the puff limit is climbing back!" : rest ? "Neepy moved and rested. The puff limit went up a little." : "Neepy kept moving. The puff limit went up a little.", w === 7 ? "See the result" : "Next week", [], "Week " + (w + 1) + " done");
   }
   top = Math.max(9.1, top); lab.top(+top.toFixed(2)); lab.pic(trainPic(top, "nCheer", "Eight weeks done!")); await lab.say("nCheer", SAY.up); await lab.line("e_w2"); await lab.ask("e_plan");
 };
