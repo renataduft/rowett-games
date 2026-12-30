@@ -17,8 +17,8 @@ main,.topbar{max-width:1160px;margin:0 auto}
 .icon-btn svg{width:26px;height:26px;fill:currentColor}
 .icon-btn[aria-pressed=false]{opacity:.4}
 .screen{display:none;padding:.3rem 1rem 2rem}
-.screen.active{display:block;animation:fade .3s}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.screen.active{display:block;animation:fade .15s}
+@keyframes fade{from{transform:translateY(6px)}}
 .screen-h{color:#fff;text-align:center;font-size:2rem;margin:.4rem 0 1rem}
 .small{font-size:.85rem}
 .panel{background:var(--paper);border-radius:24px;padding:1.2rem 1.4rem;box-shadow:0 6px 0 var(--paper-d);max-width:860px;margin:0 auto}
@@ -243,3 +243,4 @@ sub{font-size:.68em;line-height:0}
 @media (max-width:900px){.doors.n8{grid-template-columns:repeat(3,minmax(0,1fr))}.stage.wide>svg{max-height:none}}
 @media (max-width:620px){.speech .fc{width:90px;height:90px}.doors.n8{grid-template-columns:repeat(2,minmax(0,1fr))}.cards6 .fbtn svg{height:56px}.t-intro .fc{width:130px;margin:0 auto}}
 @media (min-width:901px){.mission{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr)}.stage{min-height:0}}
+.keys{margin:.5rem 0 0;font-size:.95rem;display:none}@media (hover:hover) and (pointer:fine){.keys{display:block}}
