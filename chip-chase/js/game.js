@@ -120,7 +120,7 @@ function makeLab(){
     /* a short hint under the buttons; it is also spoken if there is a recording */
     tell: function(text, quiet){ var h = $("qHint"); if (h) h.textContent = text; if (!quiet && text) VOICES.play(VOICES.said(text)); },
     panel: function(who, text, html){
-      hush(); $("side").innerHTML = speech(who, text) + (html ? '<div class="controls">' + html + '</div>' : ""); wireEar($("side"), text);
+      hush(); $("side").classList.remove("race"); $("side").innerHTML = speech(who, text) + (html ? '<div class="controls">' + html + '</div>' : ""); wireEar($("side"), text);
       VOICES.play(VOICES.said(text)); if (window.innerWidth < 900) window.scrollTo(0, 0);
       return $("side");
     },

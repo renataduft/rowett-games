@@ -244,3 +244,9 @@ sub{font-size:.68em;line-height:0}
 @media (max-width:620px){.speech .fc{width:90px;height:90px}.doors.n8{grid-template-columns:repeat(2,minmax(0,1fr))}.cards6 .fbtn svg{height:56px}.t-intro .fc{width:130px;margin:0 auto}}
 @media (min-width:901px){.mission{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr)}.stage{min-height:0}}
 .keys{margin:.5rem 0 0;font-size:.95rem;display:none}@media (hover:hover) and (pointer:fine){.keys{display:block}}
+/* the race: the picture is a big jump button, and on a phone the controls come straight under it */
+.tap{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.howto{margin:0 0 .4rem;padding-left:1.2rem}.howto li{margin:.4rem 0}.pads-h{margin:.8rem 0 .4rem;font-weight:700}
+.race .pad{touch-action:manipulation;user-select:none;-webkit-user-select:none}.race .pad.jump{width:100%;min-height:84px;font-size:1.6rem}
+.bobcue{animation:bob .7s ease-in-out infinite}
+@media (max-width:900px){.side.race{display:flex;flex-direction:column}.side.race .controls{order:-1;margin-top:0}.side.race .speech{margin-top:.8rem}}
