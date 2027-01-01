@@ -33,9 +33,9 @@ PAGES = {
     'move-o-meter': ('Move-o-Meter: how much energy does moving use? | Rowett games',
          'Guess how much energy everyday jobs and sports use in one hour, then match it with food. A free game about calories and exercise for ages 7 and over.'),
     'educational-videos': ('Food and health videos for schools and families | Rowett games',
-         'Short, captioned videos with Dougie the seagull scientist: what is VO2 max, is fat bad for you, what is metabolomics and what is insulin resistance? Free, for age 10 and over.'),
+         'Short, captioned videos with Dougie and Neepy: what is VO2 max, is fat bad for you, what is metabolomics and what is insulin resistance? Free, for age 10 and over.'),
 }
-IMAGES = {'': 'img/chip-chase.jpg', 'educational-videos': 'educational-videos/vo2max-poster.jpg'}
+IMAGES = {'': 'img/chip-chase.jpg'}
 START, END = '<!-- search info: tools/set_search_info.py -->', '<!-- /search info -->'
 
 def read(f): return open(f, encoding='utf-8', newline='').read()

@@ -5,24 +5,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- search info: tools/set_search_info.py -->
 <title>Food and health videos for schools and families | Rowett games</title>
-<meta name="description" content="Short, captioned videos with Dougie the seagull scientist: what is VO2 max, is fat bad for you, what is metabolomics and what is insulin resistance? Free, for age 10 and over.">
+<meta name="description" content="Short, captioned videos with Dougie and Neepy: what is VO2 max, is fat bad for you, what is metabolomics and what is insulin resistance? Free, for age 10 and over.">
 <link rel="canonical" href="https://renataduft.github.io/rowett-games/educational-videos/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rowett games">
 <meta property="og:title" content="Food and health videos for schools and families | Rowett games">
-<meta property="og:description" content="Short, captioned videos with Dougie the seagull scientist: what is VO2 max, is fat bad for you, what is metabolomics and what is insulin resistance? Free, for age 10 and over.">
+<meta property="og:description" content="Short, captioned videos with Dougie and Neepy: what is VO2 max, is fat bad for you, what is metabolomics and what is insulin resistance? Free, for age 10 and over.">
 <meta property="og:url" content="https://renataduft.github.io/rowett-games/educational-videos/">
-<meta property="og:image" content="https://renataduft.github.io/rowett-games/educational-videos/vo2max-poster.jpg">
+<meta property="og:image" content="https://renataduft.github.io/rowett-games/img/educational-videos.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /search info -->
 <style>
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f8f4;color:#1f2a1f}
-  header{background:#2f6fb3;color:#fff;padding:2.2rem 1.5rem;text-align:center}
-  header h1{margin:0 0 .5rem;font-size:2rem}
-  header p{margin:0;opacity:.92}
-  header a{color:#fff}
+  .tabs{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:.5rem;padding:.55rem 1rem;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .tabs a{display:flex;align-items:center;justify-content:center;gap:.5rem;min-width:8rem;min-height:44px;box-sizing:border-box;padding:.3rem 1.2rem;border-radius:999px;color:#1f2a1f;text-decoration:none;font-weight:700;font-size:1.1rem}
+  .tabs a:hover{background:#eef2ec}
+  .tabs a[aria-current]{background:#2f6fb3;color:#fff}
+  .tabs a:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+  header{background:#cfe8f6 url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='420' viewBox='0 0 1600 420'><path fill='%239cc3a5' d='M0 300Q200 190 480 240T1000 250Q1300 200 1600 300V330H0z'/><path fill='%232f6fb3' d='M0 290h1600v80H0z'/><path fill='none' stroke='%236fa3d6' stroke-width='4' d='M0 325q50-12 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0'/><path fill='%23d9d4c8' d='M0 360h1600v10H0z'/><path fill='%23b9b1a3' d='M0 370h1600v50H0z'/></svg>") center bottom/auto 300px repeat-x;padding:1.5rem 1.5rem .6rem;display:flex;justify-content:center;align-items:flex-end;gap:1.2rem}
+  .screen{background:#fff;border:5px solid #1d6f6a;border-radius:22px;padding:1.3rem 1.8rem;max-width:520px;box-sizing:border-box;text-align:center;margin-bottom:5.5rem}
+  .screen h1{margin:0 0 .5rem;font-size:2.2rem;line-height:1.1}
+  .screen p{margin:0;font-size:1.05rem;line-height:1.5}
+  .host{flex:none;height:auto}
+  .list{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-bottom:2rem}
+  .card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;flex-direction:column}
+  .card>:not(.thumb){margin-left:1.3rem;margin-right:1.3rem}
+  .thumb{position:relative;display:block}
+  .thumb img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+  .age,.len{position:absolute;padding:.2rem .6rem;border-radius:8px;font-weight:700;color:#fff}
+  .age{top:.7rem;left:.7rem;background:#1f5a37;font-size:1.05rem}
+  .len{bottom:.7rem;right:.7rem;background:rgba(15,25,35,.85);font-size:.95rem}
+  .card h2{margin-top:1rem;margin-bottom:.5rem;font-size:1.35rem}
+  .info{list-style:none;padding:0;margin-top:0;margin-bottom:0;font-size:.95rem;line-height:1.5}
+  .info b{color:#2f6fb3;display:inline-block;min-width:3.6em}
+  .card p{flex:1;line-height:1.5}
+  .card .btns{margin-top:0;margin-bottom:1.3rem}
+  .back{display:none;margin:0 0 1rem}
+  .video,#all{scroll-margin-top:80px}
+  /* with JavaScript: the list first, then one video at a time */
+  .js .video{display:none} .js .video.open{display:block}
+  .js.watching header,.js.watching #all,.js.watching .soon{display:none} .js.watching .back{display:block}
+  @media (max-width:760px){header{display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:.4rem;padding-top:1rem}.screen{grid-column:1/-1;grid-row:1;margin-bottom:0;padding:1rem 1.2rem}.screen h1{font-size:1.8rem}.host{width:140px}}
   main{max-width:960px;margin:2rem auto;padding:0 1.5rem}
   .video{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:2rem}
+  .video h2:focus{outline:none}
   .video h2{margin:.2rem 0 .4rem;font-size:1.4rem}
   .meta{font-size:.9rem;color:#2f6fb3;font-weight:600;margin-bottom:1rem}
   /* the player is taller than the film, so the buttons sit under the captions and never cover them */
@@ -39,13 +65,53 @@
   .credit{font-size:.85rem;color:#555;margin-top:1rem;line-height:1.5}
   footer{text-align:center;font-size:.85rem;color:#555;padding:2rem 1rem}
 </style>
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
+<nav class="tabs" aria-label="Games and videos">
+  <a href="../"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6 2h10a6 6 0 0 1 6 6c0 4-1 8-3.500 8-2 0-2.500-3-4.500-3H8c-2 0-2.500 3-4.500 3C1 16 0 12 0 8a6 6 0 0 1 6-6zM5 5v2H3v2h2v2h2V9h2V7H7V5zm9.500 4a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3z"/></svg>Games</a>
+  <a href="./" aria-current="page"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M4 2.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8C4.9 .9 4 1.4 4 2.2z"/></svg>Videos</a>
+</nav>
 <header>
-  <h1>Educational videos</h1>
-  <p>Short explainers on food and health, hosted by Dougie, Aberdeen's seagull scientist. <a href="../">Back to the games</a></p>
+  <img class="host" src="../img/dougie_explain.svg" alt="Dougie the seagull scientist" width="210" height="210">
+  <div class="screen">
+    <h1>Educational videos</h1>
+    <p>Big science words in about three minutes, with <b>Dougie</b> and <b>Neepy</b>. All the videos have captions.</p>
+  </div>
+  <img class="host" src="../img/neepy_excited.svg" alt="Neepy, a swede in a kilt" width="200" height="200">
 </header>
 <main>
+  <section id="all" class="list" aria-label="All the videos">
+    <article class="card">
+      <a class="thumb" href="#vo2max" tabindex="-1" aria-hidden="true"><img src="vo2max-poster.jpg" alt="" width="640" height="360"><span class="age">10+</span><span class="len">2:45</span></a>
+      <h2>What is VO<sub>2</sub> max?</h2>
+      <ul class="info"><li><b>Ages</b> 10 and over</li><li><b>Time</b> 2 min 45 s</li><li><b>Topic</b> Exercise and oxygen</li></ul>
+      <p>Dougie and Neepy chase the same chip, but only Neepy is out of puff. Find out how the lungs, heart and muscles work as a team, and how playing tag or dancing can help.</p>
+      <div class="btns"><a class="btn" href="#vo2max" aria-label="Watch: What is VO2 max?">Watch</a></div>
+    </article>
+    <article class="card">
+      <a class="thumb" href="#fats" tabindex="-1" aria-hidden="true"><img src="fats-poster.jpg" alt="" width="640" height="360"><span class="age">10+</span><span class="len">3:06</span></a>
+      <h2>Is fat a baddie?</h2>
+      <ul class="info"><li><b>Ages</b> 10 and over</li><li><b>Time</b> 3 min 6 s</li><li><b>Topic</b> Fats in food and body</li></ul>
+      <p>Neepy has a WANTED poster, and the suspect is fat! See what fat does for your body, why some fats are straight and others wiggly, and which easy swaps help your heart.</p>
+      <div class="btns"><a class="btn" href="#fats" aria-label="Watch: Is fat a baddie?">Watch</a></div>
+    </article>
+    <article class="card">
+      <a class="thumb" href="#metabolomics" tabindex="-1" aria-hidden="true"><img src="metabolomics-poster.jpg" alt="" width="640" height="360"><span class="age">10+</span><span class="len">2:13</span></a>
+      <h2>What is metabolomics?</h2>
+      <ul class="info"><li><b>Ages</b> 10 and over</li><li><b>Time</b> 2 min 13 s</li><li><b>Topic</b> How science works</li></ul>
+      <p>Is it a dinosaur? Neepy wants to know! Discover how scientists study thousands of tiny molecules together, and what the clues can tell us.</p>
+      <div class="btns"><a class="btn" href="#metabolomics" aria-label="Watch: What is metabolomics?">Watch</a></div>
+    </article>
+    <article class="card">
+      <a class="thumb" href="#insulin-resistance" tabindex="-1" aria-hidden="true"><img src="insulin-resistance-poster.jpg" alt="" width="640" height="360"><span class="age">10+</span><span class="len">2:35</span></a>
+      <h2>What is insulin resistance?</h2>
+      <ul class="info"><li><b>Ages</b> 10 and over</li><li><b>Time</b> 2 min 35 s</li><li><b>Topic</b> Blood sugar and health</li></ul>
+      <p>Insulin is the key that lets fuel into your cells. Find out why the locks can get stiff, and how moving, fibre and good sleep help.</p>
+      <div class="btns"><a class="btn" href="#insulin-resistance" aria-label="Watch: What is insulin resistance?">Watch</a></div>
+    </article>
+  </section>
+  <p class="back"><a class="btn alt" href="#all">&larr; All the videos</a></p>
   <section class="video" id="vo2max">
     <h2>Dougie explains: what is VO<sub>2</sub> max?</h2>
     <div class="meta">2 min 45 s · Captions on screen · Ages 10 and over, families and classrooms</div>
@@ -338,5 +404,29 @@
   <section class="soon"><h2>More videos coming soon</h2><p>Dougie and Neepy are working on the next one.</p></section>
 </main>
 <footer>An independent project, free to watch.<br><span class="credit">Created by Renata Garbellini Duft with Claude (AI), for the community</span></footer>
+<script>
+(function(){
+  var root = document.documentElement, title = document.title, last = null;
+  function show(){
+    var id = location.hash.slice(1), open = null;
+    document.querySelectorAll(".video").forEach(function(v){
+      var on = v.id === id;
+      v.classList.toggle("open", on);
+      if (on) open = v; else v.querySelector("video").pause();
+    });
+    root.classList.toggle("watching", !!open);
+    document.title = open ? open.querySelector("h2").textContent : title;
+    if (open){
+      last = id; scrollTo(0, 0);
+      var h = open.querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll:true});
+    } else if (last){
+      var a = document.querySelector('.card .btn[href="#' + last + '"]'); last = null;
+      a.focus({preventScroll:true}); a.closest(".card").scrollIntoView({block:"center"});
+    }
+  }
+  addEventListener("hashchange", show);
+  show();
+})();
+</script>
 </body>
 </html>
