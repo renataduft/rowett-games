@@ -2,16 +2,16 @@
    A line is spoken by Dougie or Neepy only if there is a recording with exactly the same words (js/voices.js). */
 var LEVELS = {
   e: {name: "Market Detective", age: "Ages 8 to 12", blurb: "Six stalls, six customers. Find the clues, pick the right test and fix the label."},
-  s: {name: "Food Inspector", age: "Age 13 to adult", blurb: "Eight stalls, one test token at each, percentages and real surveys."}
+  s: {name: "Food Inspector", age: "Age 13 to adult", blurb: "Eight stalls, four lab tests, only one test token at each, percentages and real surveys."}
 };
 var TOKENS = {e: 2, s: 1};
 
 /* The four tests. "asks" is the question that each test can answer. */
 var TESTS = {
-  pep:  {name: "Peptide test", asks: "Which animal or plant is in here?", how: "It looks for tiny pieces of protein that belong to just one animal or plant."},
-  dna:  {name: "DNA test", asks: "Which animal or plant is in here?", how: "It reads the DNA and matches it to a species."},
-  all:  {name: "Allergen test", asks: "Is there peanut, milk or egg in here?", how: "It looks for the proteins that can cause an allergic reaction."},
-  chem: {name: "Chemical fingerprint", asks: "Where is it from, or how did it live?", how: "It measures tiny chemical clues from food, water and place."}
+  pep:  {name: "Peptide test", use: "Use the peptide test to find out which animal or plant is in a food. It also works well on cooked food.", asks: "Which animal or plant is in here?", how: "It looks for tiny pieces of protein that belong to just one animal or plant."},
+  dna:  {name: "DNA test", use: "Use the DNA test to find out which animal or plant is in a food. A lot of cooking can break DNA into bits.", asks: "Which animal or plant is in here?", how: "It reads the DNA and matches it to a species."},
+  all:  {name: "Allergen test", use: "Use the allergen test to find out if a food has something that can make an allergic person ill.", asks: "Is there peanut, milk or egg in here?", how: "It looks for the proteins that can cause an allergic reaction."},
+  chem: {name: "Chemical fingerprint", use: "Use the chemical fingerprint to get clues about where a food is from, or how an animal lived.", asks: "Where is it from, or how did it live?", how: "It measures tiny chemical clues from food, water and place."}
 };
 var TEST_ORDER = ["pep", "dna", "all", "chem"];
 var VERDICTS = {
@@ -48,7 +48,7 @@ var CASES = {
       pep: {t: "We found lamb peptides. We also found beef and chicken peptides!", bars: [["Beef", 50, "#c8613a"], ["Chicken", 32, "#e3a92b"], ["Lamb", 18, "#8a5a86"]]},
       dna: {t: "The DNA matches three animals: sheep, cow and chicken.", dna: ["Sheep", "Cow", "Chicken"]},
       all: {t: "No peanut, milk or egg. That is good to know, but it does not tell us which meat this is.", strip: [["Peanut", 0], ["Milk", 0], ["Egg", 0]]},
-      chem: {t: "The fingerprint is a muddle. This test works best when we already know which animal it is.", dot: "mid", clouds: ["Group A", "Group B"]}
+      chem: {t: "The pattern is a muddle. This test works best when we already know which animal it is.", dot: "mid", clouds: ["Group A", "Group B"]}
     },
     inside: [["Lamb, beef and chicken"], ["Only lamb", "Look at the result again. Lamb is not alone in there."], ["Only chicken", "There is chicken, but it is not the only meat."]],
     why: "fraud", proof: "note",
@@ -117,7 +117,7 @@ var CASES = {
     deep: {q: "What if the swap had been an honest mistake? Would Ava be safer?", o: [["No. The peanut is just as dangerous"], ["Yes, because nobody meant to hurt her", "Her body reacts to the peanut, not to the reason."], ["Yes, mistakes only leave tiny amounts", "A mistake can put a lot of peanut in a meal. And even a little can be enough."]], ok: "Right. The reason matters for the law. The peanut matters for Ava."}
   },
   pie: {
-    newSign: "NOT HALAL: BEING FIXED",
+    newSign: "NOT HALAL: BEING FIXED", show: "dna",
     title: "The halal pie", stall: "Pie stall", sign: "HALAL BEEF PIE", priceTag: "£4", food: "pie",
     who: {name: "Yusuf", look: {skin: "#c58a5c", hair: "#1e1a18", style: "short", top: "#2f6fb3"}, matter: "faith", says: "I'm Muslim, and I don't eat pork. Can I trust this pie?"},
     clues: {
@@ -189,7 +189,7 @@ var CASES = {
       dna: {t: "The DNA matches rainbow trout, just like the sign. But did we have a reason to test?", dna: ["Rainbow trout"]},
       all: {t: "No peanut, milk or egg. And did we have a reason to test?", strip: [["Peanut", 0], ["Milk", 0], ["Egg", 0]]},
       chem: {t: "It looks like a farmed fish, just like the sign. But did we have a reason to test?", dot: "farm", clouds: ["Wild", "Farmed"]},
-      none: {t: "You saved your token. The sign, the note, the fish and the reason for the price all match."}
+      none: {t: "We did not need a test. The sign, the note, the fish and the reason for the price all match."}
     },
     why: "honest", proof: null,
     whyOk: "Yes! A low price can have an honest reason. A good detective does not accuse anyone without evidence.",
@@ -228,6 +228,7 @@ var CASES = {
     deep: {q: "In a UK survey in 2025, 20 of 40 goat samples were only sheep. The survey looked at foods with a higher risk. What can we say?", o: [["Goat is worth checking, but we can't say that half of all goat is fake"], ["Half of all goat meat in the UK is fake", "The samples were picked because the risk was higher, so they are not an average."], ["The survey is useless", "It is very useful. It shows inspectors where to look."]], ok: "Right. Targeted samples find problems. They do not measure how common a problem is everywhere."}
   },
   wild: {
+    found: ["Farmed salmon"],
     newSign: "FARMED ATLANTIC SALMON",
     title: "Wild or farmed?", stall: "Salmon stall", sign: "WILD ATLANTIC SALMON", priceTag: "£32", food: "fillet", only: "s",
     who: {name: "Callum", look: {skin: "#eec19c", hair: "#7a4a2a", style: "beard", top: "#4a5568"}, matter: "choice", says: "I care how my fish lived, so I pay more for wild salmon. Was this one wild?"},
@@ -274,22 +275,23 @@ var W = {
   lod: {w: "Limit of detection", pic: "lod", t: "The limit of detection is the smallest amount that a test can see."}
 };
 var WORDS = {
-  e: {salmon: [W.auth, W.pep, W.dna], kebab: [W.fraud], curry: [W.allergen], pie: [W.halal], trout: [W.evid], veggie: [W.veg], goat: [], wild: []},
-  s: {salmon: [W.auth, W.pepS, W.dna], kebab: [W.fraud], curry: [W.allergen], pie: [W.halal, W.lod], trout: [W.evid], veggie: [W.veg], goat: [W.chain], wild: [W.chem]}
+  e: {salmon: [W.auth, W.fraud], kebab: [], curry: [W.allergen], pie: [W.halal], trout: [W.evid], veggie: [W.veg], goat: [], wild: [], tests: [W.pep, W.dna]},
+  s: {salmon: [W.auth, W.fraud], kebab: [], curry: [W.allergen], pie: [W.halal, W.lod], trout: [W.evid], veggie: [W.veg], goat: [W.chain], wild: [], tests: [W.pepS, W.dna, W.chem]}
 };
 /* lines for Dougie and Neepy */
 var LINES = {
-  clues: ["dStand", "Tap the question marks on the stall. Read every clue."],
-  testE: ["dStand", "What do we need to find out? Pick the test that can answer that question."],
+  clues: ["dStand", "Something may be wrong here. Tap a question mark to see a clue."],
+  testE: ["dStand", "What do we need to find out to help our customer?"],
   testS: ["dStand", "You have one token. Which test answers the customer's question?"],
   other: ["dStand", "That test can't answer our question. Try another one."],
   lend: ["dStand", "No tokens left! Here, take one of mine."],
   inside: ["dStand", "So, what is really in the food?"],
-  why: ["dStand", "The test says what is in the food. Now, why did it happen?"],
+  why: ["dStand", "They don't match! Which clue tells us why?"],
   whyH: ["dStand", "Now look at all the clues together. What do you think?"],
-  proof: ["dStand", "That's a big thing to say! Which clue shows it?"],
+  proof: ["dStand", "Good clue! So, was it an accident, or did somebody do it on purpose?"],
   fix: ["nTalk", "Let's write a new label. Which one tells the truth?"],
   fixH: ["nTalk", "What should we do with this label?"],
+  school: ["dStand", "An inspector has four tests. Let's see what each one can do."],
   deep: ["dStand", "One more question for a Food Inspector."]
 };
 var HUB = {
@@ -316,7 +318,7 @@ var TALK = [
   {q: "What can a test tell us, and what can't it tell us?", ideas: ["It can show what is in the food.", "It can't show why it is there.", "It can only see what it is made to look for."], more: "Which clue in the game told you why?"}
 ];
 var TALK_TIPS = ["There is no wrong answer. Let everyone share before you show the ideas.", "Food, faith and health are personal. Nobody has to talk about their own.", "Please do not taste or swap real food as a test. Someone may have an allergy."];
-var FACTS_NOTE = "The stalls, the people and the numbers in the tests are invented. The kinds of swap are real. The bars do not show amounts unless they have a percentage. Two more things are simplified: real labs often use more than one test, and they test more than one sample.";
+var FACTS_NOTE = "The stalls, the people and the numbers in the tests are invented. So are the bead patterns and the DNA codes. The kinds of swap are real. The bars do not show amounts unless they have a percentage. Two more things are simplified: real labs often use more than one test, and they test more than one sample.";
 var SOURCES = [
   {use: "Peptides can show beef, pork, chicken and lamb, raw and cooked, down to 0.5%", t: "Duft RG, Griffin JL, Stead DA (2025). MEATiCode. Food Chemistry 483, 144231.", doi: "10.1016/j.foodchem.2025.144231"},
   {use: "Peptides can also tell fish species apart, in processed and precooked food too (shown with hake)", t: "Carrera M and others (2011). Analytical Chemistry 83, 5688-5695.", doi: "10.1021/ac200890w"},

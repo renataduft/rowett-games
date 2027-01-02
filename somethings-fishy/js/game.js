@@ -68,7 +68,7 @@ function route(){
 /* ---------- screens ---------- */
 var token = 0;   /* changes whenever the player leaves a room, so the old script stops */
 function show(id, title){
-  token++; hush();
+  token++; hush(); document.querySelectorAll(".sheet").forEach(function(d){ d.remove(); }); document.body.classList.toggle("in-room", id === "sRoom");
   document.querySelectorAll(".screen").forEach(function(s){ s.classList.toggle("active", s.id === id); });
   $("topTitle").textContent = title || "Something's Fishy!";
   $("bHub").hidden = ["sRoom", "sDone", "sBadge", "sWords"].indexOf(id) < 0;
@@ -100,7 +100,7 @@ function wireEar(box, text){ var e = box.querySelector(".ear"); e.classList.togg
 /* every word to know in this level, on one page */
 function openWords(){
   show("sWords", "Words to know"); var seen = {}, L = [];
-  rooms().forEach(function(r){ WORDS[level][r.id].forEach(function(x){ if (!seen[x.w]){ seen[x.w] = 1; L.push(x); } }); });
+  rooms().map(function(r){ return r.id; }).concat("tests").forEach(function(id){ WORDS[level][id].forEach(function(x){ if (!seen[x.w]){ seen[x.w] = 1; L.push(x); } }); });
   $("wordList").innerHTML = L.map(function(x){ return '<div class="word">' + wordPic(x.pic) + '<h3>' + esc(x.w) + '</h3><p>' + esc(x.t) + '</p><button class="ear" aria-label="Read aloud: ' + x.w + '">' + EAR + '</button></div>'; }).join("");
   [].forEach.call($("wordList").children, function(d, i){ wireEar(d, L[i].t); });
 }
@@ -120,6 +120,19 @@ function makeLab(){
     score: function(ok){ total++; if (ok) right++; },
     result: function(){ return {right: right, total: total}; },
     pic: function(html){ $("stage").innerHTML = html; },
+    /* the five steps at the top */
+    step: function(i){ $("steps").innerHTML = STEPS.map(function(s, k){ return '<li class="' + (k < i ? "past" : k === i ? "now" : "") + '"' + (k === i ? ' aria-current="step"' : "") + '><i>' + (k < i ? "✓" : k + 1) + '</i><span>' + s + '</span></li>'; }).join(""); },
+    /* things that are explained only once on this device */
+    known: function(k, set){ if (set){ read1[k] = 1; save(); } return !!read1[k]; },
+    tag: function(t){ $("side").querySelector(".bubble").insertAdjacentHTML("afterbegin", '<span class="tagp">' + esc(t) + '</span>'); },
+    /* a window in front of the game. Resolves true for the button, false for the cross. */
+    sheet: function(title, art, text, btn){
+      hush(); var d = document.createElement("div"); d.className = "sheet"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", title);
+      d.innerHTML = '<div class="sheet-card"><div class="sheet-h"><h3>' + esc(title) + '</h3><button class="sheet-x" aria-label="Close">×</button></div>' + art + '<p>' + esc(text) + '</p><div class="row-btns"><button class="ear" aria-label="Read aloud">' + EAR + '</button><button class="big-btn">' + btn + '</button></div></div>';
+      $("sRoom").appendChild(d); var b = d.querySelector(".big-btn"), ear = d.querySelector(".ear"); b.focus({preventScroll: true});
+      ear.classList.toggle("ready", VOICES.said(text).length > 0); ear.onclick = function(){ read(text); }; VOICES.play(VOICES.said(text));
+      return new Promise(function(ok){ var end = function(v){ hush(); d.remove(); ok(v); }; b.onclick = function(){ end(true); }; d.querySelector(".sheet-x").onclick = function(){ end(false); }; d.onkeydown = function(e){ if (e.key === "Escape") end(false); if (e.key === "Tab"){ var f = [].filter.call(d.querySelectorAll("button"), function(x){ return x.offsetParent; }), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } }; });
+    },
     voice: function(keys){ VOICES.play(VOICES.any(keys)); },
     /* a short hint under the buttons; it is also spoken if there is a recording */
     tell: function(text, quiet){ var h = $("qHint"); if (h) h.textContent = text; if (!quiet && text) VOICES.play(VOICES.said(text)); },
@@ -129,12 +142,12 @@ function makeLab(){
       return $("side");
     },
     /* react: short lines to choose from; left out, the pose decides */
-    say: function(who, text, btn, react, note){
-      lab.panel(who, text, '<div class="row-btns"><button class="big-btn" id="nextBtn">' + (btn || "Next") + ' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>');
+    say: function(who, text, btn, react, note, skip){
+      lab.panel(who, text, '<div class="row-btns"><button class="big-btn" id="nextBtn">' + (btn || "Next") + ' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' + (skip ? '<button class="big-btn alt" id="skipBtn">' + skip + '</button>' : "") + '</div>');
       VOICES.play([VOICES.any(react || [])].concat(VOICES.said(text)));
       if (note) $("side").querySelector(VOICES.said(text).length ? ".controls" : ".bubble").insertAdjacentHTML("afterbegin", '<span class="tagp">' + esc(note) + '</span>');
       $("nextBtn").focus({preventScroll: true});
-      return lab.until(function(done){ $("nextBtn").onclick = function(){ done(); }; });
+      return lab.until(function(done){ $("nextBtn").onclick = function(){ done(); }; if (skip) $("skipBtn").onclick = function(){ done("skip"); }; });
     },
     /* the words to know before a room starts. "Skip" goes straight to the game. */
     words: async function(list){
@@ -178,7 +191,7 @@ function makeLab(){
 async function startRoom(id){
   var r = ROOMS.filter(function(x){ return x.id === id; })[0], all = doneCount() === rooms().length;
   show("sRoom", r[level]); go(SLUG[level] + "-" + id);
-  var lab = makeLab();
+  var lab = makeLab(); lab.step(0);
   /* the words are shown the first time only; after that they are in the word list */
   if (!read1[level + id] && !stars[level][id]){ await lab.words(WORDS[level][id]); read1[level + id] = 1; save(); }
   await RUN[level][id](lab);
@@ -228,6 +241,7 @@ $("bHome").onclick = function(){ go(""); show("sHome"); };
 window.addEventListener("hashchange", route); window.addEventListener("popstate", route);
 $("bHub").onclick = $("bBack").onclick = openHub;
 $("bWords").onclick = openWords;
+$("bTests").onclick = async function(){ show("sRoom", "The lab tests"); $("steps").innerHTML = ""; here = "x"; await school(makeLab()); openHub(); };
 $("bWhy").onclick = function(){ show("sWhy", "Why does it matter?"); };
 $("bSrc").onclick = function(){ show("sSrc", "The science"); };
 $("bTalk").onclick = function(){ talk = -1; show("sTalk", "Talk guide"); drawTalk(); };

@@ -268,3 +268,26 @@ sub{font-size:.68em;line-height:0}
 .spot{cursor:pointer}.door .stars{font-size:.9rem}.card-pic svg:last-child{width:38%}
 @media (max-width:900px){.doors.m7,.doors.m9{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:620px){.doors.m7,.doors.m9{grid-template-columns:repeat(2,minmax(0,1fr))}.speech.nopic .bubble p{font-size:1.1rem}.clue-card{min-height:96px}.test{grid-template-columns:48px minmax(0,1fr)}.test>svg{width:48px}}
+
+/* the five steps, and the window for one clue */
+.steps{list-style:none;display:flex;gap:.4rem;margin:0 auto .8rem;padding:0;max-width:760px}.steps:empty{display:none}
+.steps li{flex:1;display:flex;align-items:center;justify-content:center;gap:.4rem;background:rgba(0,0,0,.22);color:#cfe3ec;border-radius:99px;padding:.3rem .5rem;font:600 1rem Fredoka;line-height:1.1}
+.steps i{font-style:normal;width:1.6em;height:1.6em;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+.steps .now{background:var(--yel);color:var(--ink)}.steps .now i{background:#fff}.steps .past i{background:#2f9e58;color:#fff}
+.sheet{position:fixed;inset:0;background:rgba(10,28,40,.72);display:grid;place-items:center;padding:14px;z-index:20;overflow:auto}
+.sheet-card{background:var(--paper);border-radius:24px;padding:1rem 1.1rem 1.2rem;width:min(100%,520px);animation:fade .18s}
+.sheet-h{display:flex;align-items:center;gap:.6rem}.sheet-h h3{margin:0;flex:1;color:#a03a0c;font-size:1.25rem}.sheet-x{border:0;background:#e2f0f6;border-radius:12px;width:48px;height:48px;font-size:1.8rem;line-height:1}
+.sheet-card>svg{width:100%;height:min(34vh,270px);background:#cfe8f5;border-radius:16px;margin:.6rem 0}.sheet-card>p{font-size:1.25rem;margin:0}.sheet .row-btns{align-items:center}.sheet .ear{margin:0}
+.glow>circle{animation:glow 1.3s ease-in-out infinite}@keyframes glow{50%{stroke:#ffd84a;stroke-width:11}}
+.clue-btns{grid-template-columns:repeat(4,minmax(0,1fr))}.clue-btn,.clue-btn:nth-child(n+4){grid-column:auto}.clue-btn svg{width:100%;height:74px;border-radius:9px;background:#cfe8f5;margin-bottom:.25rem;pointer-events:none}
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.match .opt{display:grid;grid-template-columns:44px minmax(0,1fr);gap:.1rem .5rem;align-items:center;padding:.4rem .6rem}.match .opt>svg{width:44px;height:46px}.match .opt .pt{grid-column:1/-1;width:100%;height:auto;max-height:56px}.match .opt b{line-height:1.1}.match .opt.right::before{display:none}
+.opts.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.clue-list{display:grid;gap:.45rem}.clue-list .opt{padding:.4rem .8rem;min-height:48px}
+.link-btn{min-height:44px}
+@media (max-width:900px){.in-room .top-title{display:none}.in-room .topbar{padding-bottom:.3rem}.in-room .stage>svg{max-height:36vh}}
+@media (max-width:620px){.steps{gap:.25rem;margin-bottom:.5rem}.steps li{flex:none;padding:.2rem;font-size:.95rem}.steps li span{display:none}.steps .now{flex:1}.steps .now span{display:inline}
+  .in-room .stage{padding:6px;border-radius:18px}.clue-btns{gap:.35rem}.clue-btn{padding:.25rem;font-size:.8rem;min-height:0}.clue-btn svg{height:48px}.in-room .icon-btn{height:44px}.in-room .controls{padding:.7rem}.in-room .row-btns{margin-top:.6rem}.in-room .controls>.row-btns:first-child{margin-top:0}
+  .in-room .opt{min-height:48px;padding:.4rem .7rem;font-size:1rem}.match .opt{padding:.3rem .4rem}.test>svg{width:44px}}
+/* a long list of choices: a smaller picture, so that the choices are on the screen */
+@media (max-width:900px){.in-room:has(.tests) .stage>svg,.in-room:has(.clue-list) .stage>svg{max-height:19vh}.in-room:has(.tests) .speech,.in-room:has(.clue-list) .speech{margin-top:.4rem}}
+@media (max-width:620px){.in-room .tests{gap:.35rem}.in-room .tokens{margin-bottom:.35rem}.in-room .tok{width:28px}.in-room .clue-list{gap:.3rem}.in-room .clue-list .opt{font-size:.95rem;line-height:1.2;padding:.3rem .6rem}}
+@media (max-width:620px){.in-room .tests:has(>:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}.in-room .tests:has(>:nth-child(5)) .test{grid-template-columns:34px minmax(0,1fr);gap:.4rem;padding:.35rem .5rem;font-size:.9rem;line-height:1.15}.in-room .tests:has(>:nth-child(5)) .test>svg{width:34px}}
