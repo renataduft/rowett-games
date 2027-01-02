@@ -8,8 +8,8 @@ var TOKENS = {e: 2, s: 1};
 
 /* The four tests. "asks" is the question that each test can answer. */
 var TESTS = {
-  pep:  {name: "Peptide test", asks: "Which meat is in here?", how: "It looks for tiny pieces of protein that belong to just one animal."},
-  dna:  {name: "DNA test", asks: "Which animal or plant is this?", how: "It reads the DNA and matches it to a species."},
+  pep:  {name: "Peptide test", asks: "Which animal or plant is in here?", how: "It looks for tiny pieces of protein that belong to just one animal or plant."},
+  dna:  {name: "DNA test", asks: "Which animal or plant is in here?", how: "It reads the DNA and matches it to a species."},
   all:  {name: "Allergen test", asks: "Is there peanut, milk or egg in here?", how: "It looks for the proteins that can cause an allergic reaction."},
   chem: {name: "Chemical fingerprint", asks: "Where is it from, or how did it live?", how: "It measures tiny chemical clues from food, water and place."}
 };
@@ -71,21 +71,21 @@ var CASES = {
       kitchen: "A box of pink fillets on ice. Farmed trout can be as pink as salmon.",
       seller: "The seller says: \"Pink fish is pink fish. Who will notice?\""
     },
-    best: ["dna"],
+    best: ["pep", "dna"],
     res: {
-      pep: {t: "No match. Our peptide card has beef, pork, chicken and lamb, but no fish.", bars: [["Beef", 0, "#c8613a"], ["Pork", 0, "#4f9a6b"], ["Chicken", 0, "#e3a92b"], ["Lamb", 0, "#8a5a86"]]},
+      pep: {t: "The peptides match one fish: rainbow trout. There is no salmon.", bars: [["Rainbow trout", 100, "#d9728a"], ["Atlantic salmon", 0, "#7189a0"]]},
       dna: {t: "The DNA matches one fish: rainbow trout. There is no salmon.", dna: ["Rainbow trout"]},
       all: {t: "No peanut, milk or egg. Fish is an allergen too, but this test does not say which fish it is.", strip: [["Peanut", 0], ["Milk", 0], ["Egg", 0]]},
       chem: {t: "It looks like a farmed fish. But which fish? This test can't tell us.", dot: "farm", clouds: ["Wild", "Farmed"]}
     },
-    inside: [["Rainbow trout"], ["Wild salmon", "The DNA did not match salmon."], ["A mix of salmon and trout", "The DNA matched only one fish."]],
+    inside: [["Rainbow trout"], ["Wild salmon", "The test did not match salmon."], ["A mix of salmon and trout", "The test matched only one fish."]],
     why: "fraud", proof: ["note", "seller"],
     whyOk: "Yes. The stall bought trout for £6 a kilo and sold it as wild salmon. The seller knew.",
     notProof: {sign: "The sign shows what was promised. It does not show why it is wrong.", price: "A high price can be honest too. Find a clue that shows what the seller knew.", kitchen: "Pink fillets prove nothing. Trout can be pink too."},
-    not: {honest: "The sign says salmon. The DNA says trout.", mistake: "An accident? Look again at what was delivered.", more: "We do have a clue. Look again at the supplier's note."},
+    not: {honest: "The sign says salmon. The test says trout.", mistake: "An accident? Look again at what was delivered.", more: "We do have a clue. Look again at the supplier's note."},
     fix: [["Rainbow trout"], ["Pink fish", "Which fish? Neepy still can't tell."], ["Salmon trout special", "That still sounds like salmon."]],
     thanks: "Trout is tasty too. I just want to pay the trout price!",
-    learn: {e: "Trout is a good fish. It just needs the right name and the right price.", s: "DNA answers \"which species?\". Price tells you nothing about what is inside: a high price did not protect Neepy."},
+    learn: {e: "Trout is a good fish. It just needs the right name and the right price.", s: "Peptides or DNA can answer \"which species?\". Price tells you nothing about what is inside: a high price did not protect Neepy."},
     deep: {q: "In one study, 21 of 119 salmon samples in Seattle had the wrong name. Can we say that 18% of all salmon is mislabelled?", o: [["No. It tells us about those shops, in that city, at that time"], ["Yes. 21 of 119 is 18%", "The sum is right, but other places may be very different."], ["No. 119 samples can't tell us anything", "They tell us a lot about those shops. We just can't stretch it to the whole world."]], ok: "Right. Always ask where the samples came from before you use a percentage."}
   },
   curry: {
@@ -99,10 +99,10 @@ var CASES = {
       kitchen: "A tub of pale brown powder. The lid has no name on it.",
       seller: "The seller says: \"It tastes the same, so I didn't change the menu.\""
     },
-    best: ["all", "dna"],
+    best: ["all", "pep", "dna"],
     res: {
-      pep: {t: "No beef, pork, chicken or lamb. Our peptide card is for meat, so it can't answer Ava's question.", bars: [["Beef", 0, "#c8613a"], ["Pork", 0, "#4f9a6b"], ["Chicken", 0, "#e3a92b"], ["Lamb", 0, "#8a5a86"]]},
-      dna: {t: "We found peanut DNA and no almond. This works too, but the allergen test looks for the protein that makes Ava ill.", dna: ["Peanut"]},
+      pep: {t: "We found peanut peptides, and no almond peptides! Peptides are pieces of protein, and the protein in peanuts is what makes Ava ill.", nopct: 1, bars: [["Peanut", 100, "#c98a3a"], ["Almond", 0, "#8a5a1e"]]},
+      dna: {t: "We found peanut DNA and no almond. DNA shows that peanut is in there. It is the protein in peanuts that makes Ava ill.", dna: ["Peanut"]},
       all: {t: "Positive for peanut! Ava must not eat this.", strip: [["Peanut", 1], ["Milk", 0], ["Egg", 0]]},
       chem: {t: "We get a pattern, but it does not tell us if there is peanut. Ava still doesn't know.", dot: "mid", clouds: ["Group A", "Group B"]}
     },
@@ -157,7 +157,7 @@ var CASES = {
     },
     best: ["pep", "dna"],
     res: {
-      pep: {t: "We found chicken peptides, and no other meat on our card. But these dumplings should have no meat at all!", bars: [["Chicken", 100, "#e3a92b"], ["Beef", 0, "#c8613a"], ["Pork", 0, "#4f9a6b"], ["Lamb", 0, "#8a5a86"]]},
+      pep: {t: "We found wheat and cabbage peptides, like we expected. But we also found chicken peptides!", nopct: 1, bars: [["Wheat", 90, "#d9a520"], ["Cabbage", 40, "#6fa03f"], ["Chicken", 55, "#e3762b"]]},
       dna: {t: "The DNA matches cabbage, carrot and wheat. It also matches chicken!", dna: ["Cabbage", "Carrot", "Wheat", "Chicken"]},
       all: {t: "No peanut, milk or egg. But is there meat? This test can't tell us.", strip: [["Peanut", 0], ["Milk", 0], ["Egg", 0]]},
       chem: {t: "We get a pattern, but it does not tell us if there is meat inside.", dot: "mid", clouds: ["Group A", "Group B"]}
@@ -185,7 +185,7 @@ var CASES = {
     },
     best: ["none"],
     res: {
-      pep: {t: "No match. Our peptide card has no fish on it. And did we have a reason to test?", bars: [["Beef", 0, "#c8613a"], ["Pork", 0, "#4f9a6b"], ["Chicken", 0, "#e3a92b"], ["Lamb", 0, "#8a5a86"]]},
+      pep: {t: "The peptides match rainbow trout, just like the sign. But did we have a reason to test?", bars: [["Rainbow trout", 100, "#d9728a"], ["Atlantic salmon", 0, "#7189a0"]]},
       dna: {t: "The DNA matches rainbow trout, just like the sign. But did we have a reason to test?", dna: ["Rainbow trout"]},
       all: {t: "No peanut, milk or egg. And did we have a reason to test?", strip: [["Peanut", 0], ["Milk", 0], ["Egg", 0]]},
       chem: {t: "It looks like a farmed fish, just like the sign. But did we have a reason to test?", dot: "farm", clouds: ["Wild", "Farmed"]},
@@ -210,9 +210,9 @@ var CASES = {
       kitchen: "Sealed packs from the wholesaler. The labels say: goat.",
       seller: "The seller says: \"I paid for goat! If this isn't goat, I was cheated too.\""
     },
-    best: ["dna", "pep"],
+    best: ["pep", "dna"],
     res: {
-      pep: {t: "All the peptides match lamb. Lamb is meat from a young sheep.", bars: [["Lamb", 100, "#8a5a86"], ["Beef", 0, "#c8613a"], ["Pork", 0, "#4f9a6b"], ["Chicken", 0, "#e3a92b"]]},
+      pep: {t: "The peptides match sheep. There is no goat.", bars: [["Sheep", 100, "#8a5a86"], ["Goat", 0, "#9a7b55"]]},
       dna: {t: "The DNA matches sheep. There is no goat.", dna: ["Sheep"]},
       all: {t: "No peanut, milk or egg. That does not tell us which animal this is.", strip: [["Peanut", 0], ["Milk", 0], ["Egg", 0]]},
       chem: {t: "We get a pattern, but we need to know the animal first.", dot: "mid", clouds: ["Group A", "Group B"]}
@@ -240,7 +240,7 @@ var CASES = {
     },
     best: ["chem"],
     res: {
-      pep: {t: "No match. Our peptide card has beef, pork, chicken and lamb, but no fish.", bars: [["Beef", 0, "#c8613a"], ["Pork", 0, "#4f9a6b"], ["Chicken", 0, "#e3a92b"], ["Lamb", 0, "#8a5a86"]]},
+      pep: {t: "The peptides match Atlantic salmon, like the sign. But wild and farmed Atlantic salmon are the same species, so this test can't tell us how it lived.", bars: [["Atlantic salmon", 100, "#7189a0"], ["Rainbow trout", 0, "#d9728a"]]},
       dna: {t: "The DNA matches Atlantic salmon, like the sign. But wild and farmed Atlantic salmon are the same species, so this test can't tell us how it lived.", dna: ["Atlantic salmon"]},
       all: {t: "No peanut, milk or egg. That does not tell us how the fish lived.", strip: [["Peanut", 0], ["Milk", 0], ["Egg", 0]]},
       chem: {t: "The fingerprint sits with the farmed fish. There is a lot of linoleic acid, a fat that comes from plant oils in fish feed. This points to a farm.", dot: "farm", clouds: ["Wild", "Farmed"]}
@@ -252,7 +252,7 @@ var CASES = {
     not: {honest: "The fingerprint points to a farm, and so does the note.", mistake: "Look again at the supplier's note. What happened to the word \"farmed\"?", more: "We do have a clue. Look again at the supplier's note."},
     fix: [["Farmed Atlantic salmon"], ["Atlantic salmon, fresh from the sea", "Callum still can't tell if it was farmed."], ["Semi-wild salmon", "There is no such thing on this note."]],
     thanks: "Farmed salmon is fine for some people. I just want to choose for myself.",
-    learn: {e: "", s: "Pick the test that answers your question. DNA gives the species. A chemical fingerprint gives clues about how or where an animal lived. Clues, not proof."},
+    learn: {e: "", s: "Pick the test that answers your question. Peptides and DNA give the species. A chemical fingerprint gives clues about how or where an animal lived. Clues, not proof."},
     deep: {q: "Why do we say that a chemical fingerprint \"points to\" a farm, and not that it \"proves\" it?", o: [["We compare it with known fish, and the groups can overlap"], ["Because chemistry is only a guess", "It is a careful measurement. But we still compare it with other samples."], ["Because the machine is broken", "The machine is fine. The limit is in the comparison."]], ok: "Right. The more reference fish we have, the stronger the clue."}
   }
 };
@@ -263,8 +263,8 @@ var W = {
   auth: {w: "Food authenticity", pic: "auth", t: "Food is authentic when it really is what it says it is: what's in it, where it came from, and how it was made."},
   fraud: {w: "Food fraud", pic: "fraud", t: "Food fraud is when someone lies about food on purpose, to make more money."},
   dna: {w: "DNA", pic: "dna", t: "DNA is a long code inside living things. Each species has its own code."},
-  pep: {w: "Peptides", pic: "pep", t: "Meat is full of proteins. We can cut them into tiny pieces called peptides. Some peptides belong to just one animal."},
-  pepS: {w: "Peptides", pic: "pep", t: "We can cut proteins into tiny pieces called peptides and weigh them. Cooking can break DNA into bits, but marker peptides can still show the species."},
+  pep: {w: "Peptides", pic: "pep", t: "Meat, fish, nuts and many other foods have proteins. We can cut them into tiny pieces called peptides. Some peptides belong to just one animal or plant."},
+  pepS: {w: "Peptides", pic: "pep", t: "We can cut the proteins in food into tiny pieces called peptides and weigh them. Cooking can break DNA into bits, but marker peptides can still show the species."},
   allergen: {w: "Allergen", pic: "all", t: "An allergen is a food, like peanut, that can make some people ill. For some, even a little is dangerous."},
   halal: {w: "Halal", pic: "halal", t: "Halal means allowed for Muslims to eat. Pork is not halal. Halal meat also has other rules."},
   evid: {w: "Evidence", pic: "evid", t: "Evidence is something that we can check, like a note, a list or a test result."},
@@ -274,8 +274,8 @@ var W = {
   lod: {w: "Limit of detection", pic: "lod", t: "The limit of detection is the smallest amount that a test can see."}
 };
 var WORDS = {
-  e: {salmon: [W.auth, W.dna], kebab: [W.pep, W.fraud], curry: [W.allergen], pie: [W.halal], trout: [W.evid], veggie: [W.veg], goat: [], wild: []},
-  s: {salmon: [W.auth, W.dna], kebab: [W.pepS, W.fraud], curry: [W.allergen], pie: [W.halal, W.lod], trout: [W.evid], veggie: [W.veg], goat: [W.chain], wild: [W.chem]}
+  e: {salmon: [W.auth, W.pep, W.dna], kebab: [W.fraud], curry: [W.allergen], pie: [W.halal], trout: [W.evid], veggie: [W.veg], goat: [], wild: []},
+  s: {salmon: [W.auth, W.pepS, W.dna], kebab: [W.fraud], curry: [W.allergen], pie: [W.halal, W.lod], trout: [W.evid], veggie: [W.veg], goat: [W.chain], wild: [W.chem]}
 };
 /* lines for Dougie and Neepy */
 var LINES = {
@@ -316,9 +316,11 @@ var TALK = [
   {q: "What can a test tell us, and what can't it tell us?", ideas: ["It can show what is in the food.", "It can't show why it is there.", "It can only see what it is made to look for."], more: "Which clue in the game told you why?"}
 ];
 var TALK_TIPS = ["There is no wrong answer. Let everyone share before you show the ideas.", "Food, faith and health are personal. Nobody has to talk about their own.", "Please do not taste or swap real food as a test. Someone may have an allergy."];
-var FACTS_NOTE = "The stalls, the people and the numbers in the tests are invented. The kinds of swap are real. Two things are simplified: real labs often use more than one test, and they test more than one sample.";
+var FACTS_NOTE = "The stalls, the people and the numbers in the tests are invented. The kinds of swap are real. The bars do not show amounts unless they have a percentage. Two more things are simplified: real labs often use more than one test, and they test more than one sample.";
 var SOURCES = [
   {use: "Peptides can show beef, pork, chicken and lamb, raw and cooked, down to 0.5%", t: "Duft RG, Griffin JL, Stead DA (2025). MEATiCode. Food Chemistry 483, 144231.", doi: "10.1016/j.foodchem.2025.144231"},
+  {use: "Peptides can also tell fish species apart, in processed and precooked food too (shown with hake)", t: "Carrera M and others (2011). Analytical Chemistry 83, 5688-5695.", doi: "10.1021/ac200890w"},
+  {use: "Peptides that belong to peanut, almond and other nuts, raw and roasted", t: "Sealey-Voyksner J and others (2016). Food Chemistry 194, 201-211.", doi: "10.1016/j.foodchem.2015.07.043"},
   {use: "Undeclared meat in 65 of 307 lamb takeaway meals, under 1% in 23 of them", t: "Food Standards Agency lamb takeaway survey, 2015.", url: "https://www.wired-gov.net/wg/news.nsf/print/FSA+lamb+takeaway+survey+10022015110500", site: "wired-gov.net"},
   {use: "Goat meat that was only sheep, 20 of 40 samples (foods with a higher risk)", t: "Food Standards Agency, Retail Surveillance Survey 2025-26.", url: "https://science.food.gov.uk/article/162217-retail-surveillance-survey-sampling-programme-2025-26", site: "science.food.gov.uk"},
   {use: "Salmon with the wrong name, 21 of 119 samples in Seattle", t: "PLoS ONE, 2024.", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11540171/", site: "pmc.ncbi.nlm.nih.gov"},
