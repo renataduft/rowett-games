@@ -8,6 +8,8 @@ SITE = 'https://renataduft.github.io/rowett-games/'
 PAGES = {
     '': ('Rowett educational games: free food and nutrition games',
          'Free educational games about food, nutrition and science for ages 3 to adult, with printable packs for schools and families.'),
+    'somethings-fishy': ("Something's Fishy! A food fraud detective game | Rowett games",
+         'Is it really salmon? Read the clues, choose the right lab test and decide if a food label is honest, a mistake or a cheat. A free game for age 8 to adult.'),
     'chip-chase': ('The Great Chip Chase: a VO2 max game | Rowett games',
          'Chase a runaway chip along the beach and find out why the same run feels easy for one friend and hard for another. A free VO2 max game for age 8 to adult.'),
     'christmas-dinner': ('Light Up Christmas Dinner: a nutrition game | Rowett games',

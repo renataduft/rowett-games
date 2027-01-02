@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- search info: tools/set_search_info.py -->
+<title>Something&#x27;s Fishy! A food fraud detective game | Rowett games</title>
+<meta name="description" content="Is it really salmon? Read the clues, choose the right lab test and decide if a food label is honest, a mistake or a cheat. A free game for age 8 to adult.">
+<link rel="canonical" href="https://renataduft.github.io/rowett-games/somethings-fishy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rowett games">
+<meta property="og:title" content="Something&#x27;s Fishy! A food fraud detective game | Rowett games">
+<meta property="og:description" content="Is it really salmon? Read the clues, choose the right lab test and decide if a food label is honest, a mistake or a cheat. A free game for age 8 to adult.">
+<meta property="og:url" content="https://renataduft.github.io/rowett-games/somethings-fishy/">
+<meta property="og:image" content="https://renataduft.github.io/rowett-games/img/somethings-fishy.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /search info -->
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="defs"></svg>
+<div class="topbar">
+  <button class="icon-btn" id="bHome" aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button>
+  <button class="icon-btn wide" id="bHub" hidden><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Stalls</span></button>
+  <div class="top-title" id="topTitle">Something's Fishy!</div>
+  <button class="icon-btn" id="bSound" aria-label="Sound effects" aria-pressed="true" title="Sound effects"><svg viewBox="0 0 24 24"><path d="M9 3v11.200A4 4 0 1 0 11 18V8h7V3z"/></svg></button>
+  <button class="icon-btn" id="bVoice" aria-label="Voices" aria-pressed="true" title="Voices"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+
+<main>
+<section class="screen active" id="sHome">
+  <div class="home">
+    <div class="home-art" aria-hidden="true"><div id="homeArt"></div></div>
+    <div class="home-side">
+      <h1>Something's Fishy!</h1>
+      <p class="lead">Neepy paid a lot for wild salmon, but something looks wrong. Check the stalls at the harbour market, find out what is really in the food, and make every label tell the truth.</p>
+      <p class="guides">Your friends: <b>Dougie</b>, a seagull scientist who knows a lot about fish, and <b>Neepy</b>, a neep (Scots for swede) who loves the market.</p>
+      <div class="level-btns" id="levelBtns"></div>
+      <div class="home-links">
+        <button class="big-btn alt" id="bWhy">Why does it matter?</button>
+        <button class="big-btn alt" id="bSrc">The science</button>
+        <button class="big-btn alt" id="bTalk">Talk guide for grown-ups</button>
+        <a class="big-btn alt" id="pdfLink" href="Somethings_Fishy_printable_pack.pdf">Printable pack (PDF)</a>
+      </div>
+      <p class="small more">Play next: <a href="https://renataduft.github.io/rowett-games/meat-id-lab/" target="_blank" rel="noopener">Meat ID Lab</a> and <a href="https://renataduft.github.io/rowett-games/honey-detectives/" target="_blank" rel="noopener">Honey Detectives</a></p>
+      <p class="small">An independent project, free to play.<br><span class="credit">Created by Renata Garbellini Duft with Claude (AI), for the community</span></p>
+    </div>
+  </div>
+</section>
+<section class="screen" id="sHub"><div class="hub-top" id="hubTop"></div><div class="doors" id="doors"></div><p class="star-tip">Get answers right on the first try to win more stars.</p><div class="row-btns"><button class="big-btn alt" id="bTests">How the lab tests work</button><button class="big-btn alt" id="bWords">Words to know</button></div></section>
+<section class="screen" id="sWords"><h2 class="screen-h">Words to know</h2><div class="word-grid" id="wordList"></div></section>
+<section class="screen" id="sRoom"><ol class="steps" id="steps" aria-label="Steps"></ol><div class="mission"><div class="stage" id="stage"></div><div class="side" id="side"></div></div></section>
+<section class="screen" id="sDone"><div class="panel done" id="donePanel"></div></section>
+<section class="screen" id="sBadge">
+  <div class="badge-wrap">
+    <div class="badge" id="badge"></div>
+    <div class="panel badge-side">
+      <h2 id="bTitle"></h2>
+      <p id="bText"></p>
+      <label class="name" for="bName">Your name for the badge<input id="bName" maxlength="24" autocomplete="off"></label>
+      <p class="small">Your name is not sent anywhere. It goes away when you close or reload this page.</p>
+      <div class="row-btns"><button class="big-btn" id="bPrint">Print my badge</button><button class="big-btn alt" id="bBack">Back to all the stalls</button></div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="sWhy"><h2 class="screen-h">Why does it matter?</h2><div class="why-grid" id="whyList"></div></section>
+<section class="screen" id="sSrc"><div class="panel"><h2>The science behind the game</h2><p id="factsNote"></p><ul class="src" id="srcList"></ul></div></section>
+<section class="screen" id="sTalk"><div class="panel talk-card" id="talkCard"></div><div class="row-btns"><button class="big-btn alt" id="tPrev">Back</button><button class="big-btn" id="tNext">Next</button></div></section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/chars.js"></script>
+<script src="js/art.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/voices.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

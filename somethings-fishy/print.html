@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Something's Fishy!: printable pack</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+@page{size:A4;margin:12mm;@bottom-center{content:"Created by Renata Garbellini Duft with Claude (AI), for the community";font:7.5pt sans-serif;color:#555}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Andika,sans-serif;font-size:12pt;line-height:1.38;color:#1d2f3f;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,.sv{font-family:Fredoka,Andika,sans-serif;font-weight:600}
+.page{break-after:page;position:relative;padding:0 .6mm;height:272mm;overflow:hidden}.page:last-child{break-after:auto}
+h2{font-size:23pt;margin:0;color:#1b5e7b;line-height:1.1}h3{font-size:14pt;margin:4mm 0 1mm;color:#1b5e7b}
+p{margin:1.5mm 0}ul,ol{margin:1mm 0 2mm;padding-left:6.5mm}li{margin:1.1mm 0}svg{display:block}
+.muted{color:#4c5f6b;font-size:10pt}
+.head{display:grid;grid-template-columns:22mm 1fr auto;gap:4mm;align-items:center;margin-bottom:3mm}.head svg{width:22mm;height:20mm}
+.tag{border-radius:9mm;padding:1.5mm 5mm;font-family:Fredoka;font-weight:600;font-size:12.5pt}.t-e{background:#f6cd3a}.t-m{background:#ffab5e}.t-s{background:#9ddcf5}.t-r{background:#d5e6bf}
+.box{border-radius:4mm;padding:3mm 4.5mm;margin:3mm 0;background:#e6f2f8;break-inside:avoid}.box h3{margin-top:0}.star{background:#fff3c4}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}.two>.box{margin:0}
+.name{display:grid;grid-template-columns:1fr 50mm;gap:6mm;font-size:11pt;margin-bottom:3mm}.name span{border-bottom:.8pt solid #7b95a3}
+.w{border-bottom:.8pt solid #7b95a3;height:9mm}.gap{display:inline-block;border-bottom:.8pt solid #1d2f3f;min-width:30mm;height:5mm}
+.q{margin:4mm 0 0;break-inside:avoid}.q>b{color:#a03a0c}
+table{border-collapse:collapse;width:100%}th,td{border:.8pt solid #7b95a3;padding:1.8mm 2.5mm;text-align:left}th{background:#e6f2f8}td.big{height:13mm}
+.cover{background:#1b5e7b;color:#fff;border-radius:8mm;padding:12mm;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+.cover h1{font-size:48pt;line-height:1;margin:0;color:#ffd84a}.cover .sub{font-size:16pt}.cover .pals{display:flex;justify-content:center;align-items:flex-end}.cover .pals img:first-child{width:88mm}.cover .pals img:last-child{width:74mm}.cover .cell svg{width:100%;height:66mm}
+.zkey{display:grid;grid-template-columns:repeat(6,1fr);gap:3mm;text-align:center;margin:3mm 0}.key svg{width:13mm;margin:0 auto}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.cut{border:1pt dashed #6f7f60;border-radius:4mm;padding:4mm;text-align:center;height:76mm;display:flex;flex-direction:column;align-items:center;justify-content:center}.cut img{height:46mm}.cut b{font:600 17pt Fredoka}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:2mm;text-align:center;font-weight:700}.week i{display:block;height:20mm;border:1.2pt solid #1d2f3f;border-radius:3mm;margin-top:1mm}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:2mm}.sq{border:1.2pt solid #1d2f3f;border-radius:3mm;height:30mm;padding:1.5mm;font-size:9.6pt;line-height:1.2;position:relative;background:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}.sq em{position:absolute;left:1.5mm;top:.5mm;font:600 11pt Fredoka}.sq.up{background:#fff0a8}.sq.down{background:#dfe6ee}.sq.end{background:#ffab5e}.sq svg{height:9mm}
+.badges{display:grid;gap:8mm}.bd{border:1mm solid #1b5e7b;border-radius:8mm;padding:7mm;text-align:center;height:126mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between}.bd img{height:44mm}.bd h2{font-size:26pt}.bd .w{width:120mm}
+.ans h3{margin:3mm 0 .5mm}.ans{font-size:10.3pt;line-height:1.35}.ans ul{margin:0}.ans li{margin:.6mm 0}
+.tq{margin-bottom:3mm}.tq b{color:#1b5e7b;font-size:13pt}.tq ul{margin:.5mm 0}
+.src{font-size:8.9pt}.src li{margin:2mm 0;overflow-wrap:anywhere}
+.fc{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.fc .cut{height:53mm}.fc svg{height:30mm;width:auto}
+.wd{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.wd>div{border:.8pt solid #7b95a3;border-radius:4mm;padding:2.5mm;break-inside:avoid;font-size:12pt;line-height:1.3}.wd h3{margin:1.5mm 0 .5mm}.wd p{margin:0}.wd svg{width:100%;height:27mm}
+.wd.m>div{font-size:10.3pt;line-height:1.25;padding:2mm}.wd.m svg{height:17mm}.wd.s{gap:2mm}.wd.s>div{display:grid;grid-template-columns:27mm 1fr;gap:3mm;align-items:center;font-size:9pt;line-height:1.25;padding:1mm 2mm;min-height:25mm}.wd.s svg{height:auto}.wd.s h3{font-size:11pt;margin:0 0 .5mm}
+
+.cover .cell svg{height:112mm;width:auto;margin:0 auto}.nums{display:flex;flex-direction:column;gap:3mm}
+.face svg.fc{width:100%;height:auto}.talk{display:grid;gap:5mm}.talk>div{display:grid;grid-template-columns:44mm 1fr;gap:6mm;align-items:center;border-radius:6mm;padding:4mm 6mm;color:#fff}.talk svg{height:46mm;width:44mm}.talk b{font:600 24pt Fredoka;display:block}.talk p{font-size:15pt;margin:1mm 0}
+.board{gap:2.2mm}.sq{height:32mm;font-size:10pt}.sq svg{height:13mm;width:auto}.sq.t{background:#cdebd6}.sq.b{background:#d9e8f6}.sq.w{background:#fff0b8}.sq.m{background:#fbd9e8}.sq.end{background:#f6cd3a}
+.track{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;text-align:center}.track div{border:1.2pt solid #1d2f3f;border-radius:3mm;font:600 18pt Fredoka;padding:1.5mm}
+.tc{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}.tc .cut{height:58mm;padding:2mm}.tc svg{height:23mm;width:auto}.tc b{font-size:13pt}.tc p{font-size:9.6pt;line-height:1.25;margin:1mm 0}.tc .res{font:600 12pt Fredoka;color:#1b6b3a}
+.dia td{height:12.5mm;padding:1mm;font-size:10pt}.dia th{font-size:10pt;padding:1.2mm}
+.opts{margin:1mm 0 0;padding:0;list-style:none}.opts li{margin:.8mm 0 .8mm 6mm}.opts li::before{content:"";display:inline-block;width:3.6mm;height:3.6mm;border:1pt solid #1d2f3f;border-radius:1mm;margin-right:2.5mm;vertical-align:-.4mm}
+.tubes{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;text-align:center}.tubes svg{height:74mm;margin:0 auto}
+.wd.s>div{min-height:42mm;grid-template-columns:34mm 1fr}.wd.s p{font-size:11pt}.wd.s h3{font-size:13pt}.wd.s{gap:3mm}
+sub{font-size:.7em;line-height:0}
+.stallrow{display:grid;grid-template-columns:96mm 1fr;gap:5mm;align-items:start}.stallrow svg{width:100%;height:auto;border-radius:4mm}
+.clues{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm;margin:3mm 0}.clues>div{border:.8pt solid #7b95a3;border-radius:3mm;padding:1.6mm 3mm;font-size:11pt;line-height:1.3}.clues>div:first-child{grid-column:1/3}.clues b{color:#a03a0c;display:block}
+.row{margin:2.6mm 0}.row b{color:#1b5e7b}.ck span{display:inline-block;margin-right:4mm}.ck span::before{content:"";display:inline-block;width:3.6mm;height:3.6mm;border:1pt solid #1d2f3f;border-radius:1mm;margin-right:1.6mm;vertical-align:-.4mm}
+.rc{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.rc .cut{height:59.5mm;padding:2mm 3mm}.rc .cut svg{height:35mm;width:auto}.rc .cut b{font-size:12pt}.rc .cut p{font-size:9.6pt;line-height:1.25;margin:1mm 0 0}
+.ans{font-size:11.5pt}.cover .cell svg{height:140mm}.tok{display:flex;gap:8mm;justify-content:center;margin:3mm 0}.tok svg{width:20mm;height:20mm}
+.lbl{border:1.4mm solid #1b5e7b;border-radius:5mm;padding:5mm 7mm;margin:4mm 0}
+.tests{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.tests>div{display:grid;grid-template-columns:22mm 1fr;gap:3mm;align-items:center;border:.8pt solid #7b95a3;border-radius:4mm;padding:2mm 3mm;font-size:11pt;line-height:1.3}.tests svg{width:22mm;height:20mm}
+.ls svg{display:block;width:100%;height:29mm}
+</style>
+</head>
+<body>
+<svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<div id="pack"></div>
+<script src="js/chars.js"></script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/lab.js"></script>
+<script>
+{
+const page = (h, c = "") => `<section class="page ${c}">${h}</section>`;
+const TAG = {e: LEVELS.e.name, s: LEVELS.s.name, g: "Both levels"};
+const ul = a => `<ul>${a.map(x => `<li>${x}</li>`).join("")}</ul>`, ol = a => `<ol>${a.map(x => `<li>${x}</li>`).join("")}</ol>`;
+const head = (pic, t, k) => `<div class="head">${pic}<h2>${t}</h2><span class="tag t-${k === "g" ? "m" : k}">${TAG[k]}</span></div>`;
+const NAME = `<div class="name"><div style="display:flex;gap:2mm">Name<span style="flex:1"></span></div><div style="display:flex;gap:2mm">Date<span style="flex:1"></span></div></div>`;
+const q = (t, n) => `<div class="q"><b>${t}</b>${'<div class="w"></div>'.repeat(n)}</div>`;
+const ck = a => `<span class="ck">${a.map(x => `<span>${x}</span>`).join("")}</span>`;
+const line = '<div class="w"></div>';
+const E6 = ORDER.filter(id => !CASES[id].only), S2 = ORDER.filter(id => CASES[id].only), no = id => ORDER.indexOf(id) + 1;
+document.getElementById("defs").innerHTML = CHAR_DEFS;
+let h = page(`<div><h1>Something's Fishy!</h1><p class="sub">A food authenticity detective game to print</p></div><div class="cell">${homePic()}</div><div><p class="sub">Is the food really what the label says?<br>Eight market stalls, lab cards, two levels</p><p>Ages 8 to adult. Play it online:<br>renataduft.github.io/rowett-games/somethings-fishy</p></div>`, "cover");
+h += page(`<h2>Guide for grown-ups</h2><p>Food is authentic when it really is what it says it is. In this pack, players help a customer at a market stall. They read the clues, choose a lab test, decide what happened and write a label that tells the truth.</p>
+<table><tr><th>Who</th><th>Pages</th><th>You need</th></tr><tr><td class="t-e"><b>Market Detective</b><br>8 to 12</td><td>Words to know, cases 1 to 6, lab cards, design a label</td><td>Scissors, pencils</td></tr><tr><td class="t-s"><b>Food Inspector</b><br>13 to adult</td><td>All of the above, more words, cases 7 and 8, inspector questions</td><td>Pencil, calculator</td></tr></table>
+<h3>Ideas for using the pack</h3>${ul(["<b>Ten minutes:</b> do case 1 together on a screen or on paper. Ask: what is the problem, if trout is healthy too?", "<b>One lesson:</b> give each group a different case. Each group tells the class what was in the food, why, and how they know.", "<b>Science fair:</b> one person is the lab and keeps the cards. Visitors pay with a token.", "<b>Secondary or university:</b> use one token for each case, then do the inspector questions."])}
+<div class="box star"><h3>The big idea: what is not the same as why</h3><p>A lab test can show <b>what</b> is in the food. It can't show <b>why</b> it is there. To say &ldquo;mistake&rdquo; or &ldquo;fraud&rdquo;, players must point at a clue that shows it. In two cases the best answer is &ldquo;I need more evidence&rdquo;. In one case, the seller is honest.</p></div>
+<div class="box"><h3>Please be kind and safe</h3>${ul(["Food, faith and health are personal. Nobody has to talk about their own.", "The stalls and people are invented. Please do not use the game to talk about one real shop, or one group of people.", "Do not taste or swap real food as a test. Someone may have an allergy."])}</div>`);
+const words = k => { const seen = {}; return Object.values(WORDS[k]).flat().filter(x => !seen[x.w] && (seen[x.w] = 1)); };
+h += page(head(icon("salmon"), "Words to know", "e") + `<p>Read these before you start. They are the same words as in the online game.</p><div class="wd e">${words("e").map(x => `<div>${wordPic(x.pic)}<h3>${x.w}</h3><p>${x.t}</p></div>`).join("")}</div>`);
+h += page(head(testIcon("pep"), "How to play", "g") + ol(["Grown-up: cut out the lab cards and keep them face down. That person is <b>the lab</b>. Give each team its test tokens: <b>2</b> for a Market Detective, <b>1</b> for a Food Inspector.", "Choose a case. Read what the customer says and <b>all five clues</b>.", "Choose the test that can answer the customer's question. Pay one token and ask the lab for that card. If nothing looks wrong, you can choose <b>no test</b> and save your token.", "If the card does not answer the question, pay again. No tokens left? The lab can lend you one.", "Write what is in the food. Then decide <b>why</b>. To say mistake or fraud, name the clue that shows it.", "Write a label that tells the truth."])
++ `<h3>The four tests</h3><div class="tests">${TEST_ORDER.map(k => `<div>${testIcon(k)}<div><b>${TESTS[k].name}</b><br>${TESTS[k].asks} ${TESTS[k].how}</div></div>`).join("")}</div>
+<h3>The four verdicts</h3><table>${VERDICT_ORDER.map(k => `<tr><td style="width:52mm"><b>${VERDICTS[k].name}</b></td><td>${VERDICTS[k].t}</td></tr>`).join("")}</table>
+<h3>Test tokens to cut out</h3><div class="tok">${[1, 2, 3, 4].map(() => `<svg viewBox="-50 -50 100 100"><circle r="46" fill="#f6cd3a" stroke="#8a5b00" stroke-width="5"/><circle r="36" fill="none" stroke="#8a5b00" stroke-width="2.5"/><text y="14" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="40" fill="#6b4500">T</text></svg>`).join("")}</div>`);
+h += page(head(testIcon("dna"), "How the tests work", "g") + `<p>Read this page before you choose a test. The bead patterns and the codes are invented.</p>` + TEST_ORDER.map(k => `<h3 style="margin:3mm 0 1mm">${TESTS[k].name}</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;font-size:9.5pt;line-height:1.25">${LESSON[k].map((s, i) => `<div class="ls">${s[1]()}<b>${i + 1}.</b> ${s[0]}</div>`).join("")}</div>`).join(""));
+const casePage = id => { const c = CASES[id]; return page(head(icon(id), `Case ${no(id)}: ${c.title}`, c.only || "e") + NAME + `<div class="stallrow"><div>${stall(id, false, {})}</div><div>${meet(id, "hmm")}<p style="font-size:13pt"><b>${c.who.name} says:</b> &ldquo;${c.who.says}&rdquo;</p></div></div>
+<div class="clues">${CLUE_ORDER.map(k => `<div><b>${CLUE_NAME[k]}</b>${c.clues[k]}</div>`).join("")}</div>
+<div class="row"><b>My test:</b> ${ck(["Peptides", "DNA", "Allergen", "Chemical fingerprint", "No test"])}</div>
+<div class="row"><b>What is really in the food?</b>${line}</div>
+<div class="row"><b>My verdict:</b> ${ck(VERDICT_ORDER.map(k => VERDICTS[k].name))}</div>
+<div class="row"><b>The clue that shows why, or what I want to check next:</b>${line}</div>
+<div class="row"><b>A label that tells the truth:</b>${line}</div>`); };
+const labPages = (ids, k) => { const cs = ids.flatMap(id => TEST_ORDER.map(t => [id, t])); let o = ""; for (let i = 0; i < cs.length; i += 8) o += page(`<div class="head" style="margin-bottom:1mm">${testIcon("chem")}<h2 style="font-size:19pt">Lab cards: cases ${[...new Set(cs.slice(i, i + 8).map(x => no(x[0])))].join(" and ")}</h2><span class="tag t-${k}">${TAG[k]}</span></div><div class="rc">${cs.slice(i, i + 8).map(([id, t]) => `<div class="cut"><b>Case ${no(id)}: ${TESTS[t].name}</b>${result(id, t, true)}<p>${CASES[id].res[t].t}</p></div>`).join("")}</div>`); return o; };
+E6.forEach(id => h += casePage(id));
+h += labPages(E6, "e");
+h += page(head(wordPic("auth"), "Design an honest label", "e") + NAME + `<p>You have a market stall! Invent a food to sell. Make a label that a customer can trust.</p><div class="lbl"><h3>My food is called</h3>${line}<h3>Draw it here</h3><div style="height:52mm"></div><h3>What is in it (most first)</h3>${line}${line}<h3>Allergens</h3>${line}<h3>Where it comes from</h3>${line}</div>${q("Who might need this label, and why?", 2)}${q("Swap with a friend. What would you ask the seller?", 1)}`);
+h += page(head(icon("wild"), "More words to know", "s") + `<p>Food Inspectors need these words as well as the first set.</p><div class="wd">${words("s").filter(x => !words("e").includes(x)).map(x => `<div>${wordPic(x.pic)}<h3>${x.w}</h3><p>${x.t}</p></div>`).join("")}</div>
+<div class="box star" style="margin-top:6mm"><h3>Two things to keep apart</h3><p><b>Presence:</b> the food contains beef. A lab can test this.</p><p><b>Intent:</b> somebody put it there on purpose, to make money. A lab can't test this. You need records, photos, prices or people who saw it.</p></div>
+<div class="box"><h3>Why use more than one test?</h3><p>Every test has a question that it can answer, and a limit. Cooking can break DNA into bits, but marker peptides can still show the species. Wild and farmed Atlantic salmon are the same species, so a peptide or DNA test that tells us the species can't tell them apart. A chemical fingerprint compares a sample with known samples, and the groups can overlap.</p></div>`);
+S2.forEach(id => h += casePage(id));
+h += labPages(S2, "s");
+const rot = (o, i) => { const k = [1, 2, 0, 1, 2, 0, 2, 1][i % 8], a = o.slice(1); a.splice(k, 0, o[0]); return a; };
+const dq = ids => ids.map(id => `<div class="q" style="margin-top:5mm"><b>Case ${no(id)}, ${CASES[id].title.toLowerCase()}.</b> ${CASES[id].deep.q}<ul class="opts">${rot(CASES[id].deep.o, no(id)).map(o => `<li>${o[0]}</li>`).join("")}</ul></div>`).join("");
+h += page(head(wordPic("evid"), "Inspector questions", "s") + NAME + `<p>Answer each question after you close its case.</p>` + dq(ORDER.slice(0, 4)) + q("Choose one wrong answer. What is wrong with it?", 2));
+h += page(head(wordPic("evid"), "Inspector questions, part 2", "s") + NAME + dq(ORDER.slice(4)) + q("A newspaper says: &ldquo;Lab proves that shop is cheating.&rdquo; Write a fairer headline.", 2));
+const ans = id => { const c = CASES[id]; return `<h3>Case ${no(id)}: ${c.title}</h3><p><b>Test:</b> ${c.best.map(b => b === "none" ? "no test needed" : TESTS[b].name.replace(/^[A-Z](?=[a-z])/, m => m.toLowerCase())).join(" or ")}. <b>In the food:</b> ${c.inside ? c.inside[0][0].toLowerCase().replace("atlantic", "Atlantic").replace(/^./, m => m.toLowerCase()) : "farmed rainbow trout, like the sign"}. <b>Verdict:</b> ${VERDICTS[c.why].name.replace("I need", "we need").toLowerCase()}.</p><p>${c.whyOk.replace(/^Yes[.!] /, "")}${c.next ? ` <b>Next:</b> ${c.next.o[0][0].replace(/^./, m => m.toLowerCase())}.` : ""}</p><p><b>Label:</b> ${c.fix[0][0]}. <b>Inspector question:</b> ${c.deep.o[0][0]}. ${c.deep.ok.replace(/^Right\. /, "")}</p>`; };
+h += page(`<h2>Answers</h2><div class="ans">${ORDER.slice(0, 4).map(ans).join("")}</div>`) + page(`<h2>Answers, part 2</h2><div class="ans">${ORDER.slice(4).map(ans).join("")}<h3>A fairer headline</h3><p>For example: &ldquo;Lab finds beef in food sold as lamb. Inspectors are looking at why.&rdquo;</p></div>`);
+h += page(`<h2>Talk about it</h2>${ul(TALK_TIPS)}${TALK.map(t => `<div class="tq"><b>${t.q}</b>${ul(t.ideas)}<i>Ask next: ${t.more}</i></div>`).join("")}`);
+h += page(`<h2>Why it matters, and the science</h2>${WHY.map(w => `<p><b>${w.h}.</b> ${w.p}</p>`).join("")}<h3>Sources</h3><p>${FACTS_NOTE}</p><ul class="src">${SOURCES.map(s => `<li style="margin:1.2mm 0"><b>${s.use}.</b> ${s.t} ${s.doi ? "https://doi.org/" + s.doi : s.url}</li>`).join("")}</ul><p class="muted">Created by Renata Garbellini Duft with Claude (AI), for the community. An independent project.</p>`);
+h += page(`<div class="badges">${[["e", "nCheer", "I looked for evidence before I said why!"], ["s", "dChip", "I can choose the right test, and I know what it can't tell me!"]].map(b => `<div class="bd"><h2>${LEVELS[b[0]].name}</h2><div style="width:46mm">${face(b[1], 1)}</div><p style="font-size:14pt">${b[2]}</p><div class="w"></div><p class="muted">Something's Fishy!</p></div>`).join("")}</div>`);
+document.getElementById("pack").innerHTML = h;
+}
+</script>
+</body>
+</html>
